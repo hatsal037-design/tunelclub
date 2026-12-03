@@ -635,7 +635,7 @@ a.mention { color: var(--blue); text-decoration: none; background: none; padding
 .g5roles { margin: 14px 0 0; } .g5roles .cap { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sec); padding: 0 2px 6px; }
 .g5roles .strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; } .g5roles .strip::-webkit-scrollbar { display: none; }
 .g5roles .rc { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 12px; min-height: 44px; }
-.g5roles .rc span { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .g5roles .rc span.e { color: #ff3b30; } .g5roles .rc small { color: var(--sec); font-size: 11px; }
+.g5roles .rc span { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .g5roles .rc span.e::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-right: 4px; vertical-align: 2px; } .g5roles .rc small { color: var(--sec); font-size: 11px; }
 .mycov { display: flex; flex-direction: column; height: 100%; } .mycov .body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; justify-content: center; }
 .mycov .card1 { text-align: center; } .mycov h2 { font-size: 34px; margin: 8px 0 2px; } .mycov .tm { font-weight: 600; } .mycov p { margin: 12px 0 4px; line-height: 1.5; } .mycov .sub { color: var(--sec); font-size: 14px; }
 .mycov .blk { text-align: left; border-top: .5px solid var(--line); margin-top: 14px; padding-top: 8px; line-height: 1.5; } .mycov .blk .t { font-size: 12px; font-weight: 600; color: var(--sec); }
@@ -702,3 +702,7 @@ textarea.textin { font: inherit; resize: none; padding: 8px 0; color: var(--labe
 .a2steps { display: flex; flex-direction: column; gap: 12px; margin: 0 0 16px; text-align: left; } .a2st { display: flex; align-items: center; gap: 12px; font-size: 16px; }
 .a2st .k { width: 36px; height: 36px; border-radius: 9px; background: var(--fill); color: var(--blue); display: grid; place-items: center; flex: none; font-size: 18px; }
 .a2hs .lg { color: var(--sec); font-size: 13px; margin: 0 0 14px; } .a2hs .a2gap { height: 4px; } .a2hs .later { display: block; margin: 8px auto 0; min-height: 44px; }
+
+/* 편 표시 — 글자는 검정, 색은 점선 딱지 테두리로(대비 시안 C, 2026-12-03 햇살님) */
+.sidechip { display: inline-block; padding: 2px 10px; border: 1.5px dashed var(--sec); border-radius: 4px; color: var(--label); }
+.sidechip.s-good { border-color: var(--blue); } .sidechip.s-evil { border-color: var(--red); } .sidechip.s-neutral { border-color: var(--orange); }

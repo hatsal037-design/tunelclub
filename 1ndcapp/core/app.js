@@ -933,7 +933,7 @@ function ledgerKindByText(e     )             {
   if (/그렇다|아니다/.test(a)) return { 종류: '예아니오', 값: /그렇다/.test(a) };
   if (n >= 2 && r) return { 종류: '두자리직업', 값: e.직업들[0] };
   if (r) return { 종류: '직업', 값: e.직업들[0] };
-  if (/없음/.test(a)) return { 종류: '없음' };   // 사서 «외지인 없음»·조사관 «하수인 없음»
+  if (/없음|죽지 않음/.test(a)) return { 종류: '없음' };   // 사서 «외지인 없음»·조사관 «하수인 없음» · 스피드 탐정 «오늘 밤 죽지 않음»(코드 갈래 lb.notKilled 와 같게 — 2026-12-03 햇살님 «없음»)
   return { 종류: '미확인' };
 }
 function ledgerOf(i           )                            {
@@ -2165,6 +2165,21 @@ function remapSeatIndices(mv                       , opt      ) {
   state.joinAt=mapObj(state.joinAt);
   if(Array.isArray(state.spBangPick)) state.spBangPick=state.spBangPick.map(mv).filter(x=>x>=0);
   if(state.special){ const sp=state.special; if(sp.damsel&&typeof sp.damsel.seat==='number'){ const j=mv(sp.damsel.seat); if(j<0) delete sp.damsel; else sp.damsel.seat=j; } if(sp.bang&&Array.isArray(sp.bang.seats)) sp.bang.seats=sp.bang.seats.map(mv).filter(x=>x>=0); }
+  /* 능력 바뀐 여섯 직업(2026-11-20)의 좌석 칸 — 에리니에스 찬성자·생명줄·저주 밤·저주 넘김·결전·자리 바꿈 예약·방랑마술사·바뀜 연출·판 밖 직업 고름(roleMiss «밤|좌석»).
+     빠뜨려서 자리를 빼면 남이 취하거나 엉뚱한 짝이 같이 죽었다(장부 11/24, 시험 tests/바뀐능력.test.js «자리 빼기») */
+  const mvs=(a     )=>(a||[]).map(mv).filter((x        )=>x>=0), mv1=(x     )=>typeof x==='number'?mv(x):x;
+  if(state.erinyes){ const o                     ={}; Object.keys(state.erinyes).forEach(d=>{ const r=state.erinyes [d]; const s=mv(r.seat); if(s<0) return; o[d]=Object.assign({}, r, {seat:s, voters:mvs(r.voters)}); }); state.erinyes=o; }
+  if(Array.isArray(state.links)){ const gone=state.links.filter(L=>mv(L.a)<0||mv(L.b)<0), kept=state.links.filter(L=>!gone.includes(L)).map(L=>Object.assign(L, {a:mv(L.a), b:mv(L.b), by:mv(L.by)}));
+    state.links=kept; gone.forEach(L=>[L.a,L.b].map(mv).filter(i=>i>=0&&!kept.some(x=>x.a===i||x.b===i)).forEach(i=>{ const s=state.seats[i]; if(s&&s.rem){ s.rem=s.rem.filter(r=>r!==LINK_TOK); tokAtDel(i, LINK_TOK); } })); }   // 빠진 사람과 묶인 줄은 끊는다 — 남은 쪽 표식도 뗀다(linkDrop 과 같게)
+  state.curseNight=mapObj(state.curseNight);
+  if(state.curseGiven) state.curseGiven=Object.assign({}, state.curseGiven, {by:mv(state.curseGiven.by), to:mv(state.curseGiven.to)});   // 판 전체 한 번 — 사람이 빠져도 «넘겼음»은 남긴다(-1)
+  if(state.special&&state.special.duel){ const D=state.special.duel; D.pool=mvs(D.pool); D.died=mvs(D.died); D.blocked=(D.blocked||[]).map((b     )=>Object.assign({}, b, {i:mv(b.i)})).filter((b     )=>b.i>=0); if(typeof D.exec==='number'){ const e=mv(D.exec); if(e<0) delete D.exec; else D.exec=e; } }
+  if(state.seatSwap){ const S=state.seatSwap, a=mv(S.a), b=mv(S.b); state.seatSwap=Object.assign({}, S, {a, b, by:mv1(S.by)}); if(a<0||b<0) state.seatSwap.done=true; }   // 바꿀 사람이 빠지면 예약은 없던 일
+  if(state.vagabond) state.vagabond=Object.assign({}, state.vagabond, {seat:mv(state.vagabond.seat)});
+  if(state.seatSwapShow){ const a=mv(state.seatSwapShow.a), b=mv(state.seatSwapShow.b); state.seatSwapShow=(a<0||b<0)?undefined:Object.assign({}, state.seatSwapShow, {a, b}); }
+  /* 자리 바꿈 표(log.moves)는 사람이 아니라 «의자» 번호라 맞바꿀 땐 그대로, 자리를 뺄 때만 의자 번호를 당긴다(빠진 의자가 든 줄은 버림) */
+  if(opt&&typeof opt.removed==='number'&&state.log&&Array.isArray(state.log.moves)) state.log.moves=state.log.moves.filter((m     )=>mv(m.a)>=0&&mv(m.b)>=0).map((m     )=>Object.assign({}, m, {a:mv(m.a), b:mv(m.b)}));
+  if(state.roleMiss){ const o                     ={}; Object.keys(state.roleMiss).forEach(k=>{ const at=k.indexOf('|'); const i=mv(+k.slice(at+1)); if(i<0) return; o[k.slice(0,at+1)+i]=state.roleMiss [k]; }); state.roleMiss=o; }
   if(typeof wz!=='undefined'&&wz&&wz.lastWho&&typeof wz.lastWho.seat==='number'){ const j=mv(wz.lastWho.seat); if(j<0) wz.lastWho=null; else wz.lastWho.seat=j; }
   /* 디렉터 좌석 키 — roll(숫자 | 'decoy:<역할>:<idx>')·fav('<밤>:<idx>:<역할>')·spent.tag('…:<idx>') (검토 2-8) */
   if(state.director){ const D=state.director;
@@ -3712,15 +3727,20 @@ function delayedKill(seat           ,tok           ,ignoreVoid     ) { const cm=
 function delayedActs(){ return ([]         ).concat(...delayedDue().map(d=>[ATXT('cw.delayed', {d:(DELAY_KILL       )[d.tok], p:pickLabel(d.seat), note:d.age===null?' '+SAY('bt.noPlacedNight'):''}), ACT(`delayedKill(${d.seat},'${d.tok}')`, 'bt.killNow')])); }
 /* 효과 판정(면역·취함·중독·거짓)은 core/관문.js 로 옮김 (2026-11-03 재구조화 1단계) */
 /* 공통: 기록·연속 불가·로그 */
-function pickCommit(owner           , targets     , what     ) {
+function pickCommit(owner           , targets     , what     , role         ) {
   const c=pickActChar(owner)||CMAP()[state.seats[owner].char ]; const R                   =pickRuleOf(c)||{};
+  /* 고른 직업(맞히기·둔갑·행세·조건 둔갑·투전·판에 없는 직업) — 재생·복기·실전 결정 표가 읽는다(2026-12-03 햇살님 «권한 대로», 장부 12/1).
+     직업 칸을 읽는 종류에서만 화면 상태를 본다 — 다른 카드가 남은 값을 물려받지 않게 */
+  const kind=String(R.act||'').split(':')[0].split('|')[0], cmR=CMAP();
+  const rid=role||(['transform','madness','transformif'].includes(kind)?wz.pickRole:kind==='guess'?wz.pickGuess:null)||(!targets.length?(state.roleMiss||{})[(state.nights||1)+'|'+owner]:null);
+  const 고른직업=rid&&cmR[rid]?{id:rid, uid:uidOf(rid)||null}:null;
   pickRec(state.nights||1)[pickSlot(owner)]=targets.slice();
   if(state.seats[owner].dead&&(R.when||[]).includes('death')){ state.deathActed=state.deathActed||{}; state.deathActed[owner]=state.nights||1; }   // 사후 능력은 한 번만
   if(R.noRepeat){ state.lastT=state.lastT||{}; state.lastT[c.id]={seat:targets[0], seats:targets.slice(), n:state.nights||1}; }   // 두 명 짚기(점바치)는 둘 다 — 첫 사람만 남겨 둘째를 다음 밤 다시 짚었다(전수 점검 C7 2026-10-26)
   if(R.uses==='once'&&!/^record/.test(what||'')){ const st=state.seats[owner]; st.rem=st.rem||[]; if(!st.rem.includes('능력 사용함')){ st.rem.push('능력 사용함'); tokAtSet(owner,'능력 사용함'); } }   // 1회 능력은 처리한 순간 사용함 표시 · 쓴 밤도 적는다(onceSpent)
   logEvent('밤 지목', Object.assign(logSeat(owner), {대상:targets.map(pickLabel), 처리:what,
     대상ref:targets.map((t2     )=>{ const st2=state.seats[t2]; const c2=st2&&st2.char?CMAP()[st2.char]:null;
-      return { seat:t2+1, pid:(st2&&st2.pid)||null, uid:c2?(uidOf(c2.id)||null):null, name:(st2&&st2.name)||'' }; })}));   // 사람 참조 표준 (2026-08-31)
+      return { seat:t2+1, pid:(st2&&st2.pid)||null, uid:c2?(uidOf(c2.id)||null):null, name:(st2&&st2.name)||'' }; })}, 고른직업?{고른직업}:{}));   // 사람 참조 표준 (2026-08-31)
   저장요청();
 }
 /* 밤 결과 — 코드·값(prk)과 옛 웹이 그릴 HTML 을 같이(2026-11-04 구조 개선 7). 아이폰 코어는 prk 로 지금 말 글을 다시 만든다(HTML 긁기 대신). tail — 웹 전용 단추 HTML */
@@ -3870,8 +3890,8 @@ function pickTransformIf(owner           , cond     , rc     , ignoreVoid     ) 
 /* 투전꾼·도박꾼: 사람 + 직업을 짚어 틀리면 본인이 죽는다(사인 밤 — 규칙 기준선). 맞히면 아무 일 없음.
    ponytail: 보호·여분 목숨은 안 본다(원작 — 제 능력으로 죽는다). 진행자가 막아야 하면 좌석 시트에서 되살린다 */
 function pickGamble(owner           , g     , ignoreVoid     ) { const t=pickGet(owner); g=g||wz.pickGuess; const cm=CMAP(); if(!t.length||!g||!cm[g]) return; const i=t[0]; const me=state.seats[owner];
-  if(!ignoreVoid){ const v=pickVoidNote(owner,'pickGamble',`,'${g}'`); if(v){ wz.pickRes=v; pickCommit(owner, t, 'void:gamble'); pickRerender(); return; } }
-  const hit=state.seats[i].char===g; pickCommit(owner, t, 'gamble:'+(hit?'hit':'miss'));
+  if(!ignoreVoid){ const v=pickVoidNote(owner,'pickGamble',`,'${g}'`); if(v){ wz.pickRes=v; pickCommit(owner, t, 'void:gamble', g); pickRerender(); return; } }
+  const hit=state.seats[i].char===g; pickCommit(owner, t, 'gamble:'+(hit?'hit':'miss'), g);
   if(hit||me.dead){ wz.pickRes=PR(owner, 'pk.guessRight', {s:[i], r:cm[g].ko}); render(); pickRerender(); return; }
   killSeat(owner, 'night', {by:'pick', cause:'night', k:owner+1});   // 문(core/전이.js)
   wz.pickRes=PR(owner, 'pk.guessWrong', {s:[i], r:cm[g].ko, o:[owner]}); render(); pickRerender(); }

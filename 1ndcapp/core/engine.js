@@ -43,7 +43,7 @@ var GameEngine = (function () {
   /* 공개 사건 — 직업·고정값은 벗긴다. 밤 사망은 아침(낮 시작) 뒤에만 */
   var PUBLIC = { '지명': 1, '투표': 1, '처형': 1, '사망': 1, '낮 시작': 1, '밤 시작': 1 };
   function publicEvents() {
-    var ev = events(), out = [], published = q('observation.public');
+    var ev = events(), out = [], night = [], published = q('observation.public');
     ev.forEach(function (e) {
       if (!PUBLIC[e.type]) return;
       if (evType(e) === 'death' && e.phase !== 'day' && (!published || e.n > published.through)) return;   // 낮 진입이 아니라 저장 확정된 발표 뒤에 공개
@@ -51,8 +51,18 @@ var GameEngine = (function () {
       if (e.seat) o.자리 = e.seat;
       if (e.bySeat) o.지명자 = e.bySeat;
       if (e.투표자seats) o.투표자 = e.투표자seats;
-      out.push(o);
+      out.push(o); night.push(evType(e) === 'death' && e.phase !== 'day');
     });
+    /* 같은 밤 사망은 아침에 한꺼번에 알려진다 — 기록 차례(죽은 차례)를 그대로 두면 넘겨주기가 이어진 밤에 누가 먼저 흉수였는지 샌다.
+       이어진 같은 밤 사망 묶음만 자리순으로 다시 놓고, 사건 번호는 보이는 차례로 다시 매긴다(장부 12/1, 시험 tests/engine.test.js «공개 순서») */
+    for (var a = 0; a < out.length; a++) {
+      if (!night[a]) continue;
+      var b = a; while (b + 1 < out.length && night[b + 1] && out[b + 1].밤 === out[a].밤) b++;
+      var run = out.slice(a, b + 1).sort(function (x, y) { return (x.자리 || 0) - (y.자리 || 0); });
+      for (var k = 0; k < run.length; k++) out[a + k] = run[k];
+      a = b;
+    }
+    out.forEach(function (o, i) { o.사건 = '공개' + (i + 1); });
     return out;
   }
   /* 악 편 안내 — 코어가 첫밤에 깨워 알려 주는 것과 같은 조건(무대 meet). 판 도중엔 그때 받은 것을 기억으로 */

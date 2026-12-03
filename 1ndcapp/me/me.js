@@ -151,7 +151,7 @@ function PlazaTab() {
    순서: 머리 글(낮 n · 장면 + 시계 / 큰 이름) → 순환 표시 + 숫자 셋 → 자리(접힘 줄 · 펼치면 큰 화면 배치표 그대로) → 내 직업 → 판 흐름 → 밑줄 링크.
    낮 = 밝은 회색 · 밤 = 남색(큰 화면처럼 장면이 바탕을 정함). 서버 값은 전부 글자로만 그린다(htm 이 이스케이프 — innerHTML 은 큰 화면 기호 SVG 뿐, 그 안엔 서버 값이 없다).
    자리 이름: 12명까지 번호 + 이름 전체 작게 · 13명부터 번호만(누르면 자리 줄에 이름) · 판 끝은 늘 펼침(직업 공개가 자리판에만 있다) */
-const SIDEC = { good: '#007aff', evil: '#ff3b30', neutral: '#ff9500' }, RED = '#ff3b30', BLUE = '#007aff';
+const RED = '#ff3b30', BLUE = '#007aff';
 const FOLD_KEY = 'me.gnow.seatsFold';
 const foldGet = () => { try { return localStorage.getItem(FOLD_KEY) !== '0'; } catch { return true; } };
 const foldSet = v => { try { localStorage.setItem(FOLD_KEY, v ? '1' : '0'); } catch {} };
@@ -200,7 +200,7 @@ function strip(cur, g0, night) { const C = APC[night ? 'night' : 'day'], W = 358
 function GnowTop({ st, nameOf, left }) {
   const cur = CUR[st.scene], night = st.scene === 'night', n = (st.seats || []).length, alive = (st.seats || []).filter(x => !x.dead).length, hasG = (st.seats || []).some(x => x.ghost);
   const g0 = cur === 0 ? (typeof st.np === 'number' ? st.np : null) : cur === 2 && st.timer && st.timer.durationMs && left != null ? 1 - left / st.timer.durationMs : null;
-  const num = (v, l, dim) => html`<div><b style=${dim ? 'color:var(--g2)' : ''}>${v}</b><span>${l}</span></div>`;
+  const num = (v, l, dim) => html`<div><b style=${dim ? 'color:var(--sec)' : ''}>${v}</b><span>${l}</span></div>`;
   const nums = !night && n > 0 && (cur != null || st.scene === 'ended');
   return html`${nums ? html`<div class="g5split"><div class="g5mid g5l"><${GnowHead} st=${st} nameOf=${nameOf} left=${left} narrow /></div><i class="g5vl"></i>
       <div class="g5nums g5r">${num(alive, T('gnow.alive'))}${num(n - alive, T('gnow.dead'), true)}${hasG && num((st.seats || []).filter(x => x.dead && x.ghost).length, T('gnow.ghost'), true)}</div></div>`
@@ -293,7 +293,7 @@ function MyRoleCover({ open, card, onClose }) {
   return html`<${Cover} open=${open}><div class="mycov">
     <header class="navbar"><div class="nb-l"><button class="nbtn" onClick=${onClose}>${T('ui.close')}</button></div><div class="nb-t">${T('plaza.my_role')}</div><div class="nb-r"></div></header>
     <div class="body">${on ? html`<div class="card1">
-        <${RoleArt} r=${artOf(art, card.role, card.id)} size=${88} /><h2>${D(card.role)}</h2><div class="tm" style=${'color:' + (SIDEC[card.side] || 'var(--sec)')}>${D(card.team || '')}</div>
+        <${RoleArt} r=${artOf(art, card.role, card.id)} size=${88} /><h2>${D(card.role)}</h2><div class="tm"><span class=${'sidechip s-' + (card.side || 'none')}>${D(card.team || '')}</span></div>
         <p>${D(card.ab || '')}</p>${card.rule && html`<div class="sub">${D(card.rule)}</div>`}
         ${Array.isArray(card.bluffs) && card.bluffs.length > 0 && html`<div class="blk"><div class="t">${T('mine.bluffs')}</div><div>${card.bluffs.map(D).join(' · ')}</div></div>`}
         ${(card.history || []).map(h => html`<div class="blk"><div class="t">${night(h.n)}</div>${(h.lines || []).map(l => html`<div>${l}</div>`)}</div>`)}</div>`
@@ -362,26 +362,39 @@ const vidOf = (v, card, modeId, brief) => {
   const f = fam && v[fam] && v[fam][String(card.role).replace(/\s/g, '')];
   return f ? v.base + f : null;
 };
+/* 열면: 위에 «소리 켜기·접기» 줄, 영상은 화면 높이 50% 안 + 열 때 화면 안으로 끌어옴(조작줄이 보이게), 못 받으면 까닭과 «다시»(2026-12-03 다듬기 P3·P4·P5) */
 function RoleVideo({ src }) {
-  const [open, setOpen] = useState(false);
-  return html`<${Section}>${open ? html`<div class="row" style="padding:12px 16px;justify-content:center"><video src=${src} controls playsinline muted autoplay preload="metadata" style="width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:12px"></video></div>`
-    : html`<${Row} chevron onClick=${() => setOpen(true)}>${T('role.video')}<//>`}<//>`;
+  const [open, setOpen] = useState(false), [muted, setMuted] = useState(true), [fail, setFail] = useState(false), [n, setN] = useState(0), ref = useRef(null);
+  useEffect(() => { if (open && ref.current) ref.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [open, n]);   // 열면 영상과 조작줄이 화면 안에 들게
+  const sound = () => { const v = ref.current, m = !muted; setMuted(m); if (v) { v.muted = m; if (!m && v.paused) v.play().catch(() => {}); } };
+  if (!open) return html`<${Section}><${Row} chevron onClick=${() => { setOpen(true); setMuted(true); setFail(false); }}><span><${Icon} name="play" size=${15} /> ${T('role.video')}</span><//><//>`;
+  return html`<${Section}><div class="row" style="padding:10px 16px;gap:8px;justify-content:space-between">
+      ${fail ? html`<span class="sec">${T('role.video_fail')}</span>` : html`<button type="button" class="g5lnk" aria-pressed=${!muted} onClick=${sound}>${muted ? T('role.video_sound') : T('role.video_mute')}</button>`}
+      <button type="button" class="g5lnk" onClick=${() => { const v = ref.current; if (v) v.pause(); setOpen(false); }}>${T('role.video_close')}</button></div>
+    ${fail ? html`<${Row} chevron onClick=${() => { setFail(false); setN(n + 1); }}>${T('role.video_retry')}<//>`
+      : html`<div class="row" style="padding:0 16px 12px;justify-content:center"><video key=${n} ref=${ref} src=${src} controls playsinline muted autoplay preload="metadata" onError=${() => setFail(true)}
+        style="height:50vh;max-height:520px;max-width:100%;aspect-ratio:9/16;background:#000;border-radius:12px"></video></div>`}<//>`;
 }
 function useTips() { const [m, setM] = useState(TIPS || {}); useEffect(() => { tipsMap().then(setM); }, []); return m; }
 const gSide = g => g.key === 'good' ? 'good' : g.key === 'solo' ? null : 'evil';   // 안내 묶음 key(good·mafia·triad·crook·solo) → 글자 색
 const briefRoles = b => b && b.groups ? b.groups.flatMap(g => (g.roles || []).map(r => ({ ...r, group: g.name, side: gSide(g) }))) : [];
 function useArt() { const [a, setA] = useState(ART || {}); useEffect(() => { artMap().then(setA); }, []); return a; }
 function RoleDetail({ card, brief, modeId, mine }) {
+  /* 내 직업이면 «보기»와 같은 가림(2026-12-03 다듬기 P7 — «자세히»가 누르자마자 직업을 크게 띄워 «보기»의 가림을 비켜 갔다, 햇살님 «권한 대로»).
+     위 칸은 누르는 동안만, 영상·특징·팁은 한 번 눌러 본 뒤부터(그 칸 글도 직업을 드러낸다) */
+  const [hold, setHold] = useState(false), [seen, setSeen] = useState(false), show = !mine || hold, more = !mine || seen;
   const nav = useNav(), art = useArt(), tips = useTips(), tp = (document.documentElement.lang || 'ko') === 'ko' && card.id ? tips[card.id] : null;   // 팁은 한국어부터(번역은 검토 뒤) · card.id 는 코어 plaza.cards 가 준 «보이는(믿는) 직업» id — 취객·신들린이류는 믿는 직업의 팁이 나오고 진짜 직업은 오지 않는다(3-0 ①, 2026-10-26). 팁 없는 직업은 칸을 안 그린다
   const others = briefRoles(brief), vids = useVids(), vsrc = vidOf(vids, card, modeId, brief);   // 영상은 card.role(믿는 직업 — 취객류는 믿는 직업 영상)
   return html`<${Page} title=${mine ? T('plaza.my_role') : D(card.role)} left=${html`<${Back} />`}>
     <${Section}><div class="row" style="flex-direction:column;align-items:center;gap:6px;padding:20px 16px;text-align:center">
-      <${RoleArt} r=${artOf(art, card.role, card.id)} size=${72} /><div style="font-size:22px;font-weight:700">${D(card.role)}</div>
-      ${card.team && html`<div class=${card.side === 'evil' ? 'red' : card.side === 'good' ? 'blue' : 'sec'}>${D(card.team)}</div>`}
-      <div>${D(card.ab)}</div>${card.rule && html`<div class="sec" style="font-size:14px">${card.rule}</div>`}</div><//>
-    ${vsrc && html`<${RoleVideo} key=${vsrc} src=${vsrc} />`}
-    ${tp && (tp.feat || []).length > 0 && html`<${Section} header=${T('role.feat')}>${tp.feat.map(s => html`<${Row}><span>${s}</span><//>`)}<//>`}
-    ${tp && (tp.tip || []).length > 0 && html`<${Section} header=${T('role.tip')}>${tp.tip.map(s => html`<${Row}><span>${s}</span><//>`)}<//>`}
+      ${show ? html`<${RoleArt} r=${artOf(art, card.role, card.id)} size=${72} /><div style="font-size:22px;font-weight:700">${D(card.role)}</div>
+      ${card.team && html`<div class=${'sidechip s-' + (card.side || 'none')}>${D(card.team)}</div>`}
+      <div>${D(card.ab)}</div>${card.rule && html`<div class="sec" style="font-size:14px">${card.rule}</div>`}`
+      : html`<div class="sec" style="min-height:150px;display:flex;align-items:center" aria-label=${T('mine.hold_long')}><${Icon} name="eyeSlash" size=${44} /></div>`}
+      ${mine && html`<${HoldButton} label=${T('mine.hold_long')} onChange=${v => { setHold(v); if (v) setSeen(true); }} />`}</div><//>
+    ${more && vsrc && html`<${RoleVideo} key=${vsrc} src=${vsrc} />`}
+    ${more && tp && (tp.feat || []).length > 0 && html`<${Section} header=${T('role.feat')}>${tp.feat.map(s => html`<${Row}><span>${s}</span><//>`)}<//>`}
+    ${more && tp && (tp.tip || []).length > 0 && html`<${Section} header=${T('role.tip')}>${tp.tip.map(s => html`<${Row}><span>${s}</span><//>`)}<//>`}
     ${mine && (others.length ? html`<${Section} header=${T('role.inplay')}>${others.map(r => html`<${Row} chevron onClick=${() => nav.push(html`<${RoleDetail} card=${{ id: r.id, role: r.name, team: r.group, side: r.side, ab: r.ability }} brief=${brief} modeId=${modeId} />`)}>
         <${RoleArt} r=${r.icon ? r : artOf(art, r.name, r.id)} size=${32} /><${RowLabel} title=${D(r.name) + (r.count > 1 ? ' ×' + r.count : '')} text=${D(r.group || '')} /><//>`)}<//>`
       : modeId && html`<${Section}><${Row} chevron onClick=${() => nav.push(html`<${ModeView} id=${modeId} />`)}>${T('role.mode_all')}<//><//>`)}
