@@ -15,6 +15,17 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20261115">
 <link rel="manifest" href="me/manifest.webmanifest">   <!-- 홈 화면 앱(2026-11-15 시안 ②) — 안드로이드 설치 · 열면 me/ 로 -->
 <link rel="stylesheet" href="app.css">
+<!-- 느린 폰 첫 화면(2026-12-03 다듬기 N1): 스크립트·첫 자료를 미리 동시에 받는다 — 안 그러면 supabase → participant → postcard → me.js → 그 import → 글꼴 폭 표가 줄줄이 기다렸다 -->
+<link rel="modulepreload" href="me/me.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/screen_v5.js">
+<link rel="modulepreload" href="js/briefing.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/nav.js">
+<link rel="modulepreload" href="js/qrscan.js">
+<link rel="modulepreload" href="lib/preact-htm.js">
+<link rel="preload" href="core/postcard_metrics.json" as="fetch" crossorigin>
+<link rel="preload" href="i18n/ko.json" as="fetch" crossorigin>
 <style>
   .ad { height: 100px; border-radius: 12px; border: 1px dashed var(--sep, #c6c6c8); display: grid; place-items: center; color: var(--label3, #8e8e93); font-size: 13px; margin: 0 16px 20px; }
   .ad.full { position: fixed; inset: 0; z-index: 50; margin: 0; border: 0; border-radius: 0; background: var(--bg, #f2f2f7); }
@@ -29,9 +40,9 @@
 </head>
 <body>
 <div id="app"><div class="boot">첫밤사망자클럽</div></div>
-<script src="lib/supabase.js"></script>
-<script src="core/participant.js"></script>
-<script src="core/postcard.js"></script>
+<script src="lib/supabase.js" defer></script>
+<script src="core/participant.js" defer></script>
+<script src="core/postcard.js" defer></script>
 <script type="module" src="me/me.js"></script>
 </body>
 </html>
