@@ -339,6 +339,8 @@
   "plaza.hold": "กดค้าง",
   "plaza.no_cam": "ใช้กล้องไม่ได้ กรุณาพิมพ์รหัส",
   "role.more": "รายละเอียด",
+  "role.about": "คำอธิบาย",
+  "role.all": "ทั้งหมด",
   "role.video": "ดูวิดีโอ",
   "role.video_sound": "เปิดเสียง",
   "role.video_mute": "ปิดเสียง",

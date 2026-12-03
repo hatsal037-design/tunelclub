@@ -339,6 +339,8 @@
   "plaza.hold": "Segurar",
   "plaza.no_cam": "Não é possível usar a câmera. Por favor digite o código.",
   "role.more": "Detalhes",
+  "role.about": "Info",
+  "role.all": "Todos",
   "role.video": "Ver vídeo",
   "role.video_sound": "Ativar som",
   "role.video_mute": "Silenciar",

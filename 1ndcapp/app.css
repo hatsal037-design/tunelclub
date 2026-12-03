@@ -706,3 +706,4 @@ textarea.textin { font: inherit; resize: none; padding: 8px 0; color: var(--labe
 /* 편 표시 — 글자는 검정, 색은 점선 딱지 테두리로(대비 시안 C, 2026-12-03 햇살님) */
 .sidechip { display: inline-block; padding: 2px 10px; border: 1.5px dashed var(--sec); border-radius: 4px; color: var(--label); }
 .sidechip.s-good { border-color: var(--blue); } .sidechip.s-evil { border-color: var(--red); } .sidechip.s-neutral { border-color: var(--orange); }
+.g5lnk.g5chev { text-decoration: none; } .g5lnk.g5chev::after { content: '›'; font-size: 20px; line-height: 1; margin-left: 5px; color: var(--g2); }   /* 판 화면 «설명 ›»·«전체 ›» — 밑줄 대신 목록 꺾쇠(2026-12-04 다듬기 P1 시안 C) */

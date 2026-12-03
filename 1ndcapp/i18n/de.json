@@ -339,6 +339,8 @@
  "plaza.hold": "Halten",
  "plaza.no_cam": "Kamera nicht verfügbar. Bitte gib den Code ein.",
  "role.more": "Mehr",
+ "role.about": "Info",
+ "role.all": "Alle",
  "role.video": "Video ansehen",
  "role.video_sound": "Ton an",
  "role.video_mute": "Ton aus",

@@ -339,6 +339,8 @@
   "plaza.hold": "보기",
   "plaza.no_cam": "카메라를 쓸 수 없어요. 코드를 직접 입력해 주세요.",
   "role.more": "자세히",
+  "role.about": "설명",
+  "role.all": "전체",
   "role.video": "영상으로 보기",
   "role.video_sound": "소리 켜기",
   "role.video_mute": "소리 끄기",

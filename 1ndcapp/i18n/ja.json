@@ -339,6 +339,8 @@
   "plaza.hold": "長押し",
   "plaza.no_cam": "カメラが使えません。コードを入力してください。",
   "role.more": "詳しく",
+  "role.about": "説明",
+  "role.all": "すべて",
   "role.video": "動画で見る",
   "role.video_sound": "音を出す",
   "role.video_mute": "音を消す",

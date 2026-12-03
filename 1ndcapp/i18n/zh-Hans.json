@@ -339,6 +339,8 @@
   "plaza.hold": "按住",
   "plaza.no_cam": "无法使用摄像头，请输入代码。",
   "role.more": "详情",
+  "role.about": "说明",
+  "role.all": "全部",
   "role.video": "观看视频",
   "role.video_sound": "打开声音",
   "role.video_mute": "关闭声音",

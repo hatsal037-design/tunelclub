@@ -265,7 +265,7 @@ function GameNow({ close }) {
       <${Alert} open=${!!N.err} title=${N.err || ''} onClose=${() => { notes.err = null; notes.emit(); }} />
       ${st.mine && html`<div class="g5row g5me"><span class="lab">${T('plaza.my_role')}</span><span class="val">•••</span>
         <button type="button" class="g5show" onClick=${() => setMyOpen(true)}>${T('plaza.hold')}</button>
-        <button type="button" class="g5lnk" onClick=${() => nav.push(html`<${RoleDetail} card=${st.mine} brief=${st.brief} modeId=${st.modeId} mine=${true} />`)}>${T('role.more')}</button></div>`}
+        <button type="button" class="g5lnk g5chev" onClick=${() => nav.push(html`<${RoleDetail} card=${st.mine} brief=${st.brief} modeId=${st.modeId} mine=${true} />`)}>${T('role.about')}</button></div>`}
       ${st.mine && html`<${MyRoleCover} open=${myOpen} card=${st.mine} onClose=${() => setMyOpen(false)} />`}
       ${st.seats.length > 0 && html`<${RoleStrip} st=${st} roles=${roles} />`}
       ${!night && Array.isArray(st.flow) && st.flow.length > 0 && html`<${GnowFlow} st=${st} nameOf=${nameOf} />`}
@@ -281,7 +281,7 @@ function RoleStrip({ st, roles }) {
     : roles.map(r => { const ev = ['minion', 'demon', 'mafia'].includes(r.team); return { card: { id: r.id, role: r.ko, team: r.teamKo, side: ev ? 'evil' : 'good', ab: r.ab }, side: ev ? 'evil' : null, count: 1, art: r }; });
   if (!list.length) return null;
   return html`<div class="g5roles"><div class="cap"><span>${T(guide ? 'role.inplay' : 'role.mode_all')}</span>
-      <button type="button" class="g5lnk" onClick=${() => nav.push(guide ? html`<${RoleGuide} b=${st.brief} modeId=${st.modeId} />` : html`<${ModeView} id=${st.modeId} />`)}>${T('role.more')}</button></div>
+      <button type="button" class="g5lnk g5chev" onClick=${() => nav.push(guide ? html`<${RoleGuide} b=${st.brief} modeId=${st.modeId} />` : html`<${ModeView} id=${st.modeId} />`)}>${T('role.all')}</button></div>
     <div class="strip">${list.map(x => html`<button type="button" class="rc" onClick=${() => nav.push(html`<${RoleDetail} card=${x.card} brief=${st.brief} modeId=${st.modeId} />`)}>
       <${RoleArt} r=${x.art || artOf(art, x.card.role, x.card.id)} size=${40} /><span class=${x.side === 'evil' ? 'e' : ''}>${D(x.card.role)}</span>${x.count > 1 && html`<small>×${x.count}</small>`}</button>`)}</div></div>`;
 }

@@ -339,6 +339,8 @@
   "plaza.hold": "Hold",
   "plaza.no_cam": "Can't use the camera. Please type the code.",
   "role.more": "More",
+  "role.about": "About",
+  "role.all": "All",
   "role.video": "Watch video",
   "role.video_sound": "Sound on",
   "role.video_mute": "Sound off",
