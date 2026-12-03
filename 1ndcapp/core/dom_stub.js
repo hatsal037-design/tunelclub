@@ -2,6 +2,16 @@ var 드러냄 = /** @type {any} */ (globalThis).드러냄 || (/** @type {any} */
 /* 네이티브 코어 받침 — 앱(build/app.js)을 브라우저 없이 JavaScriptCore 에 올린다 (2026-09-28 iOS 3단계).
    tests/_harness.js 의 DOM 스텁(anything)·저장소를 옮겨 왔다 — node 전용(Buffer·vm) 없이. 화면은 그리지 않는다.
    저장소는 메모리 — 스위프트가 부팅 때 __boot_storage 로 채우고, 명령 성공 뒤 NativeCore.exportStorage() 를 파일로 쓴다. */
+/* 자료(2026-11-29 햇살님 결정 4) — 앱 묶음(Resources/Core/app.js)의 «const FIXED = 자료('FIXED');» 자리를 실행 때 채운다.
+   집(아이폰 CoreBridge·웹 core.js·안드로이드)이 코어보다 먼저 __자료글 = 자료 한 파일(coredata.json) 글을 넣는다. 한 번만 읽고, 다 읽으면 글은 놓는다.
+   없거나 이름이 빠졌으면 __자료빠짐 에 적고 멈춘다 — 빈 자료로 조용히 돌지 않게(집이 __자료빠짐 을 보고 켜기를 실패로 친다). build/app.js 는 자료를 품고 있어 부르지 않는다 */
+var __자료빠짐 = /** @type {string[]} */ ([]), __자료판 = /** @type {any} */ (null);
+function 자료(/** @type {string} */ n) {
+  var g = /** @type {any} */ (globalThis), t = typeof __자료글 === 'string' ? __자료글 : g.__자료글;
+  if (!__자료판) { if (typeof t !== 'string') { __자료빠짐.push(n); throw new Error('자료 없음: ' + n + ' — 집이 __자료글(coredata.json)을 넣지 않음'); } __자료판 = JSON.parse(t); if (g.__자료글 === t) g.__자료글 = null; }
+  if (!Object.prototype.hasOwnProperty.call(__자료판, n)) { __자료빠짐.push(n); throw new Error('자료 없음: ' + n); }
+  return __자료판[n];
+}
 /* 코어 전용 Math — 판 난수(state.rng)를 코어 안에서만 바꾼다. 웹은 코어를 화면과 같은 페이지의 함수 안에서 올려서, 전역 Math 를 바꾸면 화면까지 판 난수를 먹는다(2026-10-05 «씨앗+명령 기록») */
 var Math = Object.create(globalThis.Math);
 function anything(name = 'el') {
@@ -52,7 +62,8 @@ var matchMedia = function(){ return { matches: false, addEventListener: function
 var screen = { width: 390, height: 844, orientation: { type: 'portrait-primary', addEventListener: function(){} } };
 var innerWidth = 390, innerHeight = 844, devicePixelRatio = 3;
 var requestAnimationFrame = function(f){ return setTimeout(f); }, cancelAnimationFrame = function(){};
-var alert = function(){}, confirm = function(m){ 드러냄('dom_stub.confirm', new Error('코드 없는 확인: ' + String(m).slice(0, 40))); return true; }, prompt = function(){ return ''; };
+/* 알림 — 아직 tell(코드)로 안 바꾼 코어 알림(창알림)은 화면에 못 내니 드러낸다(2026-11-28, 전엔 빈 함수라 기준선 295판 중 51판에서 흔적 없이 사라짐) */
+var alert = function(m){ 드러냄('dom_stub.alert', new Error('코드 없는 알림: ' + String(m).slice(0, 40))); }, confirm = function(m){ 드러냄('dom_stub.confirm', new Error('코드 없는 확인: ' + String(m).slice(0, 40))); return true; }, prompt = function(){ return ''; };
 var addEventListener = function(){}, removeEventListener = function(){}, dispatchEvent = function(){};
 var getComputedStyle = function(){ return { getPropertyValue: function(){ return ''; } }; };
 var URL = { createObjectURL: function(){ return 'blob:'; }, revokeObjectURL: function(){} };

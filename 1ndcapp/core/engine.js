@@ -35,7 +35,7 @@ var GameEngine = (function () {
   function cm() { return CMAP(); }
   function ko(id) { var c = cm()[id]; return c ? c.ko : ''; }
   function side(id) { var c = cm()[id]; return c ? fxSide(c.team) : null; }
-  function isSpy(i) { var s = seats()[i]; return !!s && ['spy', 'sejak'].indexOf(s.char) >= 0; }
+  function isSpy(i) { var s = seats()[i]; return !!s && !!s.char && POL(cm()[s.char], 'spy'); }   // 정책 spy — 우리 이름판 il_spy 도(2026-11-28, 전엔 이름 글자 spy·sejak 만)
   /* 본인이 믿는 직업 — 속는 직업(취객·망석중…)은 받은 가짜 카드 */
   function shownChar(i) { var f = (state.fakes || {})[i]; return f && cm()[f] ? f : seats()[i].char; }
   /* 진행 중인 판의 기록(state.log) — logsAll()[0] 은 끝난 판 목록이라 진행 중엔 비어 있다(2026-10-01 수기 추적 검사에서 발견) */
@@ -129,7 +129,7 @@ var GameEngine = (function () {
   }
   function canStarpass(i) {
     var s = seats()[i]; if (!s || (state.nights || 1) < 2) return false;
-    var c = cm()[s.char]; if (!c || ['imp', 'gaekgwi'].indexOf(c.id) < 0) return false;
+    var c = cm()[s.char]; if (!c || !POL(c, 'selfKillPass')) return false;   // 정책 selfKillPass — 객귀·임프·il_imp
     return seats().some(function (x, j) { return j !== i && !x.dead && cm()[x.char] && cm()[x.char].team === 'minion'; });
   }
   /* 좌석 행동 — legal 에 있는 것만. 투표는 모았다가 진행자가 closeVote 로 한 번에 */
@@ -163,7 +163,7 @@ var GameEngine = (function () {
       if (hurt || guarded) return dispatch('엔진.넘겨주기무효', { seat: i });
       /* 계승: 건강한 몸주가 살아 있고 흉수 사망 직전 5명 이상이면 몸주(강제). 아니면 살아 있는 하수인 중 진행자 재량 — 엔진 기본값은 가장 앞자리(기록에 남는다) */
       var alive = seats().filter(function (x) { return !x.dead; }).length, heir = -1;
-      seats().forEach(function (x, j) { if (heir < 0 && j !== i && !x.dead && ['scarletwoman', 'momju'].indexOf(x.char) >= 0 && alive >= 5) { var h = false; try { h = pickVoidReasons(j).length > 0; } catch (e) { 드러냄('engine.actRaw', e); } if (!h) heir = j; } });
+      seats().forEach(function (x, j) { if (heir < 0 && j !== i && !x.dead && x.char && SUC_OF(cm()[x.char]) === 'heir_demon' && alive >= 5) { var h = false; try { h = pickVoidReasons(j).length > 0; } catch (e) { 드러냄('engine.actRaw', e); } if (!h) heir = j; } });
       if (heir < 0) seats().forEach(function (x, j) { if (heir < 0 && j !== i && !x.dead && cm()[x.char] && cm()[x.char].team === 'minion') heir = j; });
       return heir < 0 ? { status: 'rejected', code: 'noHeir' } : dispatch('succession.apply', { id: 'imp_self', seat: heir });
     }

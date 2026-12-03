@@ -815,6 +815,7 @@
  "조직 확인": "Organization Check",
  "조직 습격": "Organization Attack",
  "시민 편 승리": "Citizen Side Wins",
+ "시민 승리": "Citizens Win",
  "마피아 조직 승리": "Mafia Organization Wins",
  "삼합회 조직 승리": "Triad Organization Wins",
  "무소속 승리": "Unaffiliated Win",
@@ -1029,5 +1030,18 @@
  "클래식 · 트러블 브루잉": "Classic · Trouble Brewing",
  "클래식 소형": "Classic Small",
  "밤*: 두 사람을 역참에 재운다. 둘 다 그 밤엔 죽지 않지만, 하나는 술에 취한다.": "Night*: Lodge two players at the post station. Neither can die that night, but one becomes drunk.",
- "밤마실꾼": "Night Wanderer"
+ "밤마실꾼": "Night Wanderer",
+ "밤*(둘째 밤부터): 자신을 포함한 한 명을 살린다. ◆연속 치료: 같은 사람을 두 밤 연속 살려도 된다.": "Night*(from the second night): Save one player, including yourself. ◆Back-to-back care: you may save the same player two nights in a row.",
+ "◆연속 치료: 같은 사람을 두 밤 연속 살려도 된다.": "◆Back-to-back care: you may save the same player two nights in a row.",
+ "연속 치료": "Back-to-back care",
+ "찬반 — 처형에 찬성하는 사람만 손을 든다. 손을 들지 않으면 반대(살림)로 센다.": "For/against — only those in favor of the execution raise a hand. Anyone who does not raise a hand counts as against (spare).",
+ "찬반은 찬성하는 사람만 손을 든다 — 손을 들지 않은 사람은 반대(살림)로 센다.": "In the for/against vote only those in favor raise a hand — anyone who does not counts as against (spare).",
+ "대부는 삼합회가 있으면 첩보원도 «수사관» 으로 잡는다. 수사관 조사에 광인·합류 전 잠복한 카르텔·브로커는 시민(X), 매수된 판사는 범죄자(O)로 나온다.": "If the Triad is in play, the Godfather also detects the Intelligence Agent as «Investigator». To the Investigator, the Lunatic, the Sleeper Cartel before joining, and the Broker show as Citizen (X); the Corrupt Judge shows as Criminal (O).",
+ "보안관의 체포는 살해와 같다 — 시민을 잡지 않도록 주의시킨다. 의사의 보호는 체포도 막는다.": "The Sheriff's arrest is the same as a kill — remind them not to arrest Citizens. The Doctor's protection also blocks an arrest.",
+ "범죄 조직(마피아·대부·삼합회·첩보원)이 모두 죽으면 시민 편 승리 — 브로커·매수된 판사가 남아 있어도.": "If every criminal organization member (Mafia·Godfather·Triad·Intelligence Agent) is dead, the Citizen Side wins — even if the Broker or Corrupt Judge remain.",
+ "조직이 전멸하면 잠복한 카르텔을 그 조직에 합류시킨다(두 조직이 한꺼번에 무너지면 나중에 무너진 조직으로) — 이후 조직의 살해에 끼지만 대부·첩보원 능력은 없다.": "When an organization is wiped out, the Sleeper Cartel joins it (if both fall at once, the one that fell last) — from then on they join its kills but have no Godfather·Intelligence Agent ability.",
+ "마피아 편(마피아 + 접선한 스파이) 수가 시민 수 이상이면 마피아 승리.": "The Mafia wins when the Mafia side (Mafia + a Spy who has made contact) is at least as many as the Citizens.",
+ "밤*: 산의 임금(범). 셋업 때 하수인이 정해져 있지 않다 — 산군이 물어둔 마을 사람들이 창귀가 되어 하수인 노릇을 한다. 밤마다 한 명을 물어간다. ◆창귀 지정: 첫밤에는 죽이지 않고, 정석 하수인 수만큼 마을 사람을 물어 창귀로 만든다(창귀 면역은 제외).": "Night*: King of the mountain(tiger). No Minions are assigned at setup — Villagers bitten by the Sangun become Changgwi and serve as Minions. Bite and take one player each night. ◆Choosing Thralls: on the first night, don't kill — bite as many Villagers as the standard Minion count and make them Tiger's Thralls (except those immune).",
+ "◆창귀 지정: 첫밤에는 죽이지 않고, 정석 하수인 수만큼 마을 사람을 물어 창귀로 만든다(창귀 면역은 제외).": "◆Choosing Thralls: on the first night, don't kill — bite as many Villagers as the standard Minion count and make them Tiger's Thralls (except those immune).",
+ "창귀 지정": "Choosing Thralls"
 }

@@ -41,7 +41,7 @@
   /* 자리 이름 하나 — n 은 1부터 센 자리 번호, 꼴은 팩 _seat(ko 팩에 있다). 자리 이름을 만드는 곳은 모두 이것을 쓴다(발견 6) */
   function seat(pack, n) { return String((pack && pack._seat) || '{n}').replace('{n}', n); }
   function namers(pack, hooks) {
-    pack = pack || {}; var o = { w: function (x) { return String(x); } };
+    pack = pack || {}; var o = { w: function (x) { return String(api.word(x)); } };   // {x@w} 낱말도 지금 말로(2026-11-25 — 영어 화면 상견례가 «마피아, open your eyes.»로 한국어 팀 이름을 그대로 냈다). 한국어면 그대로
     o.seats = function (a) { return [].concat(a).map(function (i) { return seat(pack, i + 1); }).join(pack._sep || ', '); };
     o.list = function (a) { return [].concat(a).join(pack._list || pack._sep || ', '); };
     Object.keys(hooks || {}).forEach(function (k) { o[k] = hooks[k]; });

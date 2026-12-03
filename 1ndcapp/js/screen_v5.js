@@ -19,6 +19,7 @@ const tw = (t, fs, wt = 500) => { ctx.font = wt + ' ' + fs + 'px -apple-system,"
 
 /* 장면 → 순환 칸(밤 0 · 아침 1 · 토론 2 · 지명 3 · 투표 4 · 처형 5), 순환이 없는 장면은 null */
 export const CUR = { night: 0, dawn: 1, discussion: 2, nomination: 3, voting: 4, confirmed: 4, execution: 5 };
+const curOf = p => ({ pick: 3, defense: 3, vote: 4, saved: 4 })[p.mafiaStep] ?? CUR[p.scene];   // 오리지널 마피아 걸음(2026-11-25, 아이폰 PV5.cur 와 같게)
 /* 이 파일이 그리는 장면 — 대기·직업 공개·복기·이번 판 안내 룰 설명·안내 천이 있는 준비는 옛 그림(따로 확정한 디자인) */
 export function usesV5(p) {
   if (!p || !p.seats || !p.seats.length) return false;
@@ -140,7 +141,7 @@ function infoBlock(p, nameOf, EVW = 410) {   // EVW — 흐름 줄 폭(넓은 �
     if (!f.events.length && f.kind === 'night') rows += `<div class="ev t25" style="color:var(--sec)">아무도 죽지 않았어요</div>`;
     g += `<div class="pg"><div class="per${now ? ' now' : ''}">${f.kind === 'night' ? '밤 ' + f.n : '낮 ' + f.n}${now ? ' · 지금' : ''}</div>${rows}</div>`; });
   return `<div class="isec"><div class="sc">${st(alive, '살아 있음')}${st(n - alive, '죽음', 'var(--g2)')}${st(ghost, '유령표', 'var(--g2)')}</div></div>`
-    + (g ? `<div class="isec"><div class="cap t25">판 흐름</div><div class="tlw"><div class="tl${flowGrew(F) ? ' up' : ''}" style="--pc:${APC.day[CUR[p.scene] == null ? 2 : CUR[p.scene]]}">${g}</div></div></div>` : ''); }
+    + (g ? `<div class="isec"><div class="cap t25">판 흐름</div><div class="tlw"><div class="tl${flowGrew(F) ? ' up' : ''}" style="--pc:${APC.day[curOf(p) == null ? 2 : curOf(p)]}">${g}</div></div></div>` : ''); }
 let flowN = -1;   // 판 흐름 줄 수 — 늘었을 때만 위로 미끄러지는 움직임(같은 내용으로 다시 그릴 땐 안 움직임)
 const flowGrew = F => { const n = F.reduce((a, f) => a + 1 + f.events.length, 0), up = flowN >= 0 && n > flowN; flowN = n; return up; };
 
@@ -153,6 +154,10 @@ function midHtml(p, nameOf, night, clockK, inW, cap = Infinity) { const alive = 
   const s = p.scene;
   if (s === 'night') { if (!p.nightNumber) return ''; const t = '밤 ' + p.nightNumber, w = tw(narrTr(t), 57, 700);   // 판 안 폭(inW, 자리 사이)을 넘는 말(영어 «Night 2» · 2열 사각 판)만 줄인다
     return `<div class="v5name" style="font-size:${w > inW ? Math.floor(57 * inW / w) : 57}px">${esc(t)}</div>`; }
+  if (s === 'discussion' && p.mafiaStep === 'pick') return hd(3, dayHead(p) + '지목') + big('처형할 사람을 가리켜 주세요');   // 오리지널 마피아 낮 걸음(2026-11-25, 아이폰 PV5Mid 와 같게)
+  if (s === 'discussion' && p.mafiaStep === 'tieVoid') return hd(3, '동수') + big('오늘은 처형 없음');
+  if (s === 'nomination' && p.mafiaStep && p.nomination) { const ms = p.mafiaStep;   // 표 문턱 없음 — 최후 변론 · 찬반 · 찬반 결과(살림)
+    return hd(ms === 'defense' ? 3 : 4, ms === 'defense' ? '최후 변론' : ms === 'vote' ? '찬반' : '찬반 결과') + big(nameOf(p.nomination.targetId)) + (ms === 'vote' ? sub(p.judgeVote ? '판사님, 찬성하면 손을 들어 주세요' : '찬성하면 손을 들어 주세요') : ms === 'saved' ? sub('살았어요') : ''); }
   if (s === 'discussion') return p.timer ? clockHtml(p.timer, clockK, night) : hd(2, dayHead(p) + '토론', APC.day[2]) + big('자유롭게 이야기하세요');
   if ((s === 'nomination' || s === 'voting' || s === 'confirmed') && p.nomination) { const t = p.nomination.targetId, by = p.nomination.byId, r = (p.results || []).find(x => x.targetId === t);
     return hd(3, by ? esc(josa(nameOf(by), '이', '가')) + ' 지명' : '지명') + big(nameOf(t)) + sub(s === 'confirmed' && r ? r.votes + '표 · 필요 ' + p.neededVotes + '표 · ' + ({ leading: '유력', tied: '공동 최다', qualified: '기준 충족', below: '기준 미달' }[r.status] || '') : '필요 ' + p.neededVotes + '표 · 생존 ' + alive + '명'); }
@@ -177,7 +182,7 @@ export function stageW(vw, vh) { return Math.round(1080 * Math.min(21 / 9, Math.
 export function drawV5(host, p, vw, vh) {
   const W = stageW(vw, vh), k = Math.min(vw / W, vh / 1080), night = p.scene === 'night', L = geo(p), h = L.h, lay = layOf(h, p);
   const nameOf = id => { const s = p.seats.find(x => x.id === id); return s ? s.name || s.number + '번' : ''; };
-  const cur = CUR[p.scene], hasInfo = cur != null || p.scene === 'ended';
+  const cur = curOf(p), hasInfo = cur != null || p.scene === 'ended';
   let svg = '', bo = '';
   L.gaps.forEach(g => { bo += `<div class="st gp" style="left:${g.x}px;top:${g.y}px;width:${h.d * .55}px;height:${h.d * .55}px"></div>`; });
   const nomT = p.nomination && /^(nomination|voting|confirmed)$/.test(p.scene) ? p.nomination.targetId : null, turn = p.handoff && p.handoff.seatId;

@@ -5,7 +5,7 @@ const KEY = '1ndc_core', PREV = KEY + '.prev', REV = KEY + '.rev';   // REV는 �
 /* 커지는 키(판 기록·그릇)는 KEY 밖 제 키(1ndc_core:botc_logs)에 글 그대로, 바뀔 때만 쓴다. .prev 에는 판 상태만(2026-10-05).
    옛 꼴(KEY 안에 같이 든 것)도 읽는다 — 첫 저장 때 새 꼴로 옮겨진다 */
 const SPLIT = ['botc_logs', 'botc_pots'], sk = k => KEY + ':' + k;
-let NC = null, revision = 0, SRC = '', written = {};   // written: 따로 둔 키가 지금 저장소에 가진 값(null = 없음)
+let NC = null, revision = 0, SRC = '', DATA = '', written = {};   // DATA — 규칙 자료 한 파일(core/coredata.json) 글, 받침의 자료() 가 꺼낸다(2026-11-29 결정 4)   // written: 따로 둔 키가 지금 저장소에 가진 값(null = 없음)
 const isFull = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
 
 /** KEY 글 + 따로 둔 키 → 코어 부팅 글. KEY 안에 이미 있으면(옛 꼴) 그쪽이 그 판 번호의 값이다 */
@@ -19,7 +19,7 @@ function readable(t) { try { const o = JSON.parse(t); return o && typeof o === '
 
 function start(saved) {
   NC = null;   // 복구 실패 시 이전의 미저장 코어를 계속 쓰지 않는다
-  const next = new Function('__boot_storage', 'print', SRC + '\n;__flushTimers(); return NativeCore;')(assemble(saved), () => {});
+  const next = new Function('__boot_storage', 'print', '__자료글', SRC + '\n;if (__자료빠짐.length) throw new Error("자료 없음: " + __자료빠짐.join(","));\n__flushTimers(); return NativeCore;')(assemble(saved), () => {}, DATA);
   const o = saved ? readable(saved) : null;
   const rev = (o && o.__rev) || 0;
   next.setRevision(rev);
@@ -30,6 +30,7 @@ function start(saved) {
 export async function boot() {
   const files = ['core/dom_stub.js', 'core/core_ver.js', 'core/app.js', 'core/native_core.js'];   // core_ver — 규칙 코드 판본(2026-10-05)
   SRC = (await Promise.all(files.map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.text(); })))).join('\n;\n');
+  DATA = await fetch('core/coredata.json').then(r => { if (!r.ok) throw new Error('core/coredata.json'); return r.text(); });
   // 공통 엔진(2026-10-01) — 코어 위 모듈, 화면 연결 전. 없거나 깨져도 코어는 선다(try 안에서 var GameEngine 은 이 함수 범위로)
   for (const m of ['engine', 'reasoner', 'replay']) { try { const en = await fetch('core/' + m + '.js'); if (en.ok) SRC += '\n;try{\n' + (await en.text()) + '\n}catch(e){ print && print("' + m + ': " + e); }\n'; } catch (e) { 드러냄('core.boot', e); } }   // reasoner — 풀이기(P4 v2)
   let saved = null;
@@ -139,16 +140,15 @@ function commit(rev) {
   return 'ok';
 }
 
-/** 씨앗+명령 2단계(2026-10-05) — 올리기 직전 확인: 보관된 규칙 판본으로 돈 판이고, 새로 띄운 코어에서 공개용 기록(rec)만으로 다시 돌린 판이
- *  지금 판과 같으면 사건 기록(events)을 빼고 올린다(slim 표시). 하나라도 어긋나거나 실패하면 그대로(전체) 올린다 — 기록이 사라질 일은 없다 */
-export function slimGame(game) {
+/** 올리기 직전 확인(아이폰 CoreBridge.prepareUpload 와 같음): 보관된 규칙 판본으로 돈 판이고, 새로 띄운 코어에서 공개용 기록(rec)만으로 다시 돌린 판이
+ *  지금 판과 같으면 «다시 돌려도 같다» 표시(replay)를 붙인다. 사건 기록(events)은 늘 같이 올린다(2026-11-28 — 씨앗+명령만 올리던 2026-10-05 결정을 바꿈) */
+export function prepareUpload(game) {
   try { const P = game && game.payload, rec = P && P.rec;
     if (!rec || !rec.archived || !Array.isArray(rec.c) || !rec.c.length || !Array.isArray(P.events) || rec.core !== NC.coreVersion()) return game;
     const orig = NC.canonLog(P.id); if (!orig) return game;
-    const fresh = new Function('__boot_storage', 'print', SRC + '\n;__flushTimers(); return NativeCore;')(JSON.stringify(rec.start), () => {});
+    const fresh = new Function('__boot_storage', 'print', '__자료글', SRC + '\n;__flushTimers(); return NativeCore;')(JSON.stringify(rec.start), () => {}, DATA);
     if (fresh.replayRun(JSON.stringify(rec)) !== orig) return game;
-    const P2 = { ...P, slim: { core: rec.core, events: P.events.length } }; delete P2.events;
-    return { ...game, payload: P2 };
+    return { ...game, payload: { ...P, replay: { core: rec.core, events: P.events.length, same: true } } };
   } catch { return game; } }
 
 /** 받아서 되살리기(씨앗+명령 3단계, 2026-10-05) — 사건 기록을 빼고 올라간 판(payload.slim)을 그 판이 돈 규칙 판본으로 다시 돌려 채운다.
@@ -164,7 +164,7 @@ export async function restoreGames(rows) {
   for (const r of rows || []) {
     const P = r && r.payload; if (!P || !P.slim || Array.isArray(P.events) || !P.rec || !P.rec.start) continue;
     try { const src = await srcFor(P.slim.core || P.rec.core); if (!src) continue;
-      const fresh = new Function('__boot_storage', 'print', src + '\n;__flushTimers(); return NativeCore;')(JSON.stringify(P.rec.start), () => {});
+      const fresh = new Function('__boot_storage', 'print', '__자료글', src + '\n;__flushTimers(); return NativeCore;')(JSON.stringify(P.rec.start), () => {}, DATA);   // 보관 판본 app.js 는 자료를 품고 있어 DATA 를 안 읽는다
       const L = readable(fresh.replayLog(JSON.stringify(P.rec)) || 'null');
       if (L && Array.isArray(L.events)) P.events = L.events;
     } catch (e) { 드러냄('core.restoreGames', e); }

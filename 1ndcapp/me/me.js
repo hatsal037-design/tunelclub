@@ -270,7 +270,7 @@ function GameNow({ close }) {
       ${st.seats.length > 0 && html`<${RoleStrip} st=${st} roles=${roles} />`}
       ${!night && Array.isArray(st.flow) && st.flow.length > 0 && html`<${GnowFlow} st=${st} nameOf=${nameOf} />`}
       ${(st.brief || st.modeId) && html`<div class="g5links">${st.brief && html`<button type="button" class="g5lnk" onClick=${() => nav.push(html`<${BriefView} b=${st.brief} modeId=${st.modeId} />`)}>${T('plaza.game_info')}</button>`}
-        ${!st.seats.length && html`<button type="button" class="g5lnk" onClick=${() => nav.push(guide ? html`<${RoleGuide} b=${st.brief} />` : html`<${ModeView} id=${st.modeId} />`)}>${T(guide ? 'role.inplay' : 'role.mode_all')}</button>`}</div>`}
+        ${!st.seats.length && html`<button type="button" class="g5lnk" onClick=${() => nav.push(guide ? html`<${RoleGuide} b=${st.brief} modeId=${st.modeId} />` : html`<${ModeView} id=${st.modeId} />`)}>${T(guide ? 'role.inplay' : 'role.mode_all')}</button>`}</div>`}
     </div>
   <//>`;
 }
@@ -281,7 +281,7 @@ function RoleStrip({ st, roles }) {
     : roles.map(r => { const ev = ['minion', 'demon', 'mafia'].includes(r.team); return { card: { id: r.id, role: r.ko, team: r.teamKo, side: ev ? 'evil' : 'good', ab: r.ab }, side: ev ? 'evil' : null, count: 1, art: r }; });
   if (!list.length) return null;
   return html`<div class="g5roles"><div class="cap"><span>${T(guide ? 'role.inplay' : 'role.mode_all')}</span>
-      <button type="button" class="g5lnk" onClick=${() => nav.push(guide ? html`<${RoleGuide} b=${st.brief} />` : html`<${ModeView} id=${st.modeId} />`)}>${T('role.more')}</button></div>
+      <button type="button" class="g5lnk" onClick=${() => nav.push(guide ? html`<${RoleGuide} b=${st.brief} modeId=${st.modeId} />` : html`<${ModeView} id=${st.modeId} />`)}>${T('role.more')}</button></div>
     <div class="strip">${list.map(x => html`<button type="button" class="rc" onClick=${() => nav.push(html`<${RoleDetail} card=${x.card} brief=${st.brief} modeId=${st.modeId} />`)}>
       <${RoleArt} r=${x.art || artOf(art, x.card.role, x.card.id)} size=${40} /><span class=${x.side === 'evil' ? 'e' : ''}>${D(x.card.role)}</span>${x.count > 1 && html`<small>×${x.count}</small>`}</button>`)}</div></div>`;
 }
@@ -351,30 +351,47 @@ function GnowFlow({ st, nameOf }) {
 /* 직업 자세히(2026-10-25 햇살님 «내 직업에 대한 자세한 설명 — 팁이나 특징») — 능력 글 + 특징·팁(library/tips.json, 오리지널부터).
    내 직업이면 사망 공개 줄과 «이번 판 직업»(오리지널은 원작 인원표가 공개라 판에 있는 직업만, 다른 계열은 모드 전체 자료실) */
 let TIPS = null; const tipsMap = async () => TIPS || (TIPS = await fetch('library/tips.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+/* 직업 소개 영상(2026-12-03 햇살님 «내 직업 정해졌을 때 영상으로 · 내 판 직업 설명도») — 맥에서 뽑은 세로 영상, 슈퍼베이스 저장소 공개 칸. 짝 표 library/videos.json(tools/자료_빌드.cjs)
+   한국어만(목소리·글이 한국어) · 소리는 꺼진 채 시작(옆 사람이 들으면 직업이 드러난다) · 단추만, 저절로 안 띄운다 · 영상이 없는 직업은 단추도 없다 */
+let VIDS = null; const vidsMap = async () => VIDS || (VIDS = await fetch('library/videos.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+function useVids() { const [m, setM] = useState(VIDS || {}); useEffect(() => { vidsMap().then(setM); }, []); return m; }
+/* 오리지널 마피아(om_)는 om 영상, 클래식(botc-)은 클래식 영상 — 같은 이름이 두 계열에 있다(대부). 모드를 모르면 안내 묶음이 있는 판(오리지널)만 */
+const vidOf = (v, card, modeId, brief) => {
+  if ((document.documentElement.lang || 'ko') !== 'ko' || !v || !v.base || !card || !card.role) return null;
+  const fam = modeId ? (modeId.startsWith('om_') ? 'om' : modeId.startsWith('botc-') ? 'classic' : null) : (brief && brief.groups ? 'om' : null);
+  const f = fam && v[fam] && v[fam][String(card.role).replace(/\s/g, '')];
+  return f ? v.base + f : null;
+};
+function RoleVideo({ src }) {
+  const [open, setOpen] = useState(false);
+  return html`<${Section}>${open ? html`<div class="row" style="padding:12px 16px;justify-content:center"><video src=${src} controls playsinline muted autoplay preload="metadata" style="width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:12px"></video></div>`
+    : html`<${Row} chevron onClick=${() => setOpen(true)}>${T('role.video')}<//>`}<//>`;
+}
 function useTips() { const [m, setM] = useState(TIPS || {}); useEffect(() => { tipsMap().then(setM); }, []); return m; }
 const gSide = g => g.key === 'good' ? 'good' : g.key === 'solo' ? null : 'evil';   // 안내 묶음 key(good·mafia·triad·crook·solo) → 글자 색
 const briefRoles = b => b && b.groups ? b.groups.flatMap(g => (g.roles || []).map(r => ({ ...r, group: g.name, side: gSide(g) }))) : [];
 function useArt() { const [a, setA] = useState(ART || {}); useEffect(() => { artMap().then(setA); }, []); return a; }
 function RoleDetail({ card, brief, modeId, mine }) {
   const nav = useNav(), art = useArt(), tips = useTips(), tp = (document.documentElement.lang || 'ko') === 'ko' && card.id ? tips[card.id] : null;   // 팁은 한국어부터(번역은 검토 뒤) · card.id 는 코어 plaza.cards 가 준 «보이는(믿는) 직업» id — 취객·신들린이류는 믿는 직업의 팁이 나오고 진짜 직업은 오지 않는다(3-0 ①, 2026-10-26). 팁 없는 직업은 칸을 안 그린다
-  const others = briefRoles(brief);
+  const others = briefRoles(brief), vids = useVids(), vsrc = vidOf(vids, card, modeId, brief);   // 영상은 card.role(믿는 직업 — 취객류는 믿는 직업 영상)
   return html`<${Page} title=${mine ? T('plaza.my_role') : D(card.role)} left=${html`<${Back} />`}>
     <${Section}><div class="row" style="flex-direction:column;align-items:center;gap:6px;padding:20px 16px;text-align:center">
       <${RoleArt} r=${artOf(art, card.role, card.id)} size=${72} /><div style="font-size:22px;font-weight:700">${D(card.role)}</div>
       ${card.team && html`<div class=${card.side === 'evil' ? 'red' : card.side === 'good' ? 'blue' : 'sec'}>${D(card.team)}</div>`}
       <div>${D(card.ab)}</div>${card.rule && html`<div class="sec" style="font-size:14px">${card.rule}</div>`}</div><//>
+    ${vsrc && html`<${RoleVideo} key=${vsrc} src=${vsrc} />`}
     ${tp && (tp.feat || []).length > 0 && html`<${Section} header=${T('role.feat')}>${tp.feat.map(s => html`<${Row}><span>${s}</span><//>`)}<//>`}
     ${tp && (tp.tip || []).length > 0 && html`<${Section} header=${T('role.tip')}>${tp.tip.map(s => html`<${Row}><span>${s}</span><//>`)}<//>`}
-    ${mine && (others.length ? html`<${Section} header=${T('role.inplay')}>${others.map(r => html`<${Row} chevron onClick=${() => nav.push(html`<${RoleDetail} card=${{ id: r.id, role: r.name, team: r.group, side: r.side, ab: r.ability }} />`)}>
+    ${mine && (others.length ? html`<${Section} header=${T('role.inplay')}>${others.map(r => html`<${Row} chevron onClick=${() => nav.push(html`<${RoleDetail} card=${{ id: r.id, role: r.name, team: r.group, side: r.side, ab: r.ability }} brief=${brief} modeId=${modeId} />`)}>
         <${RoleArt} r=${r.icon ? r : artOf(art, r.name, r.id)} size=${32} /><${RowLabel} title=${D(r.name) + (r.count > 1 ? ' ×' + r.count : '')} text=${D(r.group || '')} /><//>`)}<//>`
       : modeId && html`<${Section}><${Row} chevron onClick=${() => nav.push(html`<${ModeView} id=${modeId} />`)}>${T('role.mode_all')}<//><//>`)}
   <//>`;
 }
 /* 이번 판 직업 설명서 — 오리지널(안내가 있는 판)은 판에 있는 직업만, 누르면 자세히 */
-function RoleGuide({ b }) {
+function RoleGuide({ b, modeId }) {
   const nav = useNav(), art = useArt();
   return html`<${Page} title=${T('role.inplay')} left=${html`<${Back} />`}>
-    ${(b.groups || []).filter(g => (g.roles || []).length).map(g => html`<${Section} header=${D(g.name)}>${g.roles.map(r => html`<${Row} chevron onClick=${() => nav.push(html`<${RoleDetail} card=${{ id: r.id, role: r.name, team: g.name, side: gSide(g), ab: r.ability }} />`)}>
+    ${(b.groups || []).filter(g => (g.roles || []).length).map(g => html`<${Section} header=${D(g.name)}>${g.roles.map(r => html`<${Row} chevron onClick=${() => nav.push(html`<${RoleDetail} card=${{ id: r.id, role: r.name, team: g.name, side: gSide(g), ab: r.ability }}  brief=${b} modeId=${modeId} />`)}>
       <${RoleArt} r=${r.icon ? r : artOf(art, r.name, r.id)} size=${36} /><div class="rl"><div><b>${D(r.name)}</b>${r.count > 1 ? html` <span class="sec">×${r.count}</span>` : null}</div><div class="sub">${D(r.ability)}</div></div><//>`)}<//>`)}
   <//>`;
 }
@@ -385,7 +402,7 @@ function BriefView({ b, modeId }) {
   useEffect(() => { if (ref.current) mountCards(ref.current, b, { seam: true }); }, [b]);
   /* 큰 화면과 같은 무드 — 페이지 전체가 먹색 천, 장은 틈 없이 이어 붙인다(2026-10-24 햇살님). 모드 자료 단추는 머리줄 오른쪽에 끼운다(새 줄 안 만듦) */
   return html`<${Page} bg="felt" title=${T('plaza.game_info')} left=${html`<${Back} />`}
-      right=${(b.groups || []).length ? html`<button class="nbtn" onClick=${() => nav.push(html`<${RoleGuide} b=${b} />`)}>${T('role.inplay')}</button>` : modeId && html`<button class="nbtn" onClick=${() => nav.push(html`<${ModeView} id=${modeId} />`)}>${T('tab.library')}</button>`}>
+      right=${(b.groups || []).length ? html`<button class="nbtn" onClick=${() => nav.push(html`<${RoleGuide} b=${b} modeId=${modeId} />`)}>${T('role.inplay')}</button>` : modeId && html`<button class="nbtn" onClick=${() => nav.push(html`<${ModeView} id=${modeId} />`)}>${T('tab.library')}</button>`}>
     <div ref=${ref} style="padding:0 0 24px"></div>
   <//>`;
 }
