@@ -35,6 +35,7 @@
  "signup.terms": "Nutzungsbedingungen",
  "signup.privacy": "Datenschutz",
  "signup.go": "Registrieren",
+ "signup.required": "Pflichtfeld",
  "ok.available": "Verfügbar",
  "err.not_logged_in": "Bitte melde dich an",
  "err.not_found": "Nicht gefunden",

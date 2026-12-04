@@ -35,6 +35,7 @@
   "signup.terms": "Terms",
   "signup.privacy": "Privacy",
   "signup.go": "Sign up",
+  "signup.required": "Required",
   "ok.available": "Available",
   "err.not_logged_in": "Please log in",
   "err.not_found": "Not found",

@@ -35,6 +35,7 @@
   "signup.terms": "약관",
   "signup.privacy": "개인정보",
   "signup.go": "가입",
+  "signup.required": "필수",
   "ok.available": "사용 가능",
   "err.not_logged_in": "로그인이 필요해요",
   "err.not_found": "찾을 수 없어요",

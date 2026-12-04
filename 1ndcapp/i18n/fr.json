@@ -35,6 +35,7 @@
  "signup.terms": "Conditions",
  "signup.privacy": "Confidentialité",
  "signup.go": "S’inscrire",
+ "signup.required": "Obligatoire",
  "ok.available": "Disponible",
  "err.not_logged_in": "Veuillez vous connecter",
  "err.not_found": "Non trouvé",

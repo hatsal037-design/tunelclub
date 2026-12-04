@@ -1,7 +1,7 @@
 /* 참가자 웹 tunel.kr/1ndcapp/me/ — 참가만 하는 가벼운 사람용(2026-10-06 단계 8). 앱 참가 공간(ios/1NDCAPP/Screens/Play)을 떼어 온 판.
    서버는 공통 참가자 모듈(core/participant.js)로만 부른다. 진행 코어(1.5MB)는 올리지 않는다 — 자료는 library/(빌드 때 뽑은 JSON).
    결은 시안 v2(iOS 기본 부품) — 웹 진행 화면과 같은 app.css·ui.js 부품. 광고 칸은 자리만(애드센스 연결 뒤 채움). */
-import { html, render, useState, useEffect, useRef, useContext, createContext } from '../lib/preact-htm.js';
+import { html, render, Component, useState, useEffect, useRef, useContext, createContext } from '../lib/preact-htm.js';
 import { mountCards, setBriefTr, saveFiles } from '../js/briefing.js';
 import { Icon } from '../js/icons.js';
 import { NavStack, useNav, Back, backPush, backDrop } from '../js/nav.js';
@@ -22,7 +22,7 @@ const photoURL = p => URL_ + '/storage/v1/object/public/' + p;
 const LANGS = [['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['es', 'Español'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'], ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['pt-BR', 'Português (Brasil)'], ['de', 'Deutsch'], ['fr', 'Français']];
 const DEMO = /[?&]demo=1/.test(location.search);
 /* 고르실 것(2026-11-24 다듬기 시안) — 기본은 전부 지금 동작. 정해지면 여기 값만 바꾼다. 시안 찍을 때만 window.__ME_OPT 로 덮는다(주소로는 못 바꾼다)
-   gate: 'after' 체크인 먼저·가입 칸은 뒤(«나중에» 됨) | 'nick' 닉네임과 동의만 받고 바로 들어감(«나중에» 없음, 아이디는 나중에)
+   gate: 'after' 체크인 먼저·가입 칸은 뒤(«나중에» 됨) | 'nick' 닉네임·아이디·동의를 받고 바로 들어감(«나중에» 없음 · 2026-12-04 아이디도 필수로)
    closedNote: 진행자가 광장을 닫으면 «모임이 끝났어요» 한 줄   ·   lateNote: 판 중에 들어와 내 자리가 없으면 한 줄 */
 const OPT = Object.assign({ gate: 'nick', closedNote: true, lateNote: false },   // 2026-11-25 햇살님 «추천안으로»: 닉네임과 동의만 · 광장 닫힘 한 줄 · 늦게 온 사람 줄은 안 띄움(손으로 앉힌 사람에게도 떠서)
   (typeof window !== 'undefined' && window.__ME_OPT) || {});   /* 시안 확인용 — 로그인 없이 화면만 */
@@ -301,21 +301,29 @@ function MyRoleCover({ open, card, onClose }) {
     <div class="foot"><${HoldButton} label=${T('mine.hold_long')} onChange=${setOn} /></div></div><//>`;
 }
 /* 메모 칸 — 자리를 누르면 아래에서(시안 A 2번). 직업은 이번 모드 전체에서 편별로(판에 누가 있는지는 안 알려 준다) */
+/* 직업 고르기 — 직업 목록이 바뀔 때만 다시 그린다. 위 화면이 1초마다 다시 그려질 때 Preact 가 option 의 value 를 매번 다시 써서(2.6초에 232번) 아이폰이 열린 목록을 맨 위로 되돌렸다(2026-12-04 햇살님 «주장한 직업이랑 추측 직업 스크롤창이 자꾸 위로 올라가») */
+class RolePick extends Component {
+  shouldComponentUpdate(p) { return p.roles !== this.props.roles; }
+  render({ roles, sel, onPick }) {
+    const teams = roles.reduce((a, r) => { (a[r.teamKo] = a[r.teamKo] || []).push(r); return a; }, {});
+    return html`<select ref=${sel} onChange=${e => onPick(e.target.value || null)}>
+      <option value="">${T('note.pick')}</option>${Object.keys(teams).map(t => html`<optgroup label=${D(t)}>${teams[t].map(r => html`<option value=${r.id}>${D(r.ko)}</option>`)}</optgroup>`)}</select>`;
+  }
+}
 function NoteSheet({ open, plaza, seat, name, roles, cur, onClose }) {
-  const [n, setN] = useState({});
+  const [n, setN] = useState({}), sel = { claim: useRef(null), guess: useRef(null) };
   useEffect(() => { if (open) setN({ ...(cur || {}) }); }, [open, seat]);
-  const teams = roles.reduce((a, r) => { (a[r.teamKo] = a[r.teamKo] || []).push(r); return a; }, {});
-  const pick = (k, label) => html`<label class="nrow"><span>${label}</span><select value=${n[k] || ''} onChange=${e => setN({ ...n, [k]: e.target.value || null })}>
-    <option value="">${T('note.pick')}</option>${Object.keys(teams).map(t => html`<optgroup label=${D(t)}>${teams[t].map(r => html`<option value=${r.id}>${D(r.ko)}</option>`)}</optgroup>`)}</select></label>`;
+  useEffect(() => { if (!open) return; const c = cur || {}; ['claim', 'guess'].forEach(k => { if (sel[k].current) sel[k].current.value = c[k] || ''; }); }, [open, seat, roles]);   // 고른 값은 열 때(와 직업 목록이 늦게 올 때)만 넣는다
+  const pick = (k, label) => html`<label class="nrow"><span>${label}</span><${RolePick} roles=${roles} sel=${sel[k]} onPick=${v => setN(m => ({ ...m, [k]: v }))} /></label>`;
   const same = JSON.stringify([n.claim || null, n.guess || null, n.lean || null, n.body || '']) === JSON.stringify([(cur || {}).claim || null, (cur || {}).guess || null, (cur || {}).lean || null, (cur || {}).body || '']);
   return html`<${Sheet} open=${open} onClose=${onClose} detent="medium" label=${seat + ' ' + name}>
     <header class="navbar"><div class="nb-l"><button class="nbtn" onClick=${onClose}>${T('ui.cancel')}</button></div><div class="nb-t">${seat} ${name}</div>
       <div class="nb-r"><button class="nbtn b" disabled=${same} onClick=${() => { notes.put(plaza, seat, { claim: n.claim || null, guess: n.guess || null, lean: n.lean || null, body: (n.body || '').slice(0, 200) }); onClose(); }}>${T('note.done')}</button></div></header>
     <div class="nsheet">
       <${Section}>${pick('claim', T('note.claim'))}${pick('guess', T('note.guess'))}<//>
-      <${Section} header=${T('note.lean')}><div class="nseg"><${Segmented} value=${n.lean || ''} onChange=${v => setN({ ...n, lean: v })} options=${[['evil', T('note.evil')], ['unknown', T('note.unknown')], ['good', T('note.good')]]} /></div><//>
+      <${Section} header=${T('note.lean')}><div class="nseg"><${Segmented} value=${n.lean || ''} onChange=${v => setN(m => ({ ...m, lean: v }))} options=${[['evil', T('note.evil')], ['unknown', T('note.unknown')], ['good', T('note.good')]]} /></div><//>
       <${Section} header=${T('note.body')} footer=${n.first ? [T('note.first', { p: notePhase(n.first) }), n.phase ? T('note.last', { p: notePhase(n.phase) }) : ''].filter(Boolean).join(' · ') : ''}>
-        <textarea class="nbody" maxlength="200" rows="3" value=${n.body || ''} onInput=${e => setN({ ...n, body: e.target.value })} aria-label=${T('note.body')}></textarea><//>
+        <textarea class="nbody" maxlength="200" rows="3" value=${n.body || ''} onInput=${e => { const v = e.target.value; setN(m => ({ ...m, body: v })); }} aria-label=${T('note.body')}></textarea><//>
     </div>
   <//>`;
 }
@@ -761,7 +769,7 @@ function Codex({ rows: l }) {
 function AccountTab({ close }) {
   const on = useAuth(), nav = useNav();
   const [me, setMe] = useState({}), [st, setSt] = useState({}), [ask, setAsk] = useState(false), [fail, setFail] = useState(null);   // 탈퇴는 계정 화면에서 바로(2026-10-24 햇살님 «탈퇴 한 번에 가능한 버튼») — 설정 안 줄도 그대로 둔다
-  const load = async () => { if (!on || DEMO) return; const m = await P.me(); const v = m.value || m; setMe(v); setSt(await P.status()); setLang(v.lang); if ((v.needs || []).length && !seen()) { seen(true); nav.push(html`<${Signup} me=${v} done=${load} quick=${OPT.gate === 'nick' && (v.needs || []).includes('nick')} />`); window.dispatchEvent(new Event('me-fill')); } };   // 처음 한 번·로그인했을 때만(2026-10-06 «나중에»)   // 빠진 칸(0250) — 계정 탭으로 넘겨 채우게
+  const load = async () => { if (!on || DEMO) return; const m = await P.me(); const v = m.value || m; setMe(v); setSt(await P.status()); setLang(v.lang); if ((v.needs || []).length && !seen()) { seen(true); nav.push(html`<${Signup} me=${v} done=${load} quick=${OPT.gate === 'nick' && ['nick', 'handle'].some(k => (v.needs || []).includes(k))} />`); window.dispatchEvent(new Event('me-fill')); } };   // 처음 한 번·로그인했을 때만(2026-10-06 «나중에»)   // 빠진 칸(0250) — 계정 탭으로 넘겨 채우게
   useEffect(() => { load(); }, [on]);
   useEffect(() => { const f = () => load(); window.addEventListener('me-reload', f); return () => window.removeEventListener('me-reload', f); }, [on]);
   return html`<${Page} left=${close && html`<${NavButton} icon="xmark" label=${T('ui.close')} onClick=${close} />`}>
@@ -798,16 +806,16 @@ function useNameCheck(kind, value, orig) {
 }
 const Note = ({ n }) => n && html`<div class=${n[0] ? 'green' : 'red'} style="font-size:13px;padding:0 16px 8px">${n[1]}</div>`;
 const seen = v => { try { if (v) sessionStorage.setItem('me.welcomed', '1'); return !!sessionStorage.getItem('me.welcomed'); } catch { return false; } };
-function Signup({ me, done, quick }) {   // quick — 닉네임과 동의만(고르실 것 gate:'nick'). 아이디·이름은 계정 화면에서 나중에
+function Signup({ me, done, quick }) {   // quick — QR 입장(gate:'nick'): 닉네임·아이디·동의(2026-12-04 햇살님 «닉네임 아이디 입력 강제로 · 빈 칸에 필수 흐린 글자 · 둘 다 안 하면 확인 안 눌리게» — 아이디를 안 넣는 사람이 많아서). 이름만 계정 화면에서 나중에
   const need = k => (me.needs || ['nick', 'handle', 'agree']).includes(k);
   const nav = useNav(); const [nick, setNick] = useState(me.nick || ''), [handle, setHandle] = useState(me.handle || ''), [nm, setNm] = useState(me.display_name || ''), [agree, setAgree] = useState(false), [busy, setBusy] = useState(false), [fail, setFail] = useState({});
   const nn = useNameCheck('nick', nick, me.nick), hn = useNameCheck('handle', handle, me.handle || '');
-  const ok = (agree || !need('agree')) && (quick || handle) && nick && !(nn && !nn[0]) && !(hn && !hn[0]);
+  const ok = (agree || !need('agree')) && handle.trim() && nick.trim() && !(nn && !nn[0]) && !(hn && !hn[0]);
   const save = async () => { setBusy(true); const ch = {}; if (need('agree')) ch.agreed = true; if (handle !== (me.handle || '')) ch.handle = handle; if (nick !== me.nick) ch.nick = nick; if (nm !== (me.display_name || '')) ch.name = nm; const r = await P.setProfile(ch); setBusy(false); if (r.ok) { nav.pop(); done(); window.dispatchEvent(new Event('me-filled')); } else setFail(r.failed || {}); };   // 채우고 나면 계정 화면에 머물지 않고 보던 곳(지금 판)으로
   return html`<${Page} title=${T('signup.title')} left=${!quick && html`<${NavButton} label=${T('signup.later')} onClick=${() => { nav.pop(); window.dispatchEvent(new Event('me-filled')); }} />`} right=${html`<${NavButton} label=${T('signup.go')} bold disabled=${!ok || busy} onClick=${save} />`}>
     <${Section}><div class="row" style="white-space:pre-line">${T(me.from_tunel ? 'signup.intro.tunel' : 'signup.intro')}</div><//>
-    ${html`<${Section} header=${T('profile.nick')} footer=${T('signup.nick.help') + (me.from_tunel ? ' ' + T('signup.nick.tunel') : '')}><div class="row"><input class="textin grow" id="su-nick" value=${nick} onInput=${e => setNick(e.currentTarget.value)} /></div><//><${Note} n=${fail.nick ? [false, T('err.' + fail.nick)] : nn} />`}
-    ${!quick && html`<${Section} header=${T('profile.handle')} footer=${T('signup.handle.help')}><div class="row"><span class="sec">@</span><input class="textin grow" id="su-handle" value=${handle} autocapitalize="off" autocomplete="off" spellcheck="false" onInput=${e => setHandle(e.currentTarget.value)} /></div><//><${Note} n=${fail.handle ? [false, T('err.' + fail.handle)] : hn} />`}
+    ${html`<${Section} header=${T('profile.nick')} footer=${T('signup.nick.help') + (me.from_tunel ? ' ' + T('signup.nick.tunel') : '')}><div class="row"><input class="textin grow" id="su-nick" value=${nick} placeholder=${T('signup.required')} onInput=${e => setNick(e.currentTarget.value)} /></div><//><${Note} n=${fail.nick ? [false, T('err.' + fail.nick)] : nn} />`}
+    ${html`<${Section} header=${T('profile.handle')} footer=${T('signup.handle.help')}><div class="row"><span class="sec">@</span><input class="textin grow" id="su-handle" value=${handle} placeholder=${T('signup.required')} autocapitalize="off" autocomplete="off" spellcheck="false" onInput=${e => setHandle(e.currentTarget.value)} /></div><//><${Note} n=${fail.handle ? [false, T('err.' + fail.handle)] : hn} />`}
     ${!quick && html`<${Section} header=${T('profile.name')} footer=${T('signup.name.help')}><div class="row"><input class="textin grow" id="su-name" value=${nm} onInput=${e => setNm(e.currentTarget.value)} /></div><//><${Note} n=${fail.name ? [false, T('err.' + fail.name)] : null} />`}
     ${need('agree') && html`<${Section} footer=${T('signup.easy')}><${Toggle} checked=${agree} onChange=${setAgree}>${T('signup.agree')}<//>
       <${Row} chevron onClick=${() => open('terms.html')}>${T('signup.terms')}<//><${Row} chevron onClick=${() => open('privacy.html')}>${T('signup.privacy')}<//><//>`}

@@ -34,6 +34,7 @@
   "signup.terms": "利用規約",
   "signup.privacy": "プライバシー",
   "signup.go": "登録する",
+  "signup.required": "必須",
   "ok.available": "利用可能",
   "err.not_logged_in": "ログインしてください",
   "err.not_found": "見つかりませんでした",

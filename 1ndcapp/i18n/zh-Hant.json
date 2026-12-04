@@ -34,6 +34,7 @@
   "signup.terms": "條款",
   "signup.privacy": "隱私",
   "signup.go": "註冊",
+  "signup.required": "必填",
   "ok.available": "可用",
   "err.not_logged_in": "請登入",
   "err.not_found": "未找到",

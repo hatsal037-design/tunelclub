@@ -34,6 +34,7 @@
   "signup.terms": "Các điều khoản",
   "signup.privacy": "Quyền riêng tư",
   "signup.go": "Đăng ký",
+  "signup.required": "Bắt buộc",
   "ok.available": "Có sẵn",
   "err.not_logged_in": "Vui lòng đăng nhập",
   "err.not_found": "Không tìm thấy",

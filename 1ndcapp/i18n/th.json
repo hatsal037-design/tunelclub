@@ -34,6 +34,7 @@
   "signup.terms": "เงื่อนไข",
   "signup.privacy": "ความเป็นส่วนตัว",
   "signup.go": "ลงทะเบียน",
+  "signup.required": "จำเป็น",
   "ok.available": "พร้อมใช้งาน",
   "err.not_logged_in": "กรุณาเข้าสู่ระบบ",
   "err.not_found": "ไม่พบ",

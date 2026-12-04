@@ -34,6 +34,7 @@
   "signup.terms": "Syarat-syarat",
   "signup.privacy": "Privasi",
   "signup.go": "Daftar",
+  "signup.required": "Wajib",
   "ok.available": "Tersedia",
   "err.not_logged_in": "Silakan masuk",
   "err.not_found": "Tidak ditemukan",

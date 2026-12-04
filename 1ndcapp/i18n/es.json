@@ -34,6 +34,7 @@
   "signup.terms": "Términos",
   "signup.privacy": "Privacidad",
   "signup.go": "Registrarse",
+  "signup.required": "Obligatorio",
   "ok.available": "Disponible",
   "err.not_logged_in": "Por favor, inicie sesión",
   "err.not_found": "No encontrado",

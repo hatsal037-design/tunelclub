@@ -34,6 +34,7 @@
   "signup.terms": "条款",
   "signup.privacy": "隐私",
   "signup.go": "注册",
+  "signup.required": "必填",
   "ok.available": "可用",
   "err.not_logged_in": "请登录",
   "err.not_found": "未找到",
