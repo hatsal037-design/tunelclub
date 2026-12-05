@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Umbilikal Kablo — Mac Helper</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfbfd;--fg:#1d1d1f;--sub:#6e6e73;--line:#d9d9de;--mark:#fff1b8;--link:#0066cc}
+@media (prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f5f5f7;--sub:#a1a1a6;--line:#37373b;--mark:#5a4a00;--link:#4da3ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:44rem;margin:0 auto;padding:3rem max(20px,env(safe-area-inset-right)) 4rem max(20px,env(safe-area-inset-left))}
+nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:2.5rem;color:var(--sub);font-size:.9rem}nav a{color:var(--link);text-decoration:none;margin-left:.9rem}nav a[aria-current]{color:var(--fg);font-weight:600}
+h1{font-size:2rem;line-height:1.2;letter-spacing:-.02em;margin:0 0 2rem;text-wrap:balance}h2{font-size:1.15rem;line-height:1.35;margin:2.2rem 0 .6rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color:var(--link)}mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 .2em}
+</style></head><body><main>
+<nav><span>Umbilikal Kablo</span><span><a href="#ko" data-l="ko">한국어</a><a href="#en" data-l="en">English</a></span></nav>
+<section id="ko" lang="ko"><h1>Mac 도우미</h1>
+<p>Santral Dogma는 Umbilikal Kablo가 내 Mac에 연결할 때 쓰는 무료 도우미 앱입니다.</p>
+<h2>받기</h2>
+<ul>
+<li><mark>내려받기 준비 중</mark></li>
+<li>macOS 15 이상, Apple 실리콘과 Intel Mac</li>
+</ul>
+<h2>시작하기</h2>
+<ul>
+<li>Santral Dogma를 Mac에 설치하고 켭니다.</li>
+<li>아이폰이나 아이패드에서 Umbilikal Kablo를 열고 «Mac 추가»를 누릅니다.</li>
+<li>양쪽에 뜬 6자리 번호가 같은지 확인하고 Mac에서 허용합니다.</li>
+</ul>
+<p>문의: <a href="mailto:Hello@tunel.kr">Hello@tunel.kr</a></p>
+</section>
+<section id="en" lang="en"><h1>Mac Helper</h1>
+<p>Santral Dogma is the free helper app that lets Umbilikal Kablo connect to your Mac.</p>
+<h2>Download</h2>
+<ul>
+<li><mark>Download coming soon</mark></li>
+<li>macOS 15 or later, Apple silicon and Intel Macs</li>
+</ul>
+<h2>Get started</h2>
+<ul>
+<li>Install and open Santral Dogma on your Mac.</li>
+<li>Open Umbilikal Kablo on your iPhone or iPad and tap “Add Mac”.</li>
+<li>Check that the same 6-digit code appears on both, then allow it on your Mac.</li>
+</ul>
+<p>Contact: <a href="mailto:Hello@tunel.kr">Hello@tunel.kr</a></p>
+</section>
+</main><script>
+(function(){var S=["ko","en"];function go(l){S.forEach(function(x){document.getElementById(x).hidden=x!==l;var a=document.querySelector('[data-l="'+x+'"]');if(x===l)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});document.documentElement.lang=l}
+function pick(){var h=location.hash.slice(1);return S.indexOf(h)>=0?h:((navigator.language||"").toLowerCase().indexOf("ko")===0?"ko":"en")}addEventListener("hashchange",function(){go(pick());scrollTo(0,0)});go(pick());addEventListener("load",function(){setTimeout(function(){scrollTo(0,0)},0)})})();
+</script></body></html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Umbilikal Kablo — Privacy Policy</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfbfd;--fg:#1d1d1f;--sub:#6e6e73;--line:#d9d9de;--mark:#fff1b8;--link:#0066cc}
+@media (prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f5f5f7;--sub:#a1a1a6;--line:#37373b;--mark:#5a4a00;--link:#4da3ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:44rem;margin:0 auto;padding:3rem max(20px,env(safe-area-inset-right)) 4rem max(20px,env(safe-area-inset-left))}
+nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:2.5rem;color:var(--sub);font-size:.9rem}nav a{color:var(--link);text-decoration:none;margin-left:.9rem}nav a[aria-current]{color:var(--fg);font-weight:600}
+h1{font-size:2rem;line-height:1.2;letter-spacing:-.02em;margin:0 0 2rem;text-wrap:balance}h2{font-size:1.15rem;line-height:1.35;margin:2.2rem 0 .6rem;padding-top:1.4rem;border-top:1px solid var(--line)}
+p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color:var(--link)}mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 .2em}
+</style></head><body><main>
+<nav><span>Umbilikal Kablo</span><span><a href="#ko" data-l="ko">한국어</a><a href="#en" data-l="en">English</a></span></nav>
+<section id="ko" lang="ko"><h1>개인정보처리방침</h1>
+<p>Umbilikal Kablo 는 내 Mac 의 터미널과 화면을 아이폰·아이패드에서 쓰는 앱입니다. 터미널에서 어떤 프로그램을 돌리든 보고, 입력하고, 끝나면 알림을 받고, 파일을 주고받고, 필요할 때만 화면을 봅니다.</p>
+<p>Umbilikal Kablo(이하 «앱»)와 맥 도우미 Santral Dogma·Terminal Dogma(이하 «도우미»), 중계 서버(이하 «서버»)는 사용자의 개인정보를 다음과 같이 다룹니다.</p>
+<h2>핵심 요약</h2>
+<ul>
+<li>애플 로그인으로 내 기기들(Mac·아이폰·아이패드)을 한 계정에 묶습니다. 이메일과 이름은 받지 않습니다.</li>
+<li>대화·화면·파일 등 내용은 내 기기들 사이에서 종단간 암호화되어 오갑니다. 서버는 내용을 읽을 수 없고 저장하지도 않습니다.</li>
+<li>마스터 비밀번호는 서버로 가지 않습니다. 내 Mac 이 확인합니다.</li>
+<li>광고가 없고, 추적·분석 도구를 쓰지 않습니다.</li>
+</ul>
+<h2>1. 수집하지 않는 것</h2>
+<ul>
+<li>이메일·전화번호·주소 등 연락처, 애플 계정의 이름</li>
+<li>대화 내용, 터미널 화면, 전송 파일, 사진의 내용 — 기기 간 종단간 암호화로만 오가며 서버에 저장되지 않습니다</li>
+<li>마스터 비밀번호와 그 흔적, 맥 로그인 비밀번호(서버로 가지 않습니다)</li>
+<li>Mac 의 컴퓨터 이름(주인 이름이 들어가곤 하는 이름) — 우리 서버로는 보내지 않습니다. 내 기기들이 내 Mac 을 찾도록 사용자 본인의 iCloud 에만 저장됩니다(5절)</li>
+<li>위치 정보, 광고 식별자, 이용 행태 분석</li>
+</ul>
+<h2>2. 서버가 보관하는 것</h2>
+<p>계정마다</p>
+<ul>
+<li>계정 번호: 애플 로그인이 주는 고유 번호, 계정을 만든 때</li>
+<li>애플 로그인 연결 토큰: 계정을 지울 때 애플 쪽 연결을 끊는 데만 씁니다</li>
+<li>로그인한 기기마다: 기기 종류와 일반 이름(«iPhone»·«iPad»), 모델 번호, 앱 판, 로그인한 때와 마지막 사용 시각, 사용자가 직접 붙인 별명(선택), 알림 주소(푸시 토큰), 기기 공개키</li>
+<li>계정에 붙인 Mac 마다: 표시 이름(사용자가 붙인 별명, 없으면 모델 이름), 연결용 공개키와 내 기기 목록 공개키, 중계 방 이름</li>
+<li>내 기기 목록: 신뢰하는 기기들의 공개키·이름·종류와 서명, 어느 기기가 메인 기기인지와 잠겼는지, 마스터 비밀번호 확인에 쓰는 «소금»(비밀번호가 아닙니다)</li>
+<li>새 기기 추가 요청(기기 이름·공개키, 10분 뒤 삭제), Mac 연결 코드(Mac id·이름·공개키·중계 방, 10분 뒤 삭제), Mac 의 애플 로그인을 앱으로 넘기는 임시 표(5분 뒤 삭제), 막은 기기 열쇠와 내 기기 목록을 초기화한 시각, Mac 토큰 번호, 계정 지우기를 요청했다면 그 시각과 요청한 기기 이름(24시간)</li>
+</ul>
+<p>Mac 마다(중계 방)</p>
+<ul>
+<li>앱이 만든 무작위 기기 식별자, 알림 주소</li>
+<li>구매 상태(구독 만료 시각, 평생 이용권 일련번호) — 애플 App Store Server API 로 직접 확인합니다. 평생 이용권은 한정 수량을 세려고 거래 번호를 계정과 따로 보관합니다</li>
+<li>마지막 등록 시각(60일 넘게 소식이 없으면 자동 삭제), 하루 알림 발송 수(숫자만)</li>
+</ul>
+<p>세션 알림과 Mac 상태 알림(배터리·충전기, 다시 켜짐·다시 연결됨, 디스크 공간, 업데이트 재시동 예정, 잠들 수 있음)의 내용(제목·본문·세션 식별자·배터리 %)은 기기별 키로 잠긴 채 지나갑니다. 서버와 애플은 새 알림이 있다는 사실, 알림 종류, 알림을 보낸 Mac 의 식별자를 봅니다. 새 기기 로그인·기기 추가·계정 지우기 같은 계정 보안 알림에는 기기 이름이 들어가며, 이 알림은 잠기지 않고 지나갑니다. 서버는 접속·메시지 내용 로그를 남기지 않습니다.</p>
+<h2>2-1. 세션으로 가는 글과 AI</h2>
+<ul>
+<li>앱의 입력칸·채팅에 쓴 글과 붙인 글은 내 Mac 의 세션(터미널 프로그램)으로 갑니다. 그 세션이 AI 도구라면 글은 그 도구를 만든 회사의 서버로 보내져 그 회사의 방침에 따라 처리됩니다. 이 전달은 사용자의 Mac 에서 일어나며, 앱·도우미·서버는 글 내용을 모으거나 따로 보관하지 않습니다(중계 서버는 암호화된 채 전달만 합니다).</li>
+<li>앱은 처음 글을 보낼 때 이 내용을 알리고 동의를 받습니다. 동의하지 않으면 글을 보내지 않습니다.</li>
+<li>비서(마기)로 정한 세션도 같은 세션입니다. 마기가 다른 세션의 기록을 읽거나 일을 맡기는 것은 사용자가 그 세션마다 켠 경우에만 하며, 모두 내 Mac 안에서 일어납니다.</li>
+<li>세션에게 브라우저를 맡기면 세션이 Terminal Dogma 의 내장 브라우저로 사이트를 열고 페이지 글을 읽습니다. 그 세션이 AI 도구라면 읽은 페이지 글도 그 도구를 만든 회사로 갑니다.</li>
+<li>시범으로 가르치기: 내장 브라우저에서 사용자가 한 클릭과 입력을 적어 세션에 보여 줍니다. 기록은 메모리에만 있고, 비밀번호·인증번호·카드 번호 칸의 값은 적지 않습니다. 사용자가 보고 고친 뒤 직접 보내야 세션으로 갑니다.</li>
+</ul>
+<h2>2-2. 채팅 속 사진·지도·링크</h2>
+<ul>
+<li>채팅에 인터넷 주소의 사진이 있으면 기기가 그 사이트에서 바로 받아 보여 줍니다. 그 사이트에는 일반 웹 접속과 같은 흔적(IP 주소 등)이 남습니다. 셀룰러에서는 누를 때만 받습니다. 우리는 이 접속을 모으지 않습니다.</li>
+<li>지도 링크를 누르면 사용자가 고른 지도 앱(Apple 지도·카카오맵·네이버 지도·Google 지도)에 장소 이름이나 좌표만 넘겨 엽니다.</li>
+</ul>
+<h2>2-3. 기기 권한</h2>
+<p>앱은 아래 권한을 그 기능을 처음 쓸 때만 묻습니다. 허락하지 않아도 나머지 기능은 쓸 수 있습니다.</p>
+<ul>
+<li>로컬 네트워크: 같은 와이파이에 있는 내 Mac 을 찾아 연결합니다.</li>
+<li>카메라: Mac 화면의 연결 QR 을 읽고, 찍은 사진을 세션에 첨부합니다. 찍은 사진은 사용자가 보낼 때만 내 Mac 으로 갑니다.</li>
+<li>마이크·음성 인식: 입력창 마이크를 누른 동안 말한 내용을 글로 받아 적습니다. 녹음은 저장하지 않습니다(받아쓰기가 애플 서버를 거치는 경우는 5절).</li>
+<li>Face ID(또는 기기 암호): 앱을 열 때(설정에서 «앱 잠금»을 켠 경우), 잠긴 Mac 을 풀거나 비밀 값을 보내기 전에 본인인지 확인합니다. 결과(맞다·아니다)만 받고 얼굴 정보나 암호는 받지 않습니다.</li>
+<li>사진에 저장: Mac 에서 받은 사진과 영상을 사용자가 고를 때 사진 앱에 저장합니다. 사진 보관함을 읽지 않습니다.</li>
+<li>Mac 의 도우미는 캘린더(노치에 다가오는 일정)와 에어팟 머리 방향(«에어팟으로 자리 확인»을 켰을 때, 자리를 비웠을 때만 폰으로 알림)을 읽을 수 있습니다. 둘 다 그 Mac 밖으로 보내지 않습니다.</li>
+</ul>
+<h2>3. 기기에 저장되는 것</h2>
+<ul>
+<li>아이폰·아이패드: 연결 키·기기 열쇠(이 기기 전용 키체인), 메인 기기라면 마스터 비밀번호 확인 정보(이 기기 전용), 대화 보관함·받은 파일·보내는 중인 글(기기 안에만, 백업 제외), 입력창에 쓰다 만 글(기기 안에 있고 기기 백업에 포함될 수 있음)</li>
+<li>Mac: 도우미 작동 기록, 터미널 명령 기록과 명령 결과 일부(명령당 16KB까지), 쓴 명령의 사용 기록, 연결을 허용한 기기 목록과 키, 마스터 비밀번호 확인 정보(키체인), 사용자가 저장을 고른 웹사이트 로그인 정보, 비서(마기)의 기억(사용자가 «기억해 달라»고 한 것만 한 줄씩)·예약·맡긴 일의 기록. 모두 Mac 안에만 있고, 사용자가 보고 지울 수 있습니다</li>
+<li>지갑 패스: 사용자가 청하면 Mac 이 예매·표 정보로 Apple 지갑 패스 파일을 만들어 그 Mac 에 두고 사용자의 아이폰으로 보냅니다. 바코드를 읽는 그림은 Mac 안에서만 읽습니다. 패스 내용은 우리 서버로 오지 않으며, 지갑에 넣은 뒤에는 Apple 지갑이 다룹니다.</li>
+<li>연결 도구: 사용자가 확인 카드에서 «깔기»를 누른 연결 도구와 그 작업 파일이 Mac 의 따로 떨어진 폴더에 있습니다. 지우면 흔적이 남지 않습니다.</li>
+</ul>
+<h2>4. 비밀번호</h2>
+<ul>
+<li>마스터 비밀번호는 기기 안에서 느린 계산을 거친 값으로만 쓰이며, 확인은 내 Mac 이 기기와 비밀번호 맞대기 방식(PAKE)으로 합니다. 서버는 비밀번호도, 비밀번호를 맞춰 볼 수 있는 자료도 갖지 않습니다.</li>
+<li>맥 잠금 해제에 쓰는 맥 로그인 비밀번호는 암호화되어 내 Mac 으로 가고, 도우미가 메모리에서 macOS 화면 공유로 넘깁니다. 저장하거나 기록하지 않으며 서버는 볼 수 없습니다.</li>
+<li>폰에서 로그인 넣기: 세션이 Mac 내장 브라우저의 로그인 칸에 넣을 값을 청하면, 폰에서 넣은 값은 그 요청 전용 일회용 열쇠로 봉인되어 내 Mac 으로만 갑니다. 앱에는 남지 않고, 서버와 대화 기록에는 암호문만 지나갑니다.</li>
+<li>터미널이 묻는 비밀번호를 앱 입력창에 치면 일반 글처럼 다뤄져 대화와 쓰다 만 글에 남을 수 있습니다. 비밀번호는 입력창에 넣지 마세요.</li>
+</ul>
+<h2>5. 제3자</h2>
+<ul>
+<li>애플: 로그인(Sign in with Apple), 푸시 알림, 인앱 결제, iCloud 비공개 데이터베이스(내 기기들이 내 Mac 을 찾도록 Mac id·컴퓨터 이름·공개키를 내 iCloud 에만 저장), 받아쓰기(기기가 그 언어의 기기 안 받아쓰기를 지원하면 기기 안에서만 하고, 지원하지 않으면 말한 소리가 애플 서버로 가서 글로 바뀝니다 — 애플 개인정보처리방침 적용)</li>
+<li>Cloudflare: 중계 서버 인프라. 내용은 암호화된 채 지나갑니다.</li>
+<li>사용자가 쓰는 웹 기능: Terminal Dogma 는 사용자가 검색하거나 링크를 열 때, 그리고 사용자가 세션에게 브라우저를 맡겼을 때 Google·YouTube·X 등 그 사이트에, 글꼴을 받을 때 GitHub 에 접속합니다. 앱에서 연 HTML 파일은 그 안에 적힌 웹 주소에 접속할 수 있습니다.</li>
+<li>연결 도구: Mac 의 도우미는 연결 도구 목록을 GitHub 에서 받고, 사용자가 «깔기»를 누르면 그 도구를 GitHub 와 Python 패키지 저장소(PyPI)에서 받아 설치합니다. 이 접속에는 일반 다운로드와 같은 흔적(IP 주소 등)이 남고, 사용자의 대화나 개인정보는 보내지 않습니다.</li>
+<li>그 외 제3자 제공·판매·광고 활용은 없습니다.</li>
+</ul>
+<h2>6. 보유 기간과 파기</h2>
+<ul>
+<li>계정 번호, 애플 로그인 연결 토큰, 로그인한 기기 목록, 계정에 붙인 Mac 목록, 내 기기 목록: 계정을 지울 때까지. 지우기를 요청하면 24시간 뒤 지웁니다(9절).</li>
+<li>새 기기 추가 요청과 Mac 연결 코드는 10분, Mac 의 애플 로그인을 넘기는 임시 표는 5분, 계정 지우기 요청 기록은 24시간 뒤 지웁니다.</li>
+<li>Mac 마다(중계 방)의 기기 식별자·알림 주소·구매 상태: 60일 넘게 소식이 없으면 지웁니다. 하루 알림 발송 수는 그날이 지나면 새로 셉니다.</li>
+<li>평생 이용권 거래 번호: 한정 수량을 세기 위해 서비스를 운영하는 동안 계정과 분리해 보관합니다.</li>
+<li>법령이 따로 보관하라고 정한 기록이 생기면 그 기간 동안 보관합니다. 결제는 애플이 처리하므로 우리는 결제 수단 정보를 갖지 않습니다.</li>
+<li>파기 방법: 서버의 기록은 저장소에서 지워 되살릴 수 없게 합니다. 종이로 남기는 개인정보는 없습니다.</li>
+<li>기기와 Mac 에 저장된 것(3절)은 사용자의 기기 안에 있으므로, 앱이나 도우미를 지우거나 설정에서 지우면 사라집니다.</li>
+</ul>
+<h2>7. 처리 위탁과 국외 이전</h2>
+<p>서비스를 제공하는 데 필요해 아래 업체에 처리를 맡기며, 이 업체들의 서버는 대한민국 밖에 있을 수 있습니다.</p>
+<ul>
+<li>Cloudflare, Inc.(미국): 중계 서버를 운영합니다. 맡기는 항목은 2절의 서버 보관 항목이고, 앱을 쓰는 동안 네트워크로 그때그때 보냅니다. 대화·화면·파일 같은 내용은 종단간 암호화된 채 지나가며 Cloudflare 도 읽을 수 없습니다. 보유 기간은 6절과 같습니다. 서버가 놓이는 지역: 따로 지정하지 않음(Cloudflare 가 전 세계 데이터센터 가운데 자동으로 정함). 연락처: privacyquestions@cloudflare.com (개인정보 보호책임자 dpo@cloudflare.com).</li>
+<li>Apple Inc.(미국): 애플 로그인, 푸시 알림 전달, 인앱 결제를 처리합니다. 알림 내용은 기기별 키로 잠긴 채 지나갑니다. 애플 개인정보처리방침이 적용됩니다.</li>
+<li>거부하는 방법과 결과: 계정에 로그인하지 않으면 계정 정보(2절 «계정마다»)는 서버로 가지 않습니다. 다만 Mac 과 연결하면 앱이 만든 무작위 기기 식별자와 구매 상태가 그 Mac 의 중계 방에 등록되고, 알림을 허락했다면 알림 주소도 등록됩니다. 알림을 허락하지 않으면 알림 주소는 보내지 않으며, 그 경우 앱이 꺼져 있을 때 오는 알림을 받을 수 없습니다. 기기 식별자 등록까지 거부하면 서비스를 쓸 수 없습니다.</li>
+</ul>
+<h2>8. 안전성 확보 조치</h2>
+<ul>
+<li>대화·화면·파일·알림 내용은 기기마다 다른 키로 종단간 암호화합니다. 연결 키와 기기 열쇠는 기기의 키체인(이 기기 전용)에 둡니다.</li>
+<li>서버에는 서비스에 꼭 필요한 최소한만 둡니다(2절). 이메일·이름·연락처는 받지 않습니다.</li>
+<li>새 기기는 내 기기 목록에서 믿는 기기가 서명해야 들어오고, 잃어버린 기기는 잠그거나 제거할 수 있습니다.</li>
+<li>서버 관리 열쇠는 운영자만 다룹니다.</li>
+</ul>
+<h2>9. 이용자의 권리와 행사 방법</h2>
+<ul>
+<li>사용자는 언제든 자기 개인정보의 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다.</li>
+<li>앱에서 바로 할 수 있는 것: 내 기기 목록 보기(열람), 기기·Mac 별명 고치기(정정), 기기 제거와 계정 지우기(삭제·처리정지).</li>
+<li>기기 제거: 내 기기 화면에서 기기를 제거하면 그 기기의 연결이 모든 Mac 에서 끊깁니다(마스터 비밀번호를 쓰는 계정은 메인 기기에서). Mac 은 그 Mac 의 도우미 설정에서도 계정에서 제거할 수 있습니다.</li>
+<li>계정 지우기: 앱 › 설정 › 내 계정(맨 위) › «계정 지우기». 요청 24시간 뒤 서버의 계정·기기 목록·내 기기 목록·Mac 목록과 그 Mac 들의 알림 주소·기기 식별자·구매 표시가 지워지고 애플 로그인 연결도 끊깁니다. 한정 수량을 세는 평생 이용권 거래 번호만 계정과 분리된 채 남습니다. 24시간 동안 어느 신뢰하는 기기에서든 취소할 수 있습니다. 구독은 애플 설정에서 따로 해지해야 합니다.</li>
+<li>그 밖의 요구는 아래 이메일로 보내 주세요. 법정 기간 안에 처리하고 결과를 알려 드립니다. 대리인(법정대리인이나 위임받은 사람)을 통해서도 요구할 수 있습니다.</li>
+<li>우리는 이름·이메일을 받지 않으므로, 요구할 때 본인 확인을 위해 앱의 계정 화면에 보이는 정보로 확인을 요청할 수 있습니다.</li>
+</ul>
+<h2>10. 개인정보 보호책임자와 구제 기관</h2>
+<ul>
+<li>개인정보 보호책임자: <mark>성명 — 확정 필요</mark>, 이메일 <a href="mailto:Hello@tunel.kr">Hello@tunel.kr</a></li>
+<li>개인정보 침해에 대한 상담·신고는 아래 기관에도 할 수 있습니다.</li>
+<li>개인정보분쟁조정위원회: 국번 없이 1833-6972, www.kopico.go.kr</li>
+<li>개인정보침해신고센터(한국인터넷진흥원): 국번 없이 118, privacy.kisa.or.kr</li>
+<li>대검찰청: 국번 없이 1301, www.spo.go.kr</li>
+<li>경찰청: 국번 없이 182, ecrm.police.go.kr</li>
+</ul>
+<h2>11. 기타</h2>
+<ul>
+<li>이 앱은 어린이를 대상으로 하지 않습니다.</li>
+<li>방침이 바뀌면 이 페이지에서 알리고 시행일을 고칩니다.</li>
+<li>시행일: 2027년 1월 1일 / 운영 주체: 투넬(Tünel) · 사업자등록번호 등록 후 기재</li>
+</ul>
+</section>
+<section id="en" lang="en"><h1>Privacy Policy</h1>
+<p>Umbilikal Kablo lets you use your Mac's terminal and screen from iPhone and iPad. Whatever program runs in the terminal, you can view it, type into it, get notified when it finishes, move files, and see the screen only when you need to.</p>
+<p>Umbilikal Kablo (the "App"), its Mac helpers Santral Dogma and Terminal Dogma (the "Helper") and its relay server (the "Server") handle your personal information as described below.</p>
+<h2>Summary</h2>
+<ul>
+<li>You sign in with Apple to group your own devices (Macs, iPhone, iPad) under one account. We do not receive your email address or name.</li>
+<li>Content such as conversations, screens and files travels end-to-end encrypted between your own devices. The Server cannot read it and does not store it.</li>
+<li>Your master password never goes to the Server. Your own Mac checks it.</li>
+<li>There are no ads, and no tracking or analytics tools.</li>
+</ul>
+<h2>1. What we do not collect</h2>
+<ul>
+<li>Contact details such as email, phone number or address, and the name on your Apple Account</li>
+<li>The content of conversations, terminal screens, transferred files or photos — these travel only end-to-end encrypted between your devices and are not stored on the Server</li>
+<li>Your master password or anything derived from it, and your Mac login password (neither goes to the Server)</li>
+<li>Your Mac's computer name (which often contains the owner's name) — it is never sent to our Server; it is stored only in your own iCloud so your devices can find your Mac (section 5)</li>
+<li>Location, advertising identifiers, usage analytics</li>
+</ul>
+<h2>2. What the Server stores</h2>
+<p>Per account</p>
+<ul>
+<li>Account number: the opaque identifier provided by Sign in with Apple, and when the account was created</li>
+<li>A Sign in with Apple token, used only to disconnect Apple sign-in when you delete your account</li>
+<li>For each signed-in device: device type and generic name ("iPhone", "iPad"), model identifier, app version, sign-in time and last-used time, an optional nickname you type, push address (push token), and the device's public key</li>
+<li>For each Mac added to the account: display name (your nickname for it, otherwise its model name), its connection public key and device-list public key, and its relay room name</li>
+<li>Your device list: public keys, names, types and signatures of your trusted devices, which device is the main device and whether a device is locked, and a "salt" used to check the master password (not the password)</li>
+<li>Pending requests to add a new device (device name and public key, deleted after 10 minutes), Mac link codes (Mac ID, name, public key and relay room, deleted after 10 minutes), a temporary ticket that hands a Mac's Sign in with Apple back to the Helper (deleted after 5 minutes), blocked device keys and the time the device list was last reset, Mac token version numbers and, if you requested account deletion, the time of that request and the requesting device's name (24 hours)</li>
+</ul>
+<p>Per Mac (relay room)</p>
+<ul>
+<li>A random device identifier created by the App, and push addresses</li>
+<li>Purchase status (subscription expiry, lifetime purchase transaction number), verified directly with Apple's App Store Server API. Lifetime purchase transaction numbers are kept separately from accounts to count the limited quantity</li>
+<li>Last registration time (deleted automatically after 60 days without contact) and the number of notifications sent per day (a count only)</li>
+</ul>
+<p>The content of session notifications and Mac status notifications (battery and charger, turned back on or reconnected, disk space, upcoming update restart, may go to sleep) — title, body, session identifier, battery level — passes through locked with per-device keys. The Server and Apple see that a new notification exists, its type, and the identifier of the Mac that sent it. Account security alerts, such as a new sign-in, an added device or account deletion, include device names and are not locked. The Server keeps no logs of connections or message content.</p>
+<h2>2-1. Text sent to sessions and AI</h2>
+<ul>
+<li>Text you write or attach in the App's input box or chat goes to a session (a terminal program) on your Mac. If that session is an AI tool, the text is sent to and processed on the servers of the company that makes it, under that company's policies. This happens on your Mac; the App, Helper and Server do not collect or keep the content (the relay only forwards it encrypted).</li>
+<li>The App explains this and asks for your consent the first time you send text. If you don't agree, nothing is sent.</li>
+<li>The session you choose as the assistant (Magi) is one of these sessions. Magi reads another session's history or hands it work only for sessions where you turned that on, and all of it stays on your Mac.</li>
+<li>If you let a session use the browser, it opens sites in Terminal Dogma's built-in browser and reads the page text. If that session is an AI tool, the page text it reads also goes to the company that makes it.</li>
+<li>Teach by demo: the clicks and typing you do in the built-in browser are recorded to show a session. The record is kept in memory only, values in password, verification-code and card-number fields are not recorded, and nothing reaches the session until you review it and send it yourself.</li>
+</ul>
+<h2>2-2. Photos, maps and links in chat</h2>
+<ul>
+<li>If a chat message contains a photo at a web address, your device loads it directly from that site, which sees an ordinary web visit (such as your IP address). On cellular, photos load only when you tap. We don't collect these visits.</li>
+<li>Tapping a map link opens the map app you chose (Apple Maps, KakaoMap, Naver Map, Google Maps), passing only the place name or coordinates.</li>
+</ul>
+<h2>2-3. Device permissions</h2>
+<p>The App asks for each permission only when you first use the feature that needs it. If you decline, everything else still works.</p>
+<ul>
+<li>Local network: to find and connect to your Mac on the same Wi-Fi.</li>
+<li>Camera: to scan the link QR code on your Mac's screen, and to attach photos you take to a session. Photos go to your Mac only when you send them.</li>
+<li>Microphone and speech recognition: to turn what you say into text while you hold the mic in the message field. Recordings are not stored (for when dictation goes through Apple's servers, see section 5).</li>
+<li>Face ID (or your device passcode): to confirm it's you when the App opens (if you turn on App Lock in Settings), and before unlocking a Mac or sending a secret value. The App receives only the result, never face data or your passcode.</li>
+<li>Add to Photos: to save photos and videos received from your Mac when you choose to. The App does not read your photo library.</li>
+<li>The Mac helper can read the calendar (to show upcoming events in the notch) and AirPods head motion (only if you turn on "check presence with AirPods", to notify your phone only when you're away). Neither leaves that Mac.</li>
+</ul>
+<h2>3. What is stored on your devices</h2>
+<ul>
+<li>iPhone/iPad: connection keys and device key (this-device-only Keychain), master password check data if the device is the main device (this device only), conversation archive, received files and messages being sent (on the device only, excluded from backup), and unsent drafts in the message field (on the device, may be included in device backups)</li>
+<li>Mac: Helper activity log, terminal command history with part of the output (up to 16 KB per command), command usage records, the list of devices you allowed and their keys, master password check data (Keychain), website sign-ins you choose to save, and the assistant (Magi)'s memory (only what you ask it to remember, one line each), schedules and task records. All of this stays on the Mac, where you can view and delete it</li>
+<li>Wallet passes: when you ask, your Mac makes an Apple Wallet pass file from booking or ticket details, keeps it on that Mac and sends it to your iPhone. Images used to read a barcode are read only on the Mac. Pass contents never reach our servers; once added, Apple Wallet handles them.</li>
+<li>Connector tools: connector tools you chose to install (by tapping "Install" on the confirmation card) and their working files are kept in a separate folder on your Mac. Deleting it leaves no trace.</li>
+</ul>
+<h2>4. Passwords</h2>
+<ul>
+<li>The master password is used only after a slow key-derivation step on the device, and is checked by your own Mac with a password-authenticated key exchange (PAKE). The Server holds neither the password nor any data that could be used to test guesses against it.</li>
+<li>The Mac login password used to unlock your Mac travels encrypted to your Mac, where the Helper passes it in memory to macOS Screen Sharing. It is not stored or logged, and the Server cannot see it.</li>
+<li>Entering a sign-in from your phone: when a session asks for a value to fill into a sign-in field in the Mac's built-in browser, what you enter on your phone is sealed with a one-time key for that request and goes only to your Mac. It is not kept in the App, and only ciphertext passes through the Server and the conversation history.</li>
+<li>If a terminal asks for a password and you type it into the App's message field, it is treated as normal text and can remain in the conversation and drafts. Do not enter passwords there.</li>
+</ul>
+<h2>5. Third parties</h2>
+<ul>
+<li>Apple: Sign in with Apple, push notifications, in-app purchase, and your private iCloud database (Mac ID, computer name and public key, so your devices can find your Mac), and dictation (done on the device when on-device recognition supports your language; otherwise your voice is sent to Apple's servers to be transcribed, under Apple's privacy policy)</li>
+<li>Cloudflare: relay server infrastructure. Content passes through encrypted.</li>
+<li>Web features you use: Terminal Dogma connects to Google, YouTube, X and other sites when you search, open links or let a session use the browser, and to GitHub to download fonts. An HTML file opened in the App can connect to web addresses it contains.</li>
+<li>Connector tools: the Mac helper downloads the connector tool list from GitHub, and when you tap "Install" it downloads that tool from GitHub and the Python Package Index (PyPI). These connections leave the same traces as any download (such as your IP address); none of your conversations or personal information is sent.</li>
+<li>No other sharing, selling or advertising use.</li>
+</ul>
+<h2>6. Retention and destruction</h2>
+<ul>
+<li>Account number, Apple sign-in token, signed-in device list, list of Macs added to the account, and My Devices list: kept until you delete the account. After a deletion request they are deleted 24 hours later (section 9).</li>
+<li>Requests to add a new device and Mac connection codes are deleted after 10 minutes, temporary Mac sign-in tickets after 5 minutes, and account deletion request records after 24 hours.</li>
+<li>Per Mac (relay room) device identifiers, push addresses and purchase status: deleted after 60 days without contact. The daily notification count resets each day.</li>
+<li>Lifetime purchase transaction numbers: kept apart from accounts for as long as the service operates, to count the limited quantity.</li>
+<li>Records that a law requires us to keep are kept for the required period. Apple processes payments, so we never hold payment method details.</li>
+<li>How we destroy data: Server records are deleted from storage so they cannot be recovered. We keep no personal information on paper.</li>
+<li>What is stored on your devices and Mac (section 3) stays on those devices and is removed when you delete the App or Helper, or clear it in settings.</li>
+</ul>
+<h2>7. Outsourcing and overseas transfer</h2>
+<p>To provide the service we entrust processing to the companies below, whose servers may be outside the Republic of Korea.</p>
+<ul>
+<li>Cloudflare, Inc. (United States): operates the relay server. It handles the Server items in section 2, sent over the network as you use the App. Content such as conversations, screens and files passes end-to-end encrypted and Cloudflare cannot read it. Retention is as in section 6. Server region: not pinned (Cloudflare chooses among its data centers worldwide). Contact: privacyquestions@cloudflare.com (Data Protection Officer: dpo@cloudflare.com).</li>
+<li>Apple Inc. (United States): handles Sign in with Apple, push notification delivery and in-app purchases. Notification content passes locked with a per-device key. Apple's privacy policy applies.</li>
+<li>How to refuse, and what happens: if you don't sign in, no account information (section 2, "per account") goes to the Server. When you connect to a Mac, however, a random device identifier created by the App and your purchase status are registered in that Mac's relay room, and the push address too if you allowed notifications. If you don't allow notifications, no push address is sent, and you won't get notifications while the App is closed. Refusing the device identifier registration means the service can't be used.</li>
+</ul>
+<h2>8. Safeguards</h2>
+<ul>
+<li>Conversations, screens, files and notification content are end-to-end encrypted with a different key for each device. Connection keys and device keys are kept in the device keychain (this device only).</li>
+<li>The Server keeps only the minimum the service needs (section 2). We don't collect email, names or contact details.</li>
+<li>A new device can join only when a trusted device in My Devices signs it, and lost devices can be locked or removed.</li>
+<li>Server administration keys are handled only by the operator.</li>
+</ul>
+<h2>9. Your rights and how to exercise them</h2>
+<ul>
+<li>You may ask at any time to access, correct, delete, or stop the processing of your personal information.</li>
+<li>In the App: view My Devices (access), rename devices and Macs (correction), remove devices or delete the account (deletion and stopping processing).</li>
+<li>Removing a device: removing a device in My Devices disconnects it from all your Macs (on accounts with a master password, this is done from the main device). A Mac can also be removed from the account in that Mac's Helper settings.</li>
+<li>Deleting your account: App › Settings › My Account (top row) › "Delete Account". The account, device list, My Devices list and Mac list, plus those Macs' push addresses, device identifiers and purchase status, are deleted from the Server 24 hours after the request, and Apple sign-in is disconnected. Only lifetime purchase transaction numbers, kept apart from accounts to count the limited quantity, remain. Any trusted device can cancel within those 24 hours. Subscriptions must be cancelled separately in Apple settings.</li>
+<li>For any other request, email us at the address below. We will handle it within the period set by law and tell you the result. You may also make a request through a representative (a legal guardian or a person you authorize).</li>
+<li>Because we don't collect names or email addresses, we may ask you to confirm details shown on the App's account screen to verify the request.</li>
+</ul>
+<h2>10. Privacy officer and remedies</h2>
+<ul>
+<li>Privacy officer: <mark>name — to be fixed</mark>, email <a href="mailto:Hello@tunel.kr">Hello@tunel.kr</a></li>
+<li>You can also seek advice or report a privacy violation to these Korean authorities:</li>
+<li>Personal Information Dispute Mediation Committee: 1833-6972, www.kopico.go.kr</li>
+<li>Personal Information Infringement Report Center (KISA): 118, privacy.kisa.or.kr</li>
+<li>Supreme Prosecutors' Office: 1301, www.spo.go.kr</li>
+<li>Korean National Police Agency: 182, ecrm.police.go.kr</li>
+</ul>
+<h2>11. Other</h2>
+<ul>
+<li>The App is not directed at children.</li>
+<li>If this policy changes, we will announce it on this page and update the effective date.</li>
+<li>Effective date: January 1, 2027 / Operator: Tünel · Business registration no. to be added after registration</li>
+</ul>
+</section>
+</main><script>
+(function(){var S=["ko","en"];function go(l){S.forEach(function(x){document.getElementById(x).hidden=x!==l;var a=document.querySelector('[data-l="'+x+'"]');if(x===l)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});document.documentElement.lang=l}
+function pick(){var h=location.hash.slice(1);return S.indexOf(h)>=0?h:((navigator.language||"").toLowerCase().indexOf("ko")===0?"ko":"en")}addEventListener("hashchange",function(){go(pick());scrollTo(0,0)});go(pick());addEventListener("load",function(){setTimeout(function(){scrollTo(0,0)},0)})})();
+</script></body></html>
