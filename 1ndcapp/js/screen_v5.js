@@ -137,7 +137,9 @@ function infoBlock(p, nameOf, EVW = 410) {   // EVW — 흐름 줄 폭(넓은 �
       if (e.what === 'nom') { if (now && e.targetId === voteT) return; rows += ev((e.byId ? esc(nameOf(e.byId)) + ' → ' : '') + esc(nameOf(e.targetId)), e.votes == null ? '지명' : '지명 · ' + e.votes + '표' + (e.need != null && e.votes < e.need ? ' 미달' : '')); }
       else if (e.what === 'death') { const [t, c] = rv(e.targetId); rows += ev(esc(nameOf(e.targetId)), '사망' + t, c); }
       else if (e.what === 'exec') { const [t, c] = rv(e.targetId); rows += ev(esc(nameOf(e.targetId)), '처형' + t, c || RED); }
-      else if (e.what === 'survived') rows += ev(esc(nameOf(e.targetId)), '처형 · 살았어요'); });
+      else if (e.what === 'survived') rows += ev(esc(nameOf(e.targetId)), '처형 · 살았어요');
+      else if (e.what === 'exileNom') { if (now && e.targetId === voteT) return; rows += ev(esc(nameOf(e.targetId)), e.votes == null ? '추방' : '추방 · ' + e.votes + '표'); }   /* 추방 투표(여행자, 2026-12-05) */
+      else if (e.what === 'exile') rows += ev(esc(nameOf(e.targetId)), '추방'); });
     if (!f.events.length && f.kind === 'night') rows += `<div class="ev t25" style="color:var(--sec)">아무도 죽지 않았어요</div>`;
     g += `<div class="pg"><div class="per${now ? ' now' : ''}">${f.kind === 'night' ? '밤 ' + f.n : '낮 ' + f.n}${now ? ' · 지금' : ''}</div>${rows}</div>`; });
   return `<div class="isec"><div class="sc">${st(alive, '살아 있음')}${st(n - alive, '죽음', 'var(--g2)')}${st(ghost, '유령표', 'var(--g2)')}</div></div>`
@@ -160,6 +162,7 @@ function midHtml(p, nameOf, night, clockK, inW, cap = Infinity) { const alive = 
     return hd(ms === 'defense' ? 3 : 4, ms === 'defense' ? '최후 변론' : ms === 'vote' ? '찬반' : '찬반 결과') + big(nameOf(p.nomination.targetId)) + (ms === 'vote' ? sub(p.judgeVote ? '판사님, 찬성하면 손을 들어 주세요' : '찬성하면 손을 들어 주세요') : ms === 'saved' ? sub('살았어요') : ''); }
   if (s === 'discussion') return p.timer ? clockHtml(p.timer, clockK, night) : hd(2, dayHead(p) + '토론', APC.day[2]) + big('자유롭게 이야기하세요');
   if ((s === 'nomination' || s === 'voting' || s === 'confirmed') && p.nomination) { const t = p.nomination.targetId, by = p.nomination.byId, r = (p.results || []).find(x => x.targetId === t);
+    if (p.nomination.kind === 'exile') return hd(3, '추방') + big(nameOf(t)) + sub(s === 'confirmed' && r ? r.votes + '표 · 필요 ' + p.neededVotes + '표 · ' + ({ qualified: '기준 충족', below: '기준 미달' }[r.status] || '') : '필요 ' + p.neededVotes + '표');   /* 여행자 추방 — 같은 틀, 머리글만. 문턱은 전원의 절반 */
     return hd(3, by ? esc(josa(nameOf(by), '이', '가')) + ' 지명' : '지명') + big(nameOf(t)) + sub(s === 'confirmed' && r ? r.votes + '표 · 필요 ' + p.neededVotes + '표 · ' + ({ leading: '유력', tied: '공동 최다', qualified: '기준 충족', below: '기준 미달' }[r.status] || '') : '필요 ' + p.neededVotes + '표 · 생존 ' + alive + '명'); }
   if (s === 'execution' && p.execution) { const t = p.execution.targetId, x = p.seats.find(q => q.id === t), rvT = x && x.reveal ? (x.reveal === 'criminal' ? `<span style="color:${RED}"> · 범죄 조직 (악)</span>` : `<span style="color:${BLUE}"> · 시민</span>`) : '';
     return hd(5, '처형', APC.day[5]) + big(nameOf(t)) + sub((p.execution.died ? '사망' : '살았어요') + rvT); }
