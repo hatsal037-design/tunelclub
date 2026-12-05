@@ -826,6 +826,7 @@
  "mt.say.groupPick": "Talk it over and point at the one person to take tonight.",
  "nc.groupFresh": "New member: {s} — tap their shoulder to wake them too",
  "nc.groupFreshTag": "New member",
+ "nc.bot.tag": "{p} · virtual pick",
  "mt.say.joinTap": "If the host tapped your shoulder, open your eyes too. From tonight you are part of this group.",
  "nc.joinedNote": "🐺 {g@ko} wiped out, so {s} {r@ko} joined {g@ko} — tonight, tap their shoulder to wake them with the group.",
  "nc.convWake": "🤫 Placed '{t@ko}' on {s} — wake them tonight and tell them they are now on the evil team.",

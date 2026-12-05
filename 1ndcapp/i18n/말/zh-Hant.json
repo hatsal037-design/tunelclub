@@ -826,6 +826,7 @@
  "mt.say.groupPick": "商量一下，指向今晚要帶走的一個人。",
  "nc.groupFresh": "新加入：{s} — 拍拍肩膀一起叫醒",
  "nc.groupFreshTag": "新加入",
+ "nc.bot.tag": "{p} · 虛擬選擇",
  "mt.say.joinTap": "被主持人拍了肩膀的人也請睜眼。從今晚起你是這個組織的一員。",
  "nc.joinedNote": "🐺 {g@ko}已全滅，{s} {r@ko}加入了{g@ko} — 今晚拍拍肩膀讓其和組織一起醒來。",
  "nc.convWake": "🤫 已給 {s} 放置「{t@ko}」——今晚叫醒此人，告訴他現在屬於邪惡陣營。",

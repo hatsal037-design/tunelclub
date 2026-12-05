@@ -827,6 +827,7 @@
  "mt.say.groupPick": "Sprecht euch ab und zeigt auf die eine Person, die heute Nacht geholt wird.",
  "nc.groupFresh": "Neu dabei: {s} — auf die Schulter tippen und mitwecken",
  "nc.groupFreshTag": "Neu dabei",
+ "nc.bot.tag": "{p} · virtuelle Wahl",
  "mt.say.joinTap": "Wer vom Spielleiter an der Schulter berührt wurde, öffnet auch die Augen. Ab heute gehörst du zu dieser Gruppe.",
  "nc.joinedNote": "🐺 {g@ko} ausgelöscht — {s} {r@ko} ist {g@ko} beigetreten. Heute Nacht auf die Schulter tippen und mit der Gruppe wecken.",
  "nc.convWake": "🤫 '{t@ko}' auf {s} gesetzt — wecke die Person heute Nacht und sag ihr, dass sie jetzt zum Bösen gehört.",

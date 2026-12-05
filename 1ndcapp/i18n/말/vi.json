@@ -826,6 +826,7 @@
  "mt.say.groupPick": "Hãy bàn với nhau rồi chỉ một người sẽ bị bắt đi đêm nay.",
  "nc.groupFresh": "Thành viên mới: {s} — vỗ vai để cùng đánh thức",
  "nc.groupFreshTag": "Thành viên mới",
+ "nc.bot.tag": "{p} · lựa chọn ảo",
  "mt.say.joinTap": "Ai được quản trò vỗ vai thì cũng mở mắt ra. Từ đêm nay bạn thuộc nhóm này.",
  "nc.joinedNote": "🐺 {g@ko} đã bị tiêu diệt nên {s} {r@ko} gia nhập {g@ko} — đêm nay hãy vỗ vai đánh thức cùng nhóm.",
  "nc.convWake": "🤫 Đã gắn '{t@ko}' cho {s} — đêm nay đánh thức người đó và cho biết giờ họ thuộc phe ác.",

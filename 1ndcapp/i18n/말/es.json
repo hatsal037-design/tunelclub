@@ -826,6 +826,7 @@
  "mt.say.groupPick": "Pónganse de acuerdo y señalen a la persona que se llevan esta noche.",
  "nc.groupFresh": "Nuevo miembro: {s} — tócale el hombro para despertarlo también",
  "nc.groupFreshTag": "Nuevo miembro",
+ "nc.bot.tag": "{p} · elección virtual",
  "mt.say.joinTap": "Si el narrador te tocó el hombro, abre también los ojos. Desde hoy formas parte de este grupo.",
  "nc.joinedNote": "🐺 {g@ko} fue eliminada, así que {s} {r@ko} se unió a {g@ko} — esta noche tócale el hombro para despertarlo con el grupo.",
  "nc.convWake": "🤫 Se puso '{t@ko}' a {s}: despiértalo esta noche y dile que ahora está en el bando malvado.",

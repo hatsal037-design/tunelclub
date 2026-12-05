@@ -89,6 +89,7 @@ var NativeCore = (function () {
     return { destination: dest, ruleFamily: curShelf(), modeName: ed.name || null, modeId: ed.id || null, subHost: (state.log && state.log.subHost && state.log.subHost.name) || null,   /* 이번 판만 대신 진행한 사람(2026-10-29) — 진행 화면 부제 */ demonKo: CoreText.word(KO('team', 'demon', hubRep())),   /* 화면 글(지금 말) */ potKo: PKO('그릇'), pot: potView(),   /* 그날 모임·낮 다 같이 이야기 자리의 계열 말 — 당산나무 마당·클래식 광장·오리지널 구역(2026-10-05 햇살님 «테마 따라 이름, 낮에도») */ skillOff: hubRep() === 'mafia',   // 숙련도 안 쓰는 계열(오리지널 마피아) — 준비 화면이 경험 단계를 숨긴다   // 화면 글이 쓰는 계열 말(흉수·악마·범죄 조직)
       summary: summary, hasRecords: (localStorage.getItem('botc_logs') || '[]').length > 2,   // 원문 길이로 — 홈을 그릴 때마다 기록 전체를 펴던 것(앱구조점검, 2026-10-05)
       practice: h === 'play' ? !!state.practice : localStorage.getItem(PRACTICE_KEY) === '1',
+      practiceBot: botSet(),   // 연습판 가상 참가자 설정(2026-12-05) — 인원 화면 켜기·고르는 방식
       prepStep: h !== 'draft' ? null : hasRoles() ? 'handoff' : n >= 5 ? 'seats' : 'people' };   // 준비 이어 하기 — 역할을 나눴으면 넘기기부터(앱을 껐다 켜도 하던 자리로)
   }
 
@@ -215,6 +216,54 @@ var NativeCore = (function () {
     var st = D.칸[D.현재], why = how || ((D.현재 === D.추천 && !D.alt) ? 'auto' : (st.뜻 === '중간' ? '중간' : 'manual'));
     return { 칸수: D.칸.length, 칸뜻: D.칸.map(function (x) { return x.뜻; }), 추천칸: D.추천, 고른칸: D.현재, 다른답: D.alt || 0, 근거: why, 자동답: D.자동답, 정책: D.정책 };
   }
+  /* 연습판 가상 참가자(2026-12-05 햇살님 «진행 연습… 어느 정도는 랜덤으로 가상 참가자가 결정», 시안 가1 나1 다2 라3).
+     판을 바꾸지 않는 제안만 싣는다 — 밤 카드엔 골라 둔 대상(card.bot), 낮엔 지명·손 든 사람·발언 참(M.bot·noms[k].botVoters), 계승엔 고른 후보(botPick).
+     진행자가 확정을 눌러야 판이 움직인다(나1). 같은 자리·같은 밤이면 늘 같은 제안(씨앗 + 열쇠의 해시) — 화면을 다시 그려도 안 바뀐다.
+     smart(그럴듯하게): 악은 선을 노리고 선끼리 감싸며, 표는 악 쪽으로 몰린다. 아니면 고르게 무작위(다2). 설정은 기기 저장(판 기록 밖) */
+  var BOT_KEY = 'dangsan_practice_bot';
+  function botSet() { var o = null; try { o = JSON.parse(localStorage.getItem(BOT_KEY) || 'null'); } catch (e) { o = null; } return { on: !o || o.on !== false, smart: !o || o.smart !== false }; }   // 처음엔 켜짐·그럴듯하게
+  function botOn() { return !!state.practice && botSet().on && !gameEnded(); }
+  function botRnd(key) { var h = 2166136261 ^ (((state.rng && state.rng.s) || 7) >>> 0), str = String(key);   // FNV 해시 → mulberry32
+    for (var k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); }
+    var a = h >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function botEvil(i) { var x = state.seats[i]; return !!x && realEvil(x); }
+  function botPickW(rnd, items, w) { var tot = 0; items.forEach(function (x) { tot += w(x); }); var r = rnd() * tot; for (var k = 0; k < items.length; k++) { r -= w(items[k]); if (r <= 0) return items[k]; } return items[items.length - 1]; }
+  function botNight(card) {
+    if (!botOn() || !card || !card.needsTargetsFirst || card.noWake || card.dormant) return null;
+    var me = (card.seatNumber || 0) - 1, smart = botSet().smart, rnd = botRnd('n|' + (state.nights || 1) + '|' + card.stepKey + '|' + me), evil = me >= 0 && botEvil(me);
+    var pool = (card.targets || []).filter(function (t) { return !t.disabledReason; }), want = Math.min(Math.max(card.minPick || 0, 1), card.pickCount || 0, pool.length), out = [];
+    var w = function (t) { var j = t.index; if (j === me) return smart ? (evil ? 0.12 : 0.05) : 1;   /* 자기 자신 — 흉수는 가끔(스타패스) */ if (!smart || j < 0) return 1; return evil ? (botEvil(j) ? 0.15 : 1) : (botEvil(j) ? 1.2 : 1); };
+    while (out.length < want && pool.length) { var t = botPickW(rnd, pool, w); out.push(t.id); pool = pool.filter(function (x) { return x !== t; }); }
+    var role = null; if (card.roleOptions && card.roleOptions.length) role = card.roleOptions[Math.floor(rnd() * card.roleOptions.length)].id;
+    var answers = null; if (card.askDie && out.length) { answers = {}; out.forEach(function (id) { var t = (card.targets || []).find(function (x) { return x.id === id; }); if (t) answers[t.index] = rnd() < 0.5 ? 'live' : 'die'; }); }
+    if (!out.length && !role) return null;
+    return { by: me >= 0 ? seatLabel(me).name : '', targets: out, role: role, answers: answers, tag: SAY('nc.bot.tag', { p: me >= 0 ? seatLabel(me).name : '' }) };
+  }
+  function botVote(rnd, smart, voter, by, t) { if (voter === by) return true;   // 지명한 사람은 손을 든다
+    var x = state.seats[voter], ghost = x && pubDead(x), p = 0.5;
+    if (smart) { var ve = botEvil(voter), te = botEvil(t); p = ve ? (te ? 0.12 : 0.7) : (te ? 0.62 : 0.32); }
+    if (ghost) p *= 0.35;   // 유령표는 아껴 쓴다
+    return rnd() < p; }
+  function botDay(M, D) {
+    if (!botOn() || !M.announced || M.executed || M.mday) return;
+    var smart = botSet().smart, n = state.nights || 1;
+    (M.noms || []).forEach(function (o) { if (o.done || (o.voters || []).length) return; var nm = D.noms[o.k]; if (!nm) return; var r = botRnd('v|' + n + '|' + o.k + '|' + nm.t);
+      o.botVoters = voters(o.k).filter(function (v) { return botVote(r, smart, v.index, nm.by, nm.t); }).map(function (v) { return v.index; }); });
+    (M.exiles || []).forEach(function (e) { if (e.done || (e.voters || []).length) return; var ex = (D.exiles || [])[e.k]; if (!ex) return; var r = botRnd('x|' + n + '|' + e.k + '|' + ex.t);
+      e.botVoters = exileVoters().filter(function (i) { return botVote(r, smart, i, ex.by, ex.t); }); });
+    var bot = { noms: [], truths: [] };
+    if (!M.hostNom && (M.targets || []).length) {   /* 가상 지명 — 그날 한두 건을 미리 정해 두고, 이미 지명했거나 지명받은 사람은 뺀다 */
+      var r = botRnd('d|' + n), by = (M.nominators || []).map(function (l) { return l.index; }), tg = (M.targets || []).map(function (l) { return l.index; }), want = 1 + (r() < 0.5 ? 1 : 0), used = {};
+      D.noms.forEach(function (o) { if (o.by != null) used['b' + o.by] = 1; });
+      for (var k = 0; k < want; k++) {
+        var bs = by.filter(function (i) { return !used['b' + i]; }); if (!bs.length) break; var b = bs[Math.floor(r() * bs.length)];
+        var ts = tg.filter(function (i) { return i !== b && !used['t' + i]; }); if (!ts.length) break;
+        var be = botEvil(b), t = botPickW(r, ts, function (i) { if (!smart) return 1; var te = botEvil(i); return be ? (te ? 0.1 : 1) : (te ? 1.6 : 1); });
+        used['b' + b] = 1; used['t' + t] = 1; bot.noms.push({ by: seatLabel(b), target: seatLabel(t) });
+      } }
+    (M.truths || []).forEach(function (x) { var r2 = botRnd('g|' + n + '|' + x.seat.index); bot.truths.push({ seat: x.seat, on: r2() < 0.4 }); });   /* 험담꾼·이야기꾼이 낮에 한 말이 참이었나 — 가상 참가자가 정해 둔다 */
+    M.bot = bot;
+  }
   function nightCard() {
     var card = nightCardRaw(); if (!card) return card;
     /* 진행자가 직접 고른 답을 보여 줬으면 카드의 «답»도 그 답 — 카드엔 앱 답(1)이, 기록엔 보여 준 답(2)이 남아 어긋나던 것(2바퀴 망가뜨림 69·71) */
@@ -242,6 +291,7 @@ var NativeCore = (function () {
       }
     } catch (e) { 드러냄('native_core.nightCard', e); }
     try { card.discretion = card.dormant ? null : discView(card); } catch (e) { card.discretion = null; }
+    try { card.bot = botNight(card); } catch (e) { card.bot = null; 드러냄('native_core.botNight', e); }   // 연습판 가상 참가자가 골라 둔 것(2026-12-05)
     return card;
   }
   /* 금줄쟁이(양귀비 재배자)가 죽은 밤의 «악팀 알려주기» 걸음(2026-10-26 햇살님 6-17 B) — nightListOf 가 끼운 가짜 걸음(o.meet, 대표 좌석은 흉수).
@@ -564,7 +614,8 @@ var NativeCore = (function () {
   function seatLabel(i) { var x = state.seats[i]; return { index: i, number: i + 1, name: (x && x.name) || SAY('ui.seatDefault', { n: i + 1 }) }; }
   function succession() {
     return successionReady().map(function (x) { var c = []; try { c = x.후보() || []; } catch (e) { 드러냄('native_core.succession', e); }
-      return { id: x.id, name: sucName(x), note: x.안내 || '', candidates: c.map(function (o) { return seatLabel(o.i); }) }; });
+      var bp = null; if (botOn() && c.length) { var r = botRnd('s|' + x.id + '|' + (state.nights || 1)); bp = c[Math.floor(r() * c.length)].i; }   // 연습판 — 가상 참가자가 고른 후보
+      return { id: x.id, name: sucName(x), note: x.안내 || '', candidates: c.map(function (o) { return seatLabel(o.i); }), botPick: bp }; });
   }
   function bluffDemonSeat() { var ev = evilRoster().filter(function (o) { return !meetUnaware(o.c); }), ds = ev.filter(function (o) { return o.c.team === 'demon'; }), d = ds.filter(function (o) { return !o.s.dead; })[0] || ds[0]; return d ? d.i : null; }   // 블러프 보여 줄 흉수 자리 — 첫밤·다시 보여주기 같은 규칙(2026-11-03)
   function skipWhy(x, key) { return (key === 'fn' && x.why === '조건' && meetCoversFirst({ c: x.c, s: x.s, i: x.i })) ? SAY(isOmMode() ? 'mt.title.org' : 'mt.title.evil') : x.why; }   // 건너뛴 까닭 — 첫밤 화면·과정 시트 같은 글
@@ -832,6 +883,7 @@ var NativeCore = (function () {
         return { pool: du.pool.map(seatLabel), round: du.round, died: (du.died || []).map(seatLabel), blocked: (du.blocked || []).map(function (b) { return seatLabel(b.i); }), result: du.result || null, exec: du.exec === undefined ? null : seatLabel(du.exec) }; })() };
     M.mday = mafiaDay(M, D);   // 오리지널 마피아 낮 걸음 — 토론 → 지목 → 최후 변론 → 찬반 → 결과(2026-11-25 햇살님 «진행자 폰에 단계별 할 말 띄우고 최후 변론·찬반 넣어», 시안 가)
     M.next = dayNext(M, D);
+    try { botDay(M, D); } catch (e) { 드러냄('native_core.botDay', e); }   // 연습판 가상 참가자 — 지명·손 든 사람·발언 참(2026-12-05)
     M.undo = (function () { if (!M.announced) return null;
       if (M.mday) { var st = M.mday.step; if (st === 'vote') return { cmd: 'day.mStep', how: 'defense' }; if (st === 'defense') return { cmd: 'day.mPick', how: 'undo' }; if (st === 'pick') return { cmd: 'day.mStep', how: 'talk' }; }   /* 낮 하단 가운데 왼쪽 ↺ — 처형 없음·처형·결과 발표를 한 걸음씩 되돌린다(2026-11-16 햇살님 «되돌리기 버튼은 중앙버튼 왼쪽에 넣자 아이콘으로») */
       if (D.noExec) return { cmd: 'day.noExec', how: 'undo' };
@@ -1300,7 +1352,7 @@ var NativeCore = (function () {
   /* 번호(uuid·사람 id)는 코어 randId() 가 판 난수를 안 쓴다. 여기선 재생 때 판 번호를 기록된 것으로만 — 재량 추천이 판 번호 해시로 칸을 고른다 */
   (function () { var f0 = uuidV7; uuidV7 = function () { if (typeof __recUuid === 'string' && __recUuid) { var u = __recUuid; __recUuid = null; return u; } return f0.apply(this, arguments); }; })();
   noticeHook = function (m) { effects.push({ kind: 'notice', text: String(m) }); };   // 앱 쪽 안내 한 줄을 화면 알림으로(기록 덜어 내기 등)
-  var REC_SKIP = { 'sync.markUploaded': 1, 'sync.merge': 1, 'display.plaza': 1, 'display.cycle': 1, 'display.leaveEnd': 1, 'display.wrap': 1, 'display.voting': 1 };   // 판 밖 일(서버 동기화)은 적지 않는다
+  var REC_SKIP = { 'sync.markUploaded': 1, 'sync.merge': 1, 'display.plaza': 1, 'display.cycle': 1, 'display.leaveEnd': 1, 'display.wrap': 1, 'display.voting': 1, 'practice.bots': 1 };   // 판 밖 일(서버 동기화)은 적지 않는다
   function recStore() { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k !== 'botc_logs' && k !== 'botc_pots') o[k] = localStorage.getItem(k); } return o; }
   /* 판 시작 때의 기록 요약(logsDigest) — 앉은 사람 것만. 다른 판 사람 이름은 남기지 않는다(직전 판 자리는 앉은 사람 아니면 '~번호') */
   function recDigest() { var d = logsDigest(), names = {}, keys = {};
@@ -1516,6 +1568,8 @@ var NativeCore = (function () {
     },
     /* 새 판 준비로 들어간다 — practice 면 이번 준비의 판은 연습판(기록 안 남김). 진행 중인 판이 있으면 거부 */
     'preparation.discard': function () { if (inGame()) return rej('notAllowedInPhase', 'gameInProgress'); state.seats = []; state.bench = []; ensureSeats(); state.log = null; gameStateClear(); try { localStorage.setItem(TVW_KEY, '1'); } catch (e) { 드러냄('native_core.preparation.discard', e); } save(); return null; },   /* 준비를 버리면 큰 화면은 다시 대기(빈 자리 원을 안 띄운다, 2026-11-12) */   // 준비 중 언제든 이 판 닫기(2026-10-31 햇살님 «준비 중 언제라도 판 닫을 수 있게») — 광장은 그대로
+    /* 연습판 가상 참가자 설정 — 기기 저장, 판 내용은 안 바꾼다(기록 제외) */
+    'practice.bots': function (p) { var o = botSet(); if (p && p.on !== undefined) o.on = !!p.on; if (p && p.smart !== undefined) o.smart = !!p.smart; localStorage.setItem(BOT_KEY, JSON.stringify(o)); return null; },
     'preparation.enter': function (p) { if (inGame()) return rej('notAllowedInPhase', 'gameInProgress'); if (p.practice) localStorage.setItem(PRACTICE_KEY, '1'); else localStorage.removeItem(PRACTICE_KEY);
       /* 판은 광장 안에서 — 없으면 조용히 연다(화면-038b). 연습이면 즉석 광장(요약 안 남김), 실전인데 연습 광장이 열려 있으면 닫고 새로(웹 newGameEntry 와 같게) */
       try { potAutoCloseCheck(); } catch (e) { 드러냄('native_core.preparation.enter', e); }   // 24시간 지난 광장은 여기서 닫는다

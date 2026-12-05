@@ -827,6 +827,7 @@
  "mt.say.groupPick": "Concertez-vous et désignez la personne à emmener cette nuit.",
  "nc.groupFresh": "Nouveau membre : {s} — tapotez son épaule pour le réveiller aussi",
  "nc.groupFreshTag": "Nouveau membre",
+ "nc.bot.tag": "{p} · choix virtuel",
  "mt.say.joinTap": "Si le meneur vous a tapoté l’épaule, ouvrez aussi les yeux. Dès ce soir, vous faites partie de ce groupe.",
  "nc.joinedNote": "🐺 {g@ko} a été anéantie, donc {s} {r@ko} a rejoint {g@ko} — cette nuit, tapotez son épaule pour le réveiller avec le groupe.",
  "nc.convWake": "🤫 '{t@ko}' placé sur {s} — réveillez cette personne cette nuit et dites-lui qu'elle est maintenant du côté du mal.",

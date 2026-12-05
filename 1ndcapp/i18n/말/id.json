@@ -826,6 +826,7 @@
  "mt.say.groupPick": "Berundinglah lalu tunjuk satu orang yang dibawa malam ini.",
  "nc.groupFresh": "Anggota baru: {s} — tepuk bahunya untuk ikut membangunkan",
  "nc.groupFreshTag": "Anggota baru",
+ "nc.bot.tag": "{p} · pilihan virtual",
  "mt.say.joinTap": "Yang bahunya ditepuk pemandu, buka mata juga. Mulai malam ini kamu bagian dari kelompok ini.",
  "nc.joinedNote": "🐺 {g@ko} musnah, jadi {s} {r@ko} bergabung dengan {g@ko} — malam ini tepuk bahunya untuk dibangunkan bersama kelompok.",
  "nc.convWake": "🤫 '{t@ko}' dipasang pada {s} — bangunkan dia malam ini dan beri tahu bahwa sekarang dia di pihak jahat.",
