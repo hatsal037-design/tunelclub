@@ -875,5 +875,6 @@
  "dn.apprentice.left": "선에게 유리",
  "dn.apprentice.right": "악에게 유리",
  "dn.apprentice.reroll": "다시 뽑기",
- "rej.apprenticeNone": "줄 수 있는 능력이 없어요."
+ "rej.apprenticeNone": "줄 수 있는 능력이 없어요.",
+ "dy.exile.nom": "추방 지명"
 }

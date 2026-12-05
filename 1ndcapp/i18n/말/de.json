@@ -901,5 +901,6 @@
  "dn.apprentice.left": "Gut im Vorteil",
  "dn.apprentice.right": "Böse im Vorteil",
  "dn.apprentice.reroll": "Neu ziehen",
- "rej.apprenticeNone": "Keine Fähigkeit verfügbar."
+ "rej.apprenticeNone": "Keine Fähigkeit verfügbar.",
+ "dy.exile.nom": "Verbannung nominiert"
 }

@@ -900,5 +900,6 @@
  "dn.apprentice.left": "Có lợi cho phe tốt",
  "dn.apprentice.right": "Có lợi cho phe xấu",
  "dn.apprentice.reroll": "Rút lại",
- "rej.apprenticeNone": "Không có năng lực nào để trao."
+ "rej.apprenticeNone": "Không có năng lực nào để trao.",
+ "dy.exile.nom": "Đề cử trục xuất"
 }

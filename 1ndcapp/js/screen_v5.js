@@ -138,7 +138,7 @@ function infoBlock(p, nameOf, EVW = 410) {   // EVW — 흐름 줄 폭(넓은 �
       else if (e.what === 'death') { const [t, c] = rv(e.targetId); rows += ev(esc(nameOf(e.targetId)), '사망' + t, c); }
       else if (e.what === 'exec') { const [t, c] = rv(e.targetId); rows += ev(esc(nameOf(e.targetId)), '처형' + t, c || RED); }
       else if (e.what === 'survived') rows += ev(esc(nameOf(e.targetId)), '처형 · 살았어요');
-      else if (e.what === 'exileNom') { if (now && e.targetId === voteT) return; rows += ev(esc(nameOf(e.targetId)), e.votes == null ? '추방' : '추방 · ' + e.votes + '표'); }   /* 추방 투표(여행자, 2026-12-05) */
+      else if (e.what === 'exileNom') { if (now && e.targetId === voteT) return; rows += ev(esc(nameOf(e.targetId)), e.votes == null ? '추방 지명' : '추방 · ' + e.votes + '표'); }   /* 추방 투표(여행자, 2026-12-05) */
       else if (e.what === 'exile') rows += ev(esc(nameOf(e.targetId)), '추방'); });
     if (!f.events.length && f.kind === 'night') rows += `<div class="ev t25" style="color:var(--sec)">아무도 죽지 않았어요</div>`;
     g += `<div class="pg"><div class="per${now ? ' now' : ''}">${f.kind === 'night' ? '밤 ' + f.n : '낮 ' + f.n}${now ? ' · 지금' : ''}</div>${rows}</div>`; });

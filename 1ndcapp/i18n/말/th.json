@@ -900,5 +900,6 @@
  "dn.apprentice.left": "ฝ่ายดีได้เปรียบ",
  "dn.apprentice.right": "ฝ่ายร้ายได้เปรียบ",
  "dn.apprentice.reroll": "สุ่มใหม่",
- "rej.apprenticeNone": "ไม่มีความสามารถให้มอบ"
+ "rej.apprenticeNone": "ไม่มีความสามารถให้มอบ",
+ "dy.exile.nom": "เสนอขับออก"
 }

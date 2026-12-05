@@ -900,5 +900,6 @@
  "dn.apprentice.left": "有利于善良",
  "dn.apprentice.right": "有利于邪恶",
  "dn.apprentice.reroll": "重新抽取",
- "rej.apprenticeNone": "没有可给予的能力。"
+ "rej.apprenticeNone": "没有可给予的能力。",
+ "dy.exile.nom": "流放提名"
 }

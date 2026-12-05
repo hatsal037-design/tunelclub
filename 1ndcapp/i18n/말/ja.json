@@ -900,5 +900,6 @@
  "dn.apprentice.left": "善に有利",
  "dn.apprentice.right": "悪に有利",
  "dn.apprentice.reroll": "引き直す",
- "rej.apprenticeNone": "与えられる能力がありません。"
+ "rej.apprenticeNone": "与えられる能力がありません。",
+ "dy.exile.nom": "追放の指名"
 }

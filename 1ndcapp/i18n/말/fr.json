@@ -901,5 +901,6 @@
  "dn.apprentice.left": "Avantage aux Bons",
  "dn.apprentice.right": "Avantage aux Mauvais",
  "dn.apprentice.reroll": "Retirer",
- "rej.apprenticeNone": "Aucune capacité disponible."
+ "rej.apprenticeNone": "Aucune capacité disponible.",
+ "dy.exile.nom": "Nomination d’exil"
 }

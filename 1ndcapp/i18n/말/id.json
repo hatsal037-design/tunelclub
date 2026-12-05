@@ -900,5 +900,6 @@
  "dn.apprentice.left": "Menguntungkan pihak baik",
  "dn.apprentice.right": "Menguntungkan pihak jahat",
  "dn.apprentice.reroll": "Undi lagi",
- "rej.apprenticeNone": "Tidak ada kemampuan yang bisa diberikan."
+ "rej.apprenticeNone": "Tidak ada kemampuan yang bisa diberikan.",
+ "dy.exile.nom": "Nominasi pengusiran"
 }
