@@ -8,7 +8,7 @@
 html,body{margin:0;height:100%;background:#000;color:#1c1c1e;font:15px/1.45 -apple-system,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 .tv{position:relative;width:100%;max-width:1120px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25);--bg:#f5f5f7;--fg:#1c1c1e;--mute:#5c5c61;--seat:#fff;--line:rgba(60,60,67,.4);background:var(--bg);color:var(--fg)}
-.tv.waiting{background:url(wait/dirt.jpg) center bottom/100% 34% no-repeat,#221a40 url(night.jpg) center/cover}   /* 대기 화면 — 첫밤 밤하늘 + 흙밭 */
+.tv.waiting{background:url(wait/dirt.jpg) center bottom/100% 34% no-repeat,#07080d url(wait/sky.jpg) center/cover}   /* 2026-12-07 하늘만 리뉴얼, 흙·비석은 옛 그림(햇살님) */   /* 대기 화면 — 첫밤 밤하늘 + 흙밭 */
 .tv.waiting #arena{overflow:visible}
 .tv.waiting .topline{visibility:hidden}   /* 대기 화면은 제목이 크게 있으니 위 줄을 비운다 */
 .tv.night{--bg:#0b0f1c;--fg:#f2f2f7;--mute:#9e9ea8;--seat:#1c2233;--line:rgba(235,235,245,.32)}
@@ -298,6 +298,12 @@ const SCENE = { discussion: '토론', nomination: '지명', voting: '투표 중'
 // 종료 전에는 호출하지 않는다. 공개 DTO만 사용하고 직업/판정은 추론하지 않는다.
 /* 대기 화면(2026-10-06) — 햇살님 «게임 시작 전 대기 화면 — 참가 QR» · «QR 더 작게, 첫밤 테마로» · «흙밭에 뼈·달·까마귀·거미줄 등 디자인 포인트 살려서,
    참가자는 비석에 닉네임 써서 참가하면 하나씩 늘어나게». 소재는 첫밤/소재(조각·배경판) 그대로 — 새로 그리지 않았다. 빨강은 «클럽» 두 글자에만(기준/심볼.md) */
+/* 보름달 판 — 아이폰 AppIconByLanguage.isFullMoon 과 같은 셈(삭망월 29.530588853일, 기준 삭 2000-01-06 18:14 UTC, 보름 앞뒤 1.5일). 주소에 ?fullMoon 이면 늘 보름(확인용, 2026-12-07) */
+function fullMoonNow(now) {
+  if (/[?&]fullMoon\b/.test(location.search)) return true;
+  const syn = 29.530588853; let age = (((now || Date.now()) / 1000 - 947182440) / 86400) % syn; if (age < 0) age += syn;
+  return Math.abs(age - syn / 2) <= 1.5;
+}
 function renderWaiting(p, arena, W, H) {
   $('ribbon').innerHTML = ''; $('composition').textContent = ''; $('phase').textContent = ''; $('legend').hidden = true;
   const tv = $('tv'); tv.classList.add('night', 'waiting');
@@ -306,9 +312,9 @@ function renderWaiting(p, arena, W, H) {
   const cream = '#f6eee4', moon = '#f0d79a', ground = TH * 0.70 - top, img = (src, st) => '<img src="wait/' + src + '" alt="" style="position:absolute;' + st + '">';
   let h = '';
   // 하늘: 초승달 · 거미줄(왼쪽 위 구석) · 마른가지와 까마귀(왼쪽, 흙에 꽂힘)
-  h += '<svg aria-hidden="true" viewBox="0 0 100 100" style="position:absolute;left:' + (W * 0.6) + 'px;top:' + (TH * 0.05 - top) + 'px;width:' + 150 * u + 'px;height:' + 150 * u + 'px;filter:drop-shadow(0 0 ' + 24 * u + 'px rgba(240,215,154,.55))"><path d="M62 8a42 42 0 1 0 30 70A36 36 0 1 1 62 8z" fill="' + moon + '"/></svg>';
+  const full = fullMoonNow(); h += img(full ? 'moon_full.webp' : 'moon.webp', 'left:' + (W * 0.6 - left) + 'px;top:' + (TH * 0.04 - top) + 'px;width:' + (full ? 150 : 170) * u + 'px;filter:drop-shadow(0 0 ' + 18 * u + 'px rgba(240,215,154,.35))');   // 리뉴얼 초승달 조각(2026-12-07)
   h += img('web.webp', 'left:' + (-left) + 'px;top:' + (-top) + 'px;width:' + 200 * u + 'px;opacity:.45;transform:scaleX(-1)');
-  h += img('branch.webp', 'left:' + (W * 0.005) + 'px;top:' + (TH * 0.74 - top) + 'px;width:' + 210 * u + 'px;transform:rotate(-80deg);transform-origin:50% 50%');   // 지푸라기는 바닥에 눕힘(2026-10-06 햇살님)
+  h += img('branch.webp', 'left:' + (W * 0.005) + 'px;top:' + (TH * 0.74 - top) + 'px;width:' + 150 * u + 'px;transform:rotate(-20deg);transform-origin:50% 50%');   // 새 마른가지는 선 다발이라 조금만 기울임(2026-12-07)   // 지푸라기는 바닥에 눕힘(2026-10-06 햇살님)
   // 비석 — 들어온 순서대로 흙밭에 줄지어. 한 줄 최대 12, 넘치면 앞줄로(앞줄이 크고 아래) — 비석만 잘라 쓴 조각(stone_only, 원본 조각_비석)
   const n = w.people.length, rows = n <= 10 ? 1 : 2, per = Math.max(6, Math.ceil(n / rows)), span = W * 0.78, x0 = (W - span) / 2 - left;   // 비석 줄을 화면 가운데로   // 10명까지 한 줄, 그 위 두 줄(한 판 최대 20명)
   let crow = null;   // 까마귀는 늘 맨 윗줄 왼쪽 비석 위(햇살님)
@@ -317,7 +323,7 @@ function renderWaiting(p, arena, W, H) {
     const bottom = rows === 1 ? TH * 0.88 : TH * 0.97 - (rows - 1 - r) * sw0 * 1.71 * 0.8, y = bottom - top - sh;   // 뒷줄 이름이 앞줄 비석 위로 보이게
     const shift = r % 2 ? span / per / 2 : 0, dim = rows === 1 ? 1 : 0.7 + 0.3 * r / (rows - 1);
     row.forEach((name, i) => { const cx = x0 + shift + (i + 0.5) * span / per - (r % 2 ? span / per / 4 : 0), fs = Math.max(12 * u, Math.min(sh * 0.6 / Math.max(2, [...name].length) * 0.95, sw * 0.32));   // 이름은 세로로
-      if (r === 0 && i === 0) crow = { x: cx - sw * 0.45, y: y - sw * 0.95, w: sw * 0.9 };
+      if (r === 0 && i === 0) crow = { x: cx - sw * 0.45, y: y - sw * 1.2, w: sw * 0.9 };   // 새 까마귀가 키가 커서 조금 올림(2026-12-07)
       h += '<div style="position:absolute;left:' + (cx - sw / 2) + 'px;top:' + y + 'px;width:' + sw + 'px;height:' + sh + 'px;filter:brightness(' + dim + ') drop-shadow(0 ' + 6 * u + 'px ' + 6 * u + 'px rgba(0,0,0,.55));-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)"><img src="wait/stone_only.webp" alt="" style="width:100%;height:100%;display:block">'
         + '<div style="position:absolute;left:10%;width:80%;top:16%;height:66%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;text-orientation:upright;font-family:\'Gowun Batang\',serif;font-weight:700;font-size:' + fs + 'px;line-height:1;letter-spacing:.02em;color:rgba(214,206,196,.82);text-shadow:-1px -1px 1px rgba(0,0,0,.75),1px 1px 0 rgba(255,255,255,.22),0 0 2px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden">' + esc(name) + '</div></div>'; });
   }
