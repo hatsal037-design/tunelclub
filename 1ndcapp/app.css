@@ -233,6 +233,8 @@ h1, h2, p { margin: 0; }
 .sheet-wrap.on .scrim { opacity: 1; }
 .sheet { position: relative; background: var(--bg); border-radius: 12px 12px 0 0; height: calc(100% - 44px - var(--safe-t)); transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.9,.25,1); display: flex; flex-direction: column; overflow: hidden; }
 .sheet.medium { height: 55%; }
+.sheet-wrap.kb .sheet { height: calc(100% - 8px); }   /* 키보드 올라왔을 때 — 남은 화면을 다 쓴다 */
+.sheet > .nsheet { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .sheet-wrap.on .sheet { transform: none; }
 .sheet > .page { position: relative; flex: 1; }
 .sheet .navbar { padding-top: 6px; }
@@ -639,6 +641,7 @@ a.mention { color: var(--blue); text-decoration: none; background: none; padding
 .mycov { display: flex; flex-direction: column; height: 100%; } .mycov .body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; justify-content: center; }
 .mycov .card1 { text-align: center; } .mycov h2 { font-size: 34px; margin: 8px 0 2px; } .mycov .tm { font-weight: 600; } .mycov p { margin: 12px 0 4px; line-height: 1.5; } .mycov .sub { color: var(--sec); font-size: 14px; }
 .mycov .blk { text-align: left; border-top: .5px solid var(--line); margin-top: 14px; padding-top: 8px; line-height: 1.5; } .mycov .blk .t { font-size: 12px; font-weight: 600; color: var(--sec); }
+.mycov .blk .blur span { display: block; height: 12px; width: 72%; margin: 7px 0; background: var(--sec); opacity: .35; filter: blur(5px); } .mycov .blk .blur span + span { width: 48%; }   /* 최근 2밤 전 기록 — 글은 안 오고 흐린 자리만(2026-12-09) */
 .mycov .hid { display: flex; justify-content: center; color: var(--sec); } .mycov .foot { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
 .mycov .foot .hold { width: 100%; }
 .g5hint { font-size: 13px; color: var(--sec); padding: 6px 16px 0; }

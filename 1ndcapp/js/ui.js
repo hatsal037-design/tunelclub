@@ -117,8 +117,18 @@ export function Sheet({ open, onClose, children, detent = 'large', lock, label }
     }
   };
   useEffect(() => { if (open) requestAnimationFrame(() => setShown(true)); else setShown(false); }, [open]);
+  /* 키보드가 올라오면 시트를 보이는 화면(visualViewport)에 맞춘다. 안 맞추면 아이폰이 시트 안을 밀어 올려 메모 칸이 잘렸다(2026-12-12 햇살님 «메모칸이 이렇게 올라가서 불편») */
+  const wrap = useRef(null);
+  useEffect(() => {
+    const vv = window.visualViewport; if (!open || !vv) return;
+    const fit = () => { const w = wrap.current; if (!w) return; const kb = innerHeight - vv.height > 120;
+      w.style.top = vv.offsetTop + 'px'; w.style.height = vv.height + 'px'; w.style.bottom = 'auto'; w.classList.toggle('kb', kb);
+      if (kb) document.activeElement?.scrollIntoView?.({ block: 'nearest' }); };
+    fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
+  }, [open]);
   if (!open) return null;
-  return html`<div class=${cx('sheet-wrap', shown && 'on')}>
+  return html`<div ref=${wrap} class=${cx('sheet-wrap', shown && 'on')}>
     <div class="scrim" onClick=${() => !lock && onClose && onClose()}></div>
     <div ref=${dialog} onKeyDown=${keyDown} class=${cx('sheet', detent)} role="dialog" aria-modal="true" aria-label=${label}>${children}</div></div>`;
 }
