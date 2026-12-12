@@ -257,6 +257,8 @@
   "notice.liked": " menyukai plaza Anda",
   "feed.post": "Posting",
   "feed.unpost": "Hapus postingan",
+  "feed.share": "Bagikan",
+  "feed.link_copied": "Tautan disalin",
   "feed.posted": "Diposting",
   "feed.nothing": "Tidak ada plaza untuk diposting",
   "feed.nights": "{n} malam",

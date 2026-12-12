@@ -257,6 +257,8 @@
   "notice.liked": "赞了你的广场",
   "feed.post": "发布",
   "feed.unpost": "撤下",
+  "feed.share": "分享",
+  "feed.link_copied": "已复制链接",
   "feed.posted": "已发布",
   "feed.nothing": "没有可以发布的广场",
   "feed.nights": "{n}夜",

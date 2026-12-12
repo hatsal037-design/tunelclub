@@ -257,6 +257,8 @@
   "notice.liked": " ถูกใจจัตุรัสของคุณ",
   "feed.post": "โพสต์",
   "feed.unpost": "ลบโพสต์",
+  "feed.share": "แชร์",
+  "feed.link_copied": "คัดลอกลิงก์แล้ว",
   "feed.posted": "โพสต์แล้ว",
   "feed.nothing": "ไม่มีจัตุรัสให้โพสต์",
   "feed.nights": "{n} คืน",

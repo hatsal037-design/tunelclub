@@ -175,6 +175,8 @@
  "notice.liked": " a aimé votre place publique",
  "feed.post": "Publier",
  "feed.unpost": "Retirer la publication",
+ "feed.share": "Partager",
+ "feed.link_copied": "Lien copié",
  "feed.posted": "Publié",
  "feed.nothing": "Aucune place publique à publier",
  "feed.nights": "{n} nuits",

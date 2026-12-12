@@ -257,6 +257,8 @@
   "notice.liked": " le dio me gusta a tu plaza",
   "feed.post": "Publicar",
   "feed.unpost": "Quitar publicación",
+  "feed.share": "Compartir",
+  "feed.link_copied": "Enlace copiado",
   "feed.posted": "Publicado",
   "feed.nothing": "No hay plazas para publicar",
   "feed.nights": "{n} noches",

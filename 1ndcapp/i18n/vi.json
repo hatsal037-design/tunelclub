@@ -257,6 +257,8 @@
   "notice.liked": " thích quảng trường của bạn",
   "feed.post": "Đăng",
   "feed.unpost": "Gỡ bài",
+  "feed.share": "Chia sẻ",
+  "feed.link_copied": "Đã sao chép liên kết",
   "feed.posted": "Đã đăng",
   "feed.nothing": "Không có quảng trường để đăng bài",
   "feed.nights": "{n} đêm",

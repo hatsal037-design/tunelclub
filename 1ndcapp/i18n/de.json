@@ -175,6 +175,8 @@
  "notice.liked": " gefällt dein Marktplatz",
  "feed.post": "Posten",
  "feed.unpost": "Beitrag entfernen",
+ "feed.share": "Teilen",
+ "feed.link_copied": "Link kopiert",
  "feed.posted": "Gepostet",
  "feed.nothing": "Keine Marktplätze zum Posten",
  "feed.nights": "{n} Nächte",

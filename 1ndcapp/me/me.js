@@ -591,12 +591,24 @@ function useLike(p0) {
   return [p, busy, like];
 }
 const Who = ({ p, nav }) => html`<button class="who" onClick=${() => nav.push(html`<${Profile} handle=${p.handle} />`)}><${Avatar} r=${p} size=${34} /><span>${p.ptitle && html`<small class=${'tc' + (p.tc || 0)} style="font-weight:600">${TN(p.ptitle)}</small>`}<b>${p.nick}</b><small>@${p.handle}</small></span></button>`;
+/* 글 공유(2026-12-13 햇살님 «피드 올린 거 공유하기 — 링크로») — 그 글로 바로 가는 주소. 받는 사람은 로그인·볼 수 있는 사람이어야 열린다(서버 feed_one 그대로) */
+const postUrl = p => 'https://tunel.kr/1ndcapp/me/?h=' + encodeURIComponent(p.handle) + '&p=' + encodeURIComponent(p.post);
+async function sharePost(p, copied) {
+  const url = postUrl(p);
+  if (navigator.share) { try { await navigator.share({ url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); copied(); } catch { window.prompt && window.prompt('', url); }
+}
+function ShareBtn({ p, size }) {
+  const [ok, setOk] = useState(false);
+  return html`<button class="icon" aria-label=${T('feed.share')} onClick=${() => sharePost(p, () => setOk(true))}><${Icon} name="share" size=${size} /></button>
+    <${Alert} open=${ok} title=${T('feed.link_copied')} onClose=${() => setOk(false)} />`;
+}
 function PostCard({ p: p0, removed }) {
   const nav = useNav(), [p, busy, like] = useLike(p0), [page, setPage] = useState(0), [menu, setMenu] = useState(false), n = PC.specs(p).length;
   return html`<article class="post">
     <div class="post-head"><${Who} p=${p} nav=${nav} /></div>
     <${Slides} p=${p} setPage=${setPage} />
-    <div class="post-bar"><button class="icon" aria-label=${T('likes.title')} aria-pressed=${!!p.liked} disabled=${busy} onClick=${like} style=${p.liked ? 'color:var(--red)' : ''}><${Icon} name="heart" fill=${!!p.liked} size=${26} /></button>
+    <div class="post-bar"><button class="icon" aria-label=${T('likes.title')} aria-pressed=${!!p.liked} disabled=${busy} onClick=${like} style=${p.liked ? 'color:var(--red)' : ''}><${Icon} name="heart" fill=${!!p.liked} size=${26} /></button><${ShareBtn} p=${p} size=${24} />
       <span class="dots" aria-hidden="true">${n > 1 && Array.from({ length: n }, (_, i) => html`<i class=${i === page ? 'on' : ''}></i>`)}</span>
       <span class="sec tally">${T('feed.tally', { n: p.n || 0, w: p.won || 0 })}</span></div>
     ${p.likes > 0 && html`<button class="likes" onClick=${() => nav.push(html`<${PeopleList} title=${T('likes.title')} load=${async () => rows(await P.likers(p.handle, p.post))} />`)}>${T('feed.likes_n', { n: p.likes })}</button>`}
@@ -613,7 +625,7 @@ function NoteCard({ p: p0, removed }) {
 </div>
       <div class="nt"><${Cap} text=${p.caption} /></div>
       <div class="nb"><button class="icon" aria-pressed=${!!p.liked} disabled=${busy} onClick=${like} style=${p.liked ? 'color:var(--red)' : ''}><${Icon} name="heart" fill=${!!p.liked} size=${18} /> ${p.likes || 0}</button>
-        <button class="icon" onClick=${() => nav.push(html`<${Comments} handle=${p.handle} post=${p.post} />`)}><${Icon} name="compose" size=${18} /> ${p.comments || 0}</button></div></div>
+        <button class="icon" onClick=${() => nav.push(html`<${Comments} handle=${p.handle} post=${p.post} />`)}><${Icon} name="compose" size=${18} /> ${p.comments || 0}</button><${ShareBtn} p=${p} size=${18} /></div></div>
   </article>`;
 }
 const FeedItem = ({ p, removed }) => p.kind === 'note' ? html`<${NoteCard} p=${p} removed=${removed} />` : html`<${PostCard} p=${p} removed=${removed} />`;
@@ -652,6 +664,7 @@ function FeedTab() {
   const load = async () => { if (DEMO) { setL(DEMO_FEED); return; } if (!on) { setL([]); return; } const r = rows(await P.feed()); setL(r); setMore(r.length >= 20); };
   const next = async () => { const z = l[l.length - 1], r = rows(await P.feed(z.at, z.handle + '|' + z.post)); setL([...l, ...r]); setMore(r.length >= 20); };   // 같은 시각도 안 겹치게(0307)
   useEffect(() => { load(); }, [on]);
+  useEffect(() => { const q = new URLSearchParams(location.search), h = q.get('h'), po = q.get('p'); if (h && po && on) { history.replaceState(null, '', location.pathname); nav.push(html`<${PostOne} handle=${h} post=${po} />`); } }, [on]);   /* 공유한 글 주소(…/me/?h=아이디&p=글) — 로그인 전이면 로그인 뒤(돌아오는 주소에 그대로 남는다) */
   /* 웹은 보기만 — 올리기·글 쓰기는 앱에서만(2026-10-07 햇살님) */
   return html`<${Page} ...${useShell()}>
     <${LargeTitle}>${T('tab.feed')}<//>
@@ -901,8 +914,8 @@ export function useShell(extra) {   // 활동 첫 화면 머리 — Page 에 펼
 }
 function App() {
   const q = location.search;
-  const [space, setSpace] = useState(() => /[?&]j=/.test(q) ? 'play' : /[?&]u=/.test(q) ? 'feed' : (ls('me.space') === 'feed' ? 'feed' : 'play'));
-  const [tabs, setTabs] = useState(() => ({ play: /[?&]j=/.test(q) ? 'plaza' : (ls('me.tab.play') || 'plaza'), feed: /[?&]u=/.test(q) ? 'people' : (ls('me.tab.feed') || 'feed') }));
+  const [space, setSpace] = useState(() => /[?&]j=/.test(q) ? 'play' : /[?&](u|h)=/.test(q) ? 'feed' : (ls('me.space') === 'feed' ? 'feed' : 'play'));
+  const [tabs, setTabs] = useState(() => ({ play: /[?&]j=/.test(q) ? 'plaza' : (ls('me.tab.play') || 'plaza'), feed: /[?&]u=/.test(q) ? 'people' : /[?&]h=/.test(q) ? 'feed' : (ls('me.tab.feed') || 'feed') }));
   const [over, setOver] = useState(null);   // 'account' | 'settings' — 닫으면 보던 탭
   const [picking, setPicking] = useState(false);
   const go = (sp, t) => { setSpace(sp); ls('me.space', sp); if (t) { setTabs(x => ({ ...x, [sp]: t })); ls('me.tab.' + sp, t); } setOver(null); };

@@ -229,7 +229,7 @@ function exorciseMark(owner           , targets             )              { con
 function exorcisedAt(i           , n         )          { return ((state.exorcised||{})[n||(state.nights||1)]||[]).includes(i); }
 /** 포·그슨대(정책 swallow, 자라는 변형 제외) — 마지막으로 깬 밤에 아무도 안 골랐으면 오늘은 셋(공식: 첫밤과 퇴마당한 밤은 «안 고른 밤»이 아니다, 2026-12-05) */
 function swallowCharged(i           )          { let m=(state.nights||1)-1; while(m>=2&&exorcisedAt(i,m)) m--; return m>=2&&!((pickRec(m)[i]||[]).length); }
-function exorcisedLine(o           , key        )          { return key==='on'&&!o.fake&&typeof o.i==='number'&&exorcisedAt(o.i); }
+function exorcisedLine(o           , key        )          { return key==='on'&&!o.fake&&typeof o.i==='number'&&exorcisedAt(o.i)&&!!o.s&&isDemonSeat(o.s); }   // 그 자리가 지금 악마일 때만 — 자리 번호만 보면 다른 직업이 빠졌다(2026-12-12)
 function wakeSkip(o           , key        )          { return onceSpent(o)||exorcisedLine(o, key)||WAKE_SKIP.some(r=>r.key===key&&POL(o.c, r.pol)&&r.when(o))||(key==='on'&&POL(o.c,'deadRoundWake')&&!diedThisRound(o.i ))||protectNoKillYet(o, key)||felaBlocks(o, key); }
 /* ── 펠라케트(il_baron, 우리 이름판 — 계약 E05 A·B·C·D, 2026-10-22 햇살님 확정 · 2026-11-17 앱 반영) ──
    그 판에서 처음으로 이방인이 처형되어 실제로 죽은 순간을 한 번만 적는다(state.fela = {i 죽은 자리, n 그 낮, ok 그 순간 펠라케트가 살아 있고 유효했나}).
@@ -1247,6 +1247,7 @@ function rvDeceptOf(c                            ) { if(!c) return null; return 
 function rvFakeForRaw(seatIdx     ) {
   const cm=CMAP(), team=rvDeceptOf(cm[state.seats[seatIdx].char ]);
   const inPlay=new Set(state.seats.map(x=>x.char).filter(Boolean));
+  (state.bluffIds||[]).forEach(b=>inPlay.add(b)); Object.keys(state.fakes||{}).forEach(k=>{ const f=(state.fakes||{})[k       ]; if(f&&+k!==seatIdx) inPlay.add(f); });   // 블러프·다른 가짜 직업과 겹치지 않게(2026-12-12 햇살님 «블러프에 주정뱅이 가짜 직업»)
   let pool=CHARS().filter(c=>c.team===team&&(team==='demon'||!inPlay.has(c.id)));
   if(!pool.length) pool=CHARS().filter(c=>c.team===team);
   return pool.length?dirPick(pool, (c     )=>isInfoRole(c)?(TILT_H                          ).drunkFakeInfo:0, null, '주정뱅이 가짜 직업').id:null;
@@ -3159,6 +3160,7 @@ function openNewGame(){
 /* 장수(bluffNeed)·블러프 후보(bluffPool)·보여 줄 수 있나(bluffUsable)는 core/규칙도우미.js(규칙 층, 2026-11-28 코어 구조 점검) */
 function autoBluff(){
   const inPlay=new Set(state.seats.map(x=>x.char).filter(Boolean));
+  Object.values(state.fakes||{}).forEach(f=>{ if(f) inPlay.add(f); });   // 주정뱅이 등이 자기 직업으로 아는 가짜 직업도 빼다 — 블러프에 들어가 있었다(2026-12-12 햇살님)
   const pool=shuffle(bluffPool().filter(c=>!inPlay.has(c.id)));
   /* 판세 보정 — 정보 직업 블러프는 악이 믿을 만한 거짓말을 하게 해 악에 도움. 인원 구간 끝일수록 악 쪽으로 더 기운다 */
   const dT=0, info=(c     )=>{ const R                   =fxRule(c)||{}; return c.team==='town'&&/info|auto/.test(R.act||''); };
@@ -5659,6 +5661,8 @@ function startNewGame()       { /* 끝나면 도우미가 판 화면이 된다 (
 /* 판 하나의 진행 흔적을 모두 비운다 — 사람·자리·1번·모드는 그대로 (startNewGame 과 «역할 전으로»가 같이 쓴다) */
 function gameStateClear()       {
   state.done={}; state.meetAt=null; state.meetDone={}; state.nights=1; state.phase='firstnight'; state.bluffIds=[]; state.bluffs=''; state.days={}; state.fixed={}; state.disc={}; state.rvPos=-1; state.lastT={}; state.fakes={}; state.picks={}; state.roleMiss={}; state.placed={}; state.tokAt={}; state.tokPh={}; state.guesses={}; state.ansLog={}; state.deathActed={}; state.director={}; state.madAs={}; state.setupTok={}; state.dayEnd=null; state.special={}; state.spBangPick=null; state.bodiless=null; state.nightBegun=false; state.joinAt={}; delete state.joinAuto; delete state.joinTold; state.seats.forEach(x=>{ delete x.side; delete x.lean; delete x.cause; delete x.causeN; }); nomBy=null; wz.voteOpen=null; wz.nightSnap=null; wz.pickRole=null; wz.idx=0; wz.mode='prep'; wz.prev=null; wz.pickRes=null; wz.lastWho=null; wzResetRound(); state.wz=null; state.lastLogId=null;
+  /* 판마다 쌓이는 밤·자리 기록 — 안 지워서 다음 판 같은 밤·같은 자리에 걸렸다(2026-12-12 햇살님 «둘째 밤에 어쩌다 한 사람 능력을 건너뛰어»: 지난 퇴마 기록이 남아 임프가 «조건»으로 빠짐) */
+  for(const k of ['exorcised','fela','granted','apprentice','curseGiven','curseNight','killBy','vagabond','spat','sideJoinN','erinyes','erinyesOff','seatSwap']) delete (state       )[k];
 }
 /* 판 중 «이 판 버리고 역할 다시» — 기록 없이, 사람·자리·1번은 그대로 두고 역할 걸음으로 (2026-09-28 햇살님 «언제든 저장하지 않고 직업 배정하기 전 단계로 · 너무 쉽게 누르지 않게»).
    과정 시트 맨 아래 꾹 누르기(1.2초) 단추에서만 부른다 */

@@ -257,6 +257,8 @@
   "notice.liked": "讚了你的廣場",
   "feed.post": "發佈",
   "feed.unpost": "撤下",
+  "feed.share": "分享",
+  "feed.link_copied": "已複製連結",
   "feed.posted": "已發佈",
   "feed.nothing": "沒有可以發佈的廣場",
   "feed.nights": "{n}夜",

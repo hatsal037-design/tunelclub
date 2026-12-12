@@ -175,6 +175,8 @@
   "notice.liked": " liked your plaza",
   "feed.post": "Post",
   "feed.unpost": "Remove post",
+  "feed.share": "Share",
+  "feed.link_copied": "Link copied",
   "feed.posted": "Posted",
   "feed.nothing": "No plazas to post",
   "feed.nights": "{n} nights",

@@ -175,6 +175,8 @@
   "notice.liked": "님이 좋아요를 눌렀어요",
   "feed.post": "올리기",
   "feed.unpost": "내리기",
+  "feed.share": "공유",
+  "feed.link_copied": "링크를 복사했어요",
   "feed.posted": "올림",
   "feed.nothing": "올릴 광장이 없어요",
   "feed.nights": "{n}밤",

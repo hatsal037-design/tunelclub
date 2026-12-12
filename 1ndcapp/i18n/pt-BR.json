@@ -257,6 +257,8 @@
   "notice.liked": " curtiu sua praça",
   "feed.post": "Publicar",
   "feed.unpost": "Remover postagem",
+  "feed.share": "Compartilhar",
+  "feed.link_copied": "Link copiado",
   "feed.posted": "Postado",
   "feed.nothing": "Sem praças para postar",
   "feed.nights": "{n} noites",

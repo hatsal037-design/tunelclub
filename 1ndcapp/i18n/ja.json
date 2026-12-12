@@ -257,6 +257,8 @@
   "notice.liked": "さんがあなたのプラザにいいねしました",
   "feed.post": "投稿",
   "feed.unpost": "投稿を取り消す",
+  "feed.share": "共有",
+  "feed.link_copied": "リンクをコピーしました",
   "feed.posted": "投稿済み",
   "feed.nothing": "投稿できるプラザがありません",
   "feed.nights": "{n}夜",
