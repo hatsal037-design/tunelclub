@@ -155,6 +155,7 @@ h1, h2, p { margin: 0; }
 .tabs button { flex: 1; min-height: 49px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500; color: var(--gray); }
 .tabs button.on { color: var(--blue); }
 .tabpage { position: absolute; inset: 0 0 calc(49px + var(--safe-b)) 0; }
+.tabpage.full { bottom: 0; } .tabpage.full .page > .body { padding-bottom: calc(24px + var(--safe-b)); }   /* 탭바가 숨는 덮개(지금 판·계정·설정) — 아래 빈 띠 없이 바닥까지(2026-12-13 사용성 점검) */
 
 /* 오늘 */
 .hero { padding: 16px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
@@ -232,14 +233,14 @@ h1, h2, p { margin: 0; }
 .sheet-wrap .scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity .25s; }
 .sheet-wrap.on .scrim { opacity: 1; }
 .sheet { position: relative; background: var(--bg); border-radius: 12px 12px 0 0; height: calc(100% - 44px - var(--safe-t)); transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.9,.25,1); display: flex; flex-direction: column; overflow: hidden; }
-.sheet.medium { height: 55%; }
+.sheet.medium { height: 55%; min-height: min(440px, calc(100% - 44px - var(--safe-t))); }   /* 작은 폰·가로에서 잘리던 것 — 최소 높이(2026-12-13) */
 .sheet-wrap.kb .sheet { height: calc(100% - 8px); }   /* 키보드 올라왔을 때 — 남은 화면을 다 쓴다 */
 .sheet > .nsheet { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .sheet-wrap.on .sheet { transform: none; }
 .sheet > .page { position: relative; flex: 1; }
 .sheet .navbar { padding-top: 6px; }
-.cover { position: fixed; inset: 0; z-index: 60; background: var(--bg2); max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; animation: fadein .2s; }
-.cover.clear { background: none; }
+.cover { position: fixed; inset: 0; z-index: 60; background: var(--bg2); color: var(--label); max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; animation: fadein .2s; }
+.cover.clear { background: none; color: inherit; }   /* 덮개는 바탕(--bg2)과 짝인 글자색 — 밤 «지금 판»의 밝은 글자를 물려받아 내 직업이 흰 바탕에 흰 글씨였다(2026-12-13) */
 @keyframes fadein { from { opacity: 0; } }
 .asheet { position: relative; padding: 8px 8px calc(8px + var(--safe-b)); display: flex; flex-direction: column; gap: 8px; animation: up .28s cubic-bezier(.2,.9,.25,1); }
 @keyframes up { from { transform: translateY(100%); } }
@@ -519,7 +520,7 @@ h1, h2, p { margin: 0; }
 .post-bar .tally { font-size: 13px; font-variant-numeric: tabular-nums; }
 .post .likes { display: block; background: none; border: 0; font: inherit; font-weight: 600; color: inherit; padding: 0 16px; min-height: 32px; }
 .sum { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 16px; gap: 12px; } .sum div { display: flex; flex-direction: column; gap: 2px; } .sum span, .sum small { color: var(--sec); font-size: 12px; } .sum b { font-size: 17px; font-variant-numeric: tabular-nums; }
-.cbar { display: flex; gap: 8px; align-items: flex-end; } .cbar textarea { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, rgba(60,60,67,.3)); background: var(--bg2, transparent); color: inherit; resize: none; min-height: 44px; } .cbar button { min-height: 44px; padding: 0 16px; }
+.cbar { display: flex; gap: 8px; align-items: flex-end; } .cbar textarea { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line, rgba(60,60,67,.3)); background: var(--bg2, transparent); color: inherit; resize: none; min-height: 44px; } .cbar button { min-height: 44px; padding: 0 16px; } .cbar .bprim { width: auto; flex: none; }   /* 올리기 단추가 입력칸을 26px로 누르던 것(2026-12-13 사용성 점검) */
 /* 칭호(0298) — 단계 색 t1~t4 · 모은 수 색 tc0~tc3(마영전 수집 색) */
 .t1, .tc0 { color: var(--sec); } .t2, .tc1 { color: #9ea8b8; } .t3, .tc2 { color: #d6a83d; } .t4, .tc3 { color: #e8323c; }
 .tt { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 8px; border: 1px solid currentColor; border-radius: 4px; }
@@ -597,6 +598,9 @@ a.mention { color: var(--blue); text-decoration: none; background: none; padding
 /* 참가 웹 «지금 판» v6d(2026-10-26) — 큰 화면 v5(screen/index.html .v5tv) 토큰·자리 그림을 ×0.5~0.6 으로. 낮 = 밝은 회색, 밤 = 남색(장면이 바탕을 정함, 라이트/다크 아님). 시안 시안/참가웹_지금판_20261026_v6/v6d */
 .page.bg-g5, .page.bg-g5n { --bg: #f5f5f7; --fg: #1c1c1e; --mute: #6e6e73; --line: rgba(60,60,67,.24); --sec: rgba(60,60,67,.6); --g2: #aeaeb2; --g5: #e5e5ea; --mat: #fff; --matl: rgba(0,0,0,.06); background: var(--bg); color: var(--fg); }
 .page.bg-g5n { --bg: #0b0f1c; --fg: #f2f2f7; --mute: #9a9aa6; --line: rgba(235,235,245,.2); --sec: rgba(235,235,245,.6); --g2: #636366; --g5: #2c2c2e; --mat: #1c1c1e; --matl: rgba(255,255,255,.08); }
+.page.bg-g5 .cover, .page.bg-g5n .cover { --sec: rgba(60,60,67,.6); --line: rgba(60,60,67,.29); }   /* 지금 판 안 덮개(내 직업 등)는 앱 기본 바탕이라 장면 색 변수를 기본값으로 되돌린다(2026-12-13) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .page.bg-g5 .cover, :root:not([data-theme="light"]) .page.bg-g5n .cover { --sec: rgba(235,235,245,.6); --line: rgba(84,84,88,.65); } }
+:root[data-theme="dark"] .page.bg-g5 .cover, :root[data-theme="dark"] .page.bg-g5n .cover { --sec: rgba(235,235,245,.6); --line: rgba(84,84,88,.65); }
 .page.bg-g5 .navbar, .page.bg-g5n .navbar { background: var(--bg); color: var(--fg); box-shadow: none; border-bottom: 0; }
 .page.bg-g5n .nbtn { color: var(--fg); }
 .g5 { max-width: 512px; margin: 0 auto; padding: 4px 16px 32px; font-size: 15px; line-height: 1.45; }
@@ -638,7 +642,7 @@ a.mention { color: var(--blue); text-decoration: none; background: none; padding
 .g5roles .strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; } .g5roles .strip::-webkit-scrollbar { display: none; }
 .g5roles .rc { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 12px; min-height: 44px; }
 .g5roles .rc span { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .g5roles .rc span.e::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-right: 4px; vertical-align: 2px; } .g5roles .rc small { color: var(--sec); font-size: 11px; }
-.mycov { display: flex; flex-direction: column; height: 100%; } .mycov .body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; justify-content: center; }
+.mycov { display: flex; flex-direction: column; height: 100%; } .mycov .body { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; } .mycov .body > :first-child { margin-top: auto; } .mycov .body > :last-child { margin-bottom: auto; }   /* 짧으면 가운데, 길면 위에서부터(가운데 정렬이 위를 잘라 먹던 것, 2026-12-13) */
 .mycov .card1 { text-align: center; } .mycov h2 { font-size: 34px; margin: 8px 0 2px; } .mycov .tm { font-weight: 600; } .mycov p { margin: 12px 0 4px; line-height: 1.5; } .mycov .sub { color: var(--sec); font-size: 14px; }
 .mycov .blk { text-align: left; border-top: .5px solid var(--line); margin-top: 14px; padding-top: 8px; line-height: 1.5; } .mycov .blk .t { font-size: 12px; font-weight: 600; color: var(--sec); }
 .mycov .blk .blur span { display: block; height: 12px; width: 72%; margin: 7px 0; background: var(--sec); opacity: .35; filter: blur(5px); } .mycov .blk .blur span + span { width: 48%; }   /* 최근 2밤 전 기록 — 글은 안 오고 흐린 자리만(2026-12-09) */
@@ -646,8 +650,8 @@ a.mention { color: var(--blue); text-decoration: none; background: none; padding
 .mycov .foot .hold { width: 100%; }
 .g5hint { font-size: 13px; color: var(--sec); padding: 6px 16px 0; }
 .nsheet { padding-bottom: 16px; } .nrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; } .nrow + .nrow { border-top: .5px solid var(--line); }
-.nrow select { font: inherit; color: var(--fg); background: transparent; border: 0; text-align: right; max-width: 60%; }
-.nseg { padding: 8px 12px; } .nbody { width: 100%; box-sizing: border-box; font: inherit; color: var(--fg); background: transparent; border: 0; padding: 12px 16px; resize: vertical; min-height: 72px; }
+.nrow select { font: inherit; font-size: 16px; color: var(--fg); background: transparent; border: 0; text-align: right; max-width: 60%; }
+.nseg { padding: 8px 12px; } .nseg .seg button { min-height: 40px; } .nrow select { min-height: 44px; }   /* 메모 시트 누르기 크기(2026-12-13) */ .nbody { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--fg); background: transparent; border: 0; padding: 12px 16px; resize: vertical; min-height: 72px; }
 .nbtn { font: inherit; background: none; border: 0; color: #007aff; min-height: 44px; padding: 0 8px; } .nbtn.b { font-weight: 600; } .nbtn:disabled { color: var(--sec); }
 .g5board .st.nom { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px #30B0C7; } .g5board .st.turn { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px #007aff; }
 .g5board .st .gh { position: absolute; right: -4%; bottom: -4%; width: 28%; height: 28%; border-radius: 50%; background: var(--fg); border: 2px solid var(--bg); }
@@ -700,7 +704,7 @@ textarea.textin { font: inherit; resize: none; padding: 8px 0; color: var(--labe
 .gband .l { flex: 1; min-width: 0; padding: 10px 14px; } .gband .l small { display: block; color: var(--sec); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gband .l b { font-size: 17px; }
 .gband .r { flex: none; display: flex; align-items: center; padding: 0 16px; border-left: 2px dashed var(--fill); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; } .gband .r em { font-style: normal; color: var(--blue); font-size: 17px; margin-left: 8px; }
 /* 홈 화면에 두기 안내(시안 ①) */
-.a2hs { padding: 20px 20px calc(20px + var(--safe-b)); text-align: center; } .a2hs .ic { border-radius: 15px; display: block; margin: 0 auto; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.a2hs { padding: 20px 20px calc(20px + var(--safe-b)); text-align: center; flex: 1; min-height: 0; overflow-y: auto; } .a2hs .ic { border-radius: 15px; display: block; margin: 0 auto; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
 .a2hs h3 { margin: 12px 0 4px; font-size: 21px; } .a2hs .s { color: var(--sec); font-size: 15px; margin-bottom: 18px; }
 .a2steps { display: flex; flex-direction: column; gap: 12px; margin: 0 0 16px; text-align: left; } .a2st { display: flex; align-items: center; gap: 12px; font-size: 16px; }
 .a2st .k { width: 36px; height: 36px; border-radius: 9px; background: var(--fill); color: var(--blue); display: grid; place-items: center; flex: none; font-size: 18px; }

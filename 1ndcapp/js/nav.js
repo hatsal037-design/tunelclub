@@ -10,6 +10,7 @@ if (typeof window !== 'undefined') window.addEventListener('popstate', () => { i
 export function backPush(f) { BK.push(f); try { history.pushState({ nav: BK.length }, ''); } catch (e) { globalThis.드러냄?.('nav.backPush', e); } }   // 기록을 못 쓰는 곳이면 예전처럼(화면 단추로만)
 export function backDrop(f) { const i = BK.lastIndexOf(f); if (i < 0) return; BK.splice(i, 1); skip++; try { history.back(); } catch (e) { skip--; globalThis.드러냄?.('nav.backDrop', e); } }
 export const useNav = () => useContext(Ctx);
+/* 덮인 화면은 display:none 대신 visibility:hidden — 스크롤 위치가 남아 뒤로 와도 보던 자리(2026-12-13 사용성 점검: 자료실 1200→676 튐) */
 export function NavStack({ root }) {
   const [stack, setStack] = useState([]), cl = useRef([]).current;
   const api = { depth: stack.length,
@@ -17,8 +18,8 @@ export function NavStack({ root }) {
     pop: () => { const c = cl[cl.length - 1]; if (c) { c(); backDrop(c); } else setStack(s => s.slice(0, -1)); },
     reset: () => { cl.splice(0).forEach(backDrop); setStack([]); } };
   return html`<${Ctx.Provider} value=${api}>
-    <div style=${stack.length ? 'display:none' : ''}>${root}</div>
-    ${stack.map((el, i) => html`<div key=${i} style=${i === stack.length - 1 ? '' : 'display:none'}>${el}</div>`)}
+    <div style=${stack.length ? 'visibility:hidden' : ''}>${root}</div>
+    ${stack.map((el, i) => html`<div key=${i} style=${i === stack.length - 1 ? '' : 'visibility:hidden'}>${el}</div>`)}
   <//>`;
 }
 export function Back({ label = '뒤로' }) {

@@ -7,7 +7,7 @@ import { Icon } from '../js/icons.js';
 import { NavStack, useNav, Back, backPush, backDrop } from '../js/nav.js';
 import { Page, LargeTitle, Section, Row, RowLabel, Labeled, Primary, Segmented, Toggle, Search, RoleArt, ActionSheet, Alert, Empty, NavButton, Sheet, HoldButton, Cover } from '../js/ui.js';
 import { QrScanner } from '../js/qrscan.js';
-import { APC, APF, CUR, josa, ico, geo } from '../js/screen_v5.js';   // 지금 판 = 큰 화면 v5 를 세로로 접은 판(2026-10-26 v6d) — 순환 표시·기호·자리 배치는 큰 화면 것을 그대로
+import { APC, APF, CUR, SIDEC, josa, ico, geo } from '../js/screen_v5.js';   // 지금 판 = 큰 화면 v5 를 세로로 접은 판(2026-10-26 v6d) — 순환 표시·기호·자리 배치는 큰 화면 것을 그대로
 
 const URL_ = 'https://yguvfogtzazoawtclqvf.supabase.co', KEY = 'sb_publishable_KeezD9hmEnxSTEWA_w8x-A_Tgk3roUf';
 const sb = window.supabase.createClient(URL_, KEY);
@@ -942,9 +942,9 @@ function App() {
   const all = [...SPACES.play.map(t => ['play', ...t]), ...SPACES.feed.map(t => ['feed', ...t])];
   return html`<${ShellCtx.Provider} value=${sh}><div class="shell">
     ${all.map(([sp, id, , , C]) => html`<div class="tabpage" key=${sp + '.' + id} style=${!over && space === sp && cur === id ? '' : 'display:none'}><${NavStack} root=${html`<${C} />`} /></div>`)}
-    <div class="tabpage" key="account" style=${over === 'account' ? '' : 'display:none'}><${NavStack} root=${html`<${AccountTab} close=${() => setOver(null)} />`} /></div>
-    ${over === 'game' && html`<div class="tabpage" key="game"><${NavStack} root=${html`<${GameNow} close=${closeGame} />`} /></div>`}
-    ${over === 'settings' && html`<div class="tabpage" key="settings"><${NavStack} root=${html`<${WebSettings} close=${() => setOver(null)} />`} /></div>`}
+    <div class="tabpage full" key="account" style=${over === 'account' ? '' : 'display:none'}><${NavStack} root=${html`<${AccountTab} close=${() => setOver(null)} />`} /></div>
+    ${over === 'game' && html`<div class="tabpage full" key="game"><${NavStack} root=${html`<${GameNow} close=${closeGame} />`} /></div>`}
+    ${over === 'settings' && html`<div class="tabpage full" key="settings"><${NavStack} root=${html`<${WebSettings} close=${() => setOver(null)} />`} /></div>`}
     ${!over && html`<nav class="tabs">${SPACES[space].map(([id, k, ic]) => html`<button class=${cur === id ? 'on' : ''} aria-current=${cur === id ? 'page' : undefined} onClick=${() => go(space, id)}><${Icon} name=${ic} size=${24} />${T(k)}</button>`)}</nav>`}
     <${A2hs} open=${a2} onClose=${() => setA2(false)} />
     <${ActionSheet} open=${picking} title=${T('space.pick')} onClose=${() => setPicking(false)}
