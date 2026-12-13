@@ -152,9 +152,6 @@ function PlazaTab() {
    낮 = 밝은 회색 · 밤 = 남색(큰 화면처럼 장면이 바탕을 정함). 서버 값은 전부 글자로만 그린다(htm 이 이스케이프 — innerHTML 은 큰 화면 기호 SVG 뿐, 그 안엔 서버 값이 없다).
    자리 이름: 12명까지 번호 + 이름 전체 작게 · 13명부터 번호만(누르면 자리 줄에 이름) · 판 끝은 늘 펼침(직업 공개가 자리판에만 있다) */
 const RED = '#ff3b30', BLUE = '#007aff';
-const FOLD_KEY = 'me.gnow.seatsFold';
-const foldGet = () => { try { return localStorage.getItem(FOLD_KEY) !== '0'; } catch { return true; } };
-const foldSet = v => { try { localStorage.setItem(FOLD_KEY, v ? '1' : '0'); } catch {} };
 const artOk = i => typeof i === 'string' && /^[\w-]{1,60}$/.test(i);
 const Svg = ({ s, cls }) => html`<span class=${cls} dangerouslySetInnerHTML=${{ __html: s }}></span>`;   // 큰 화면 기호·순환 표시(고정 글만 — 서버 값 없음)
 const tw5 = (() => { let c; return (t, fs) => { c = c || document.createElement('canvas').getContext('2d'); c.font = '600 ' + fs + 'px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif'; return c.measureText(String(t)).width; }; })();
@@ -225,7 +222,7 @@ function GnowBoard({ st, mineN, onTap, memo = {}, roleKo = {} }) {
     ${seats.map((x, i) => { const pt = L.seats[i]; if (!pt) return null; const r = rv && rv[x.n], cls = 'st' + (x.dead ? ' dead' : '') + (r ? ' rev' : '') + (x.rv === 'criminal' ? ' ring-e' : x.rv === 'citizen' ? ' ring-c' : !r && memo[x.n] && memo[x.n].lean === 'evil' ? ' ring-ne' : !r && memo[x.n] && memo[x.n].lean === 'good' ? ' ring-ng' : !r && memo[x.n] && memo[x.n].lean === 'unknown' ? ' ring-nu' : '') + (x.n === nomT ? ' nom' : x.n === turn ? ' turn' : '');   /* 메모 의심 테두리 — 처형 공개가 먼저 */
       const tg = !r && memo[x.n] && memo[x.n].claim ? html`<span class="ntag" style=${`left:${X(pt.x)}px;top:${Y(pt.y) - d / 2 - 2}px;font-size:${Math.max(9, Math.round(d * .22))}px`}>${D(roleKo[memo[x.n].claim] || memo[x.n].claim)}</span>` : null;
       const seat = html`<button type="button" class=${cls} data-k=${r ? '' : x.dead ? (x.cause === 'exec' ? 'x' : x.cause ? 'm' : '') : ''} aria-label=${x.n + ' ' + x.name + (x.dead ? ' · ' + T('live.dead') : '') + (r ? ' · ' + D(r.role) : '')} onClick=${() => onTap(x.n)}
-        style=${`left:${X(pt.x)}px;top:${Y(pt.y)}px;width:${d}px;height:${d}px;font-size:${Math.round(d * .43)}px`}>${r ? (artOk(r.icon) ? html`<img class="ri" src=${'art/' + r.icon + '.webp'} alt="" />` : html`<span class="ri">${Array.from(D(r.role || ''))[0] || ''}</span>`) : x.dead ? '' : x.n}${x.dead && x.ghost && html`<span class="gh"></span>`}</button>`;
+        style=${`left:${X(pt.x)}px;top:${Y(pt.y)}px;width:${d}px;height:${d}px;font-size:${Math.round(d * .43)}px`}>${r ? (artOk(r.icon) ? html`<img class="ri" src=${'art/' + r.icon + '.webp'} alt="" />` : html`<span class="ri">${Array.from(D(r.role || ''))[0] || ''}</span>`) : x.n}${x.dead && x.ghost && html`<span class="gh"></span>`}</button>`;
       if (!full) return html`${seat}${tg}`;
       let pos, inl; const g0 = d / 2 + 4;
       if (L.kind === 'c') { const co = (pt.x - CX) / R0, si = (pt.y - CY) / R0, side = Math.abs(co) >= .3, g = side ? g0 + d * .3 : g0, ax = X(pt.x) + co * g, ay = Y(pt.y) + si * g; inl = side;
@@ -238,8 +235,7 @@ function GnowBoard({ st, mineN, onTap, memo = {}, roleKo = {} }) {
   </div>`;
 }
 function GameNow({ close }) {
-  const nav = useNav(), L = useLive(), N = useNotes(), [peek, setPeek] = useState(false), [fold, setFold0] = useState(foldGet), [tap, setTap] = useState(null), [noteN, setNoteN] = useState(null), [myOpen, setMyOpen] = useState(false); useTick();
-  const setFold = v => { setFold0(v); foldSet(v); };
+  const nav = useNav(), L = useLive(), N = useNotes(), [peek, setPeek] = useState(false), [tap, setTap] = useState(null), [noteN, setNoteN] = useState(null), [myOpen, setMyOpen] = useState(false); useTick();
   const j = L.joined[0], st0 = j && L.status[j.plaza], pp = j ? (L.people[j.plaza] || []) : [];
   const roles = useModeRoles(st0 && st0.modeId), roleKo = Object.fromEntries(roles.map(r => [r.id, r.ko]));   // 훅은 일찍 돌아가기 전에(조건부 훅 금지)
   useEffect(() => { if (j && st0 && st0.scene && st0.scene !== 'prep') notes.load(j.plaza); }, [j && j.plaza, st0 && st0.epoch]);   // 판이 바뀌면 그 판 메모로
@@ -248,7 +244,7 @@ function GameNow({ close }) {
   const noSeats = !st0 || !st0.scene || st0.scene === 'idle' || st0.scene === 'waiting' || st0.scene === 'wrap';
   const st = { ...(st0 || {}), seats: (!noSeats && Array.isArray(st0.seats)) ? st0.seats : [], checkin: pp.length }, left = timerLeft(st.timer, L.skew), night = st.scene === 'night';
   const nameOf = n => { const x = st.seats.find(q => q.n === n); return x ? x.name || n + '번' : ''; };
-  const guide = st.brief && (st.brief.groups || []).length, ended = st.scene === 'ended', open = ended || !fold, mineN = st.mine && st.mine.n;
+  const guide = st.brief && (st.brief.groups || []).length, ended = st.scene === 'ended', mineN = st.mine && st.mine.n;
   const began = !!(st.night || st.day);   // 자리 메모는 첫 밤부터 — 준비 때 적으면 서버가 «판이 아직 시작되지 않았어요»로 버렸다
   const me = mineN ? st.seats.find(q => q.n === mineN) : null, alive = st.seats.filter(q => !q.dead).length;
   const memo = DEMO || N.epoch === st.epoch ? N.m : {};
@@ -256,17 +252,18 @@ function GameNow({ close }) {
   return html`<${Page} bg=${night ? 'g5n' : 'g5'} title=${T('plaza.host_place', { host: j.host, place: T('place.plaza') })} left=${html`<${NavButton} icon="xmark" label=${T('ui.close')} onClick=${close} />`}>
     <div class="g5">
       <${GnowTop} st=${st} nameOf=${nameOf} left=${left} />
-      ${st.seats.length > 0 && html`<button type="button" class="g5row" aria-expanded=${open} disabled=${ended} onClick=${() => setFold(!fold)}><span class="lab">${T('gnow.seats')}</span><span class="val">${sum}</span>${!ended && html`<span class="tg">${fold ? '▸' : '▾'}</span>`}</button>
-        ${open && !ended && began && html`<div class="g5hint">${T('note.hint')}</div>`}
-        ${open && html`<${GnowBoard} st=${st} mineN=${mineN} memo=${memo} roleKo=${roleKo} onTap=${n => { setTap(tap === n ? null : n); if (!ended && began) setNoteN(n); }} />`}`}
+      ${st.seats.length > 0 && html`<div class="g5row"><span class="lab">${T('gnow.seats')}</span><span class="val">${sum}</span></div>
+        ${!ended && began && html`<div class="g5hint">${T('note.hint')}</div>`}
+        ${html`<${GnowBoard} st=${st} mineN=${mineN} memo=${memo} roleKo=${roleKo} onTap=${n => { setTap(tap === n ? null : n); if (!ended && began) setNoteN(n); }} />`}`}
       ${OPT.lateNote && began && !ended && !mineN && st.seats.length > 0 && html`<div class="g5hint">${T('gnow.late')}</div>`}
       ${ended && st.epoch && html`<div class="g5flow"><div class="cap">${T('note.replay')}</div><${NoteReplay} plaza=${j.plaza} epoch=${st.epoch} roleKo=${roleKo} /></div>`}
       <${NoteSheet} open=${noteN != null} plaza=${j.plaza} seat=${noteN} name=${noteN != null ? nameOf(noteN) : ''} roles=${roles} cur=${noteN != null ? memo[noteN] : null} onClose=${() => setNoteN(null)} />
       <${Alert} open=${!!N.err} title=${N.err || ''} onClose=${() => { notes.err = null; notes.emit(); }} />
-      ${st.mine && html`<div class="g5row g5me"><span class="lab">${T('plaza.my_role')}</span><span class="val">•••</span>
-        <button type="button" class="g5show" onClick=${() => setMyOpen(true)}>${T('plaza.hold')}</button>
-        <button type="button" class="g5lnk g5chev" onClick=${() => nav.push(html`<${RoleDetail} card=${st.mine} brief=${st.brief} modeId=${st.modeId} mine=${true} />`)}>${T('role.about')}</button></div>`}
-      ${st.mine && html`<${MyRoleCover} open=${myOpen} card=${st.mine} onClose=${() => setMyOpen(false)} />`}
+      ${''/* 내 직업 한 줄(2026-12-13 햇살님 A안 · «•••»는 뺌 · «설명 ›»은 «보기»로 합침 — 보기 화면에 직업·블러프(누르는 동안)와 영상·특징·팁) */}
+      ${st.mine && html`<div class="g5row g5me"><span class="lab">${T('plaza.my_role')}</span>
+        <button type="button" class="g5show" onClick=${() => nav.push(html`<${RoleDetail} card=${st.mine} brief=${st.brief} modeId=${st.modeId} mine=${true} />`)}>${T('plaza.hold')}</button>
+        ${(st.mine.history || []).some(h => (h.lines || []).length) && html`<button type="button" class="g5show g5ans" onClick=${() => setMyOpen('ans')}>${T('mine.answers')}</button>`}</div>`}
+      ${st.mine && html`<${MyRoleCover} open=${myOpen === 'ans'} only="ans" card=${st.mine} onClose=${() => setMyOpen(false)} />`}
       ${st.seats.length > 0 && html`<${RoleStrip} st=${st} roles=${roles} />`}
       ${!night && Array.isArray(st.flow) && st.flow.length > 0 && html`<${GnowFlow} st=${st} nameOf=${nameOf} />`}
       ${(st.brief || st.modeId) && html`<div class="g5links">${st.brief && html`<button type="button" class="g5lnk" onClick=${() => nav.push(html`<${BriefView} b=${st.brief} modeId=${st.modeId} />`)}>${T('plaza.game_info')}</button>`}
@@ -286,13 +283,15 @@ function RoleStrip({ st, roles }) {
       <${RoleArt} r=${x.art || artOf(art, x.card.role, x.card.id)} size=${40} /><span class=${x.side === 'evil' ? 'e' : ''}>${D(x.card.role)}</span>${x.count > 1 && html`<small>×${x.count}</small>`}</button>`)}</div></div>`;
 }
 /* 내 직업 팝업(2026-11-15 햇살님 «한 번 더 팝업에 들어가서 누르면 보기로») — 앱 MyRoleCover·진행자 «역할 다시 보여주기»와 같은 틀: 누르는 동안 카드 + 블러프 + 밤마다 고른 사람·받은 답(서버 0334) */
-function MyRoleCover({ open, card, onClose }) {
+/* only='ans' — 받은 답만 따로(2026-12-13 햇살님 «내가 받은 답만 바로 보는 버튼»): 지금 판 «받은 답 보기» → 누르는 동안 최근 밤부터 */
+function MyRoleCover({ open, card, onClose, only }) {
   const [on, setOn] = useState(false), art = useArt();
   useEffect(() => { if (!open) setOn(false); }, [open]);
   const night = n => n <= 1 ? T('mine.dawn', { p: T('place.plaza') }) : T('gnow.night', { n: n - 1 });
   return html`<${Cover} open=${open}><div class="mycov">
-    <header class="navbar"><div class="nb-l"><button class="nbtn" onClick=${onClose}>${T('ui.close')}</button></div><div class="nb-t">${T('plaza.my_role')}</div><div class="nb-r"></div></header>
-    <div class="body">${on ? html`<div class="card1">
+    <header class="navbar"><div class="nb-l"><button class="nbtn" onClick=${onClose}>${T('ui.close')}</button></div><div class="nb-t">${T(only ? 'mine.answers' : 'plaza.my_role')}</div><div class="nb-r"></div></header>
+    <div class="body">${on && only ? html`<div class="card1">${(card.history || []).slice().reverse().map(h => html`<div class="blk"><div class="t">${night(h.n)}</div>${(h.lines || []).length ? h.lines.map(l => html`<div>${l}</div>`) : html`<div class="blur" aria-hidden="true"><span></span><span></span></div>`}</div>`)}</div>`
+      : on ? html`<div class="card1">
         <${RoleArt} r=${artOf(art, card.role, card.id)} size=${88} /><h2>${D(card.role)}</h2><div class="tm"><span class=${'sidechip s-' + (card.side || 'none')}>${D(card.team || '')}</span></div>
         <p>${D(card.ab || '')}</p>${card.rule && html`<div class="sub">${D(card.rule)}</div>`}
         ${Array.isArray(card.bluffs) && card.bluffs.length > 0 && html`<div class="blk"><div class="t">${T('mine.bluffs')}</div><div>${card.bluffs.map(D).join(' · ')}</div></div>`}
@@ -397,7 +396,8 @@ function RoleDetail({ card, brief, modeId, mine }) {
     <${Section}><div class="row" style="flex-direction:column;align-items:center;gap:6px;padding:20px 16px;text-align:center">
       ${show ? html`<${RoleArt} r=${artOf(art, card.role, card.id)} size=${72} /><div style="font-size:22px;font-weight:700">${D(card.role)}</div>
       ${card.team && html`<div class=${'sidechip s-' + (card.side || 'none')}>${D(card.team)}</div>`}
-      <div>${D(card.ab)}</div>${card.rule && html`<div class="sec" style="font-size:14px">${card.rule}</div>`}`
+      <div>${D(card.ab)}</div>${card.rule && html`<div class="sec" style="font-size:14px">${card.rule}</div>`}
+      ${mine && Array.isArray(card.bluffs) && card.bluffs.length > 0 && html`<div class="sec" style="font-size:14px">${T('mine.bluffs')} · ${card.bluffs.map(D).join(' · ')}</div>`}`
       : html`<div class="sec" style="min-height:150px;display:flex;align-items:center" aria-label=${T('mine.hold_long')}><${Icon} name="eyeSlash" size=${44} /></div>`}
       ${mine && html`<${HoldButton} label=${T('mine.hold_long')} onChange=${v => { setHold(v); if (v) setSeen(true); }} />`}</div><//>
     ${more && vsrc && html`<${RoleVideo} key=${vsrc} src=${vsrc} />`}
@@ -625,7 +625,7 @@ function NoteCard({ p: p0, removed }) {
 </div>
       <div class="nt"><${Cap} text=${p.caption} /></div>
       <div class="nb"><button class="icon" aria-pressed=${!!p.liked} disabled=${busy} onClick=${like} style=${p.liked ? 'color:var(--red)' : ''}><${Icon} name="heart" fill=${!!p.liked} size=${18} /> ${p.likes || 0}</button>
-        <button class="icon" onClick=${() => nav.push(html`<${Comments} handle=${p.handle} post=${p.post} />`)}><${Icon} name="compose" size=${18} /> ${p.comments || 0}</button><${ShareBtn} p=${p} size=${18} /></div></div>
+        <button class="icon" onClick=${() => nav.push(html`<${Comments} handle=${p.handle} post=${p.post} />`)}><${Icon} name="bubble" size=${18} /> ${p.comments || 0}</button><${ShareBtn} p=${p} size=${18} /></div></div>
   </article>`;
 }
 const FeedItem = ({ p, removed }) => p.kind === 'note' ? html`<${NoteCard} p=${p} removed=${removed} />` : html`<${PostCard} p=${p} removed=${removed} />`;
@@ -637,8 +637,8 @@ function Comments({ handle, post }) {
   const send = async () => { setBusy(true); const r = await P.comment(handle, post, t); setBusy(false); if (r && r.ok) { setT(''); load(); } else setMsg(msgOf(r)); };
   return html`<${Page} title=${T('comments.title')} left=${html`<${Back} />`} bottom=${html`<div class="cbar"><textarea id="cm" rows="1" maxlength="300" placeholder=${T('comments.ph')} value=${t} onInput=${e => setT(e.currentTarget.value)}></textarea>
       <button class="bprim" disabled=${busy || !t.trim()} onClick=${send}>${T('feed.post')}</button></div>`}>
-    <${Loading} v=${l}>${l && html`<${Section}>${l.length ? l.map(c => html`<${Row}><${Avatar} r=${c} size=${32} /><div class="grow"><b>${c.nick}</b> <small class="sec">${day(c.at)}</small><div><${Cap} text=${c.body} /></div></div>
-      ${c.can_delete && html`<button class="sec" style="background:none;border:0;font:inherit;min-height:44px" onClick=${async () => { await P.uncomment(c.id); load(); }}>${T('ui.delete')}</button>`}<//>`) : html`<${Row}><span class="sec">${T('comments.title')}</span><//>`}<//>`}<//>
+    <${Loading} v=${l}>${l && (l.length ? html`<${Section}>${l.map(c => html`<${Row}><${Avatar} r=${c} size=${32} /><div class="grow"><b>${c.nick}</b> <small class="sec">${day(c.at)}</small><div><${Cap} text=${c.body} /></div></div>
+      ${c.can_delete && html`<button class="sec" style="background:none;border:0;font:inherit;min-height:44px" onClick=${async () => { await P.uncomment(c.id); load(); }}>${T('ui.delete')}</button>`}<//>`)}<//>` : html`<div class="cempty">${T('comments.empty')}</div>`)}<//>
     <${Alert} open=${!!msg} title=${msg} onClose=${() => setMsg(null)} />
   <//>`;
 }
@@ -798,8 +798,8 @@ function AccountTab({ close }) {
         <${Section}><${Labeled} label=${T('space.host')} value=${T('profile.hosted', { n: me.stats.hosted || 0 })} /><${Row} chevron onClick=${() => nav.push(html`<${Seated} />`)}>${T('games.mine')}<//><//>`}
       <${Ad} />
       <${Section}><div class="row" style="padding-top:0;padding-bottom:0"><div class="rc">
-        <button class="blink" style="flex:1;justify-content:flex-start;color:inherit" onClick=${() => nav.push(html`<${Settings} me=${me} done=${load} />`)}>${T('account.settings')}</button>
-        ${st.status !== 'leaving' && html`<button class="blink danger" onClick=${() => setAsk(true)}>${T('leave.do')}</button>`}</div></div><//>`}
+        <button class="blink" style="flex:1;justify-content:flex-start;color:inherit" onClick=${() => nav.push(html`<${Settings} me=${me} done=${load} />`)}>${T('account.settings')}</button></div></div><//>
+      ${st.status !== 'leaving' && html`<${Section}><${Row} danger onClick=${() => setAsk(true)}>${T('leave.do')}<//><//>`}`}
     <${ActionSheet} open=${ask} title=${T('leave.ask')} message=${T('leave.note')} onClose=${() => setAsk(false)} actions=${[{ label: T('leave.ok'), role: 'destructive', onClick: async () => { const r = await P.accountLeave(); if (r && r.ok === false) setFail(msgOf(r)); load(); } }]} />
     <${Alert} open=${!!fail} title=${fail} onClose=${() => setFail(null)} />
   <//>`;
@@ -898,7 +898,7 @@ function A2hs({ open, onClose }) {
     <img class="ic" src="icons/apple-touch-icon.png" alt="" width="64" height="64" />
     <h3>${T('a2hs.title')}</h3><div class="s">${T('a2hs.sub')}</div>
     ${installEv ? html`<div class="a2gap"></div><${Primary} title=${T('a2hs.install')} onClick=${async () => { const e = installEv; installEv = null; try { await e.prompt(); } catch (x) { globalThis.드러냄?.('a2hs.prompt', x); } done(); }} />`
-      : html`<div class="a2steps">${step('⬆︎', T('a2hs.s1'))}${step('＋', T('a2hs.s2'))}${step('✓', T('a2hs.s3'))}</div>`}
+      : html`<div class="a2steps">${/KAKAOTALK/i.test(navigator.userAgent) ? step('⋯', T('a2hs.kakao')) : ''}${step('⬆︎', T('a2hs.s1'))}${step('＋', T('a2hs.s2'))}${step('✓', T('a2hs.s3'))}</div>`}
     <div class="lg">${T('a2hs.login')}</div>
     ${!installEv && html`<${Primary} title=${T('a2hs.ok')} onClick=${done} />`}
     <button type="button" class="blink later" onClick=${done}>${T('a2hs.later')}</button></div><//>`;

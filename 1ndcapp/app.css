@@ -118,6 +118,8 @@ h1, h2, p { margin: 0; }
 .blink { color: var(--blue); display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
 .blink.danger { color: var(--red); }
 .blink:disabled { color: var(--ter); }
+.row .blink[aria-label] { min-width: 44px; justify-content: center; margin: 0 4px; }   /* QR 같은 그림 단추 — 누르는 칸 44, 옆 글자 단추와 띄움(2026-12-13) */
+.cempty { text-align: center; color: var(--sec); padding: 48px 16px; font-size: 15px; }
 .brow { display: flex; gap: 12px; }
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: sp .8s linear infinite; }
 @keyframes sp { to { transform: rotate(360deg); } }
@@ -515,7 +517,7 @@ h1, h2, p { margin: 0; }
 .sl-res { font-size: 24px; font-weight: 800; opacity: .6; } .sl-res.won { color: #f0d79a; opacity: 1; }
 .sl-foot { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; } .sl-foot span { opacity: .7; }
 .sl-foot i { font-style: normal; font-weight: 800; font-size: 11px; opacity: .6; margin-top: 10px; } .sl-foot em { font-style: normal; color: #e8323c; }
-.post-bar { display: flex; align-items: center; gap: 8px; padding: 2px 12px 0; }
+.post-bar { display: flex; align-items: center; gap: 8px; padding: 2px 12px 0; } .post-bar > .icon { min-width: 44px; min-height: 44px; justify-content: center; }
 .post-bar .dots { flex: 1; display: flex; justify-content: center; gap: 5px; } .post-bar .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--sec); opacity: .35; } .post-bar .dots i.on { background: var(--blue); opacity: 1; }
 .post-bar .tally { font-size: 13px; font-variant-numeric: tabular-nums; }
 .post .likes { display: block; background: none; border: 0; font: inherit; font-weight: 600; color: inherit; padding: 0 16px; min-height: 32px; }
@@ -543,7 +545,7 @@ h1, h2, p { margin: 0; }
 .slides .pg { container-type: inline-size; } .pg .sl-cap { position: absolute; left: 0; right: 0; bottom: 0; background: #0d0d12; color: #fff; padding: 4% 4% 5%; font-size: 3.8cqw; }
 a.mention { color: var(--blue); text-decoration: none; background: none; padding: 0; } .caption { padding: 0 16px; font-size: 15px; }
 .note { display: flex; gap: 10px; padding: 4px 16px 12px; border-bottom: 1px solid var(--line, rgba(60,60,67,.2)); } .note .av { background: none; border: 0; padding: 0; align-self: flex-start; }
-.note .nh { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; } .note .nt { margin: 4px 0 6px; font-size: 16px; white-space: pre-wrap; } .note .nb { display: flex; gap: 22px; } .note .nb .icon { display: flex; gap: 4px; align-items: center; color: var(--sec); min-height: 32px; min-width: 0; }
+.note .nh { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; } .note .nt { margin: 4px 0 6px; font-size: 16px; white-space: pre-wrap; } .note .nb { display: flex; gap: 6px; margin-left: -10px; } .note .nb .icon { display: flex; gap: 4px; align-items: center; justify-content: center; color: var(--sec); min-height: 44px; min-width: 44px; padding: 0 10px; }   /* 누르는 칸 44(2026-12-13) */
 .notebox { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px; border: 0; background: transparent; color: inherit; resize: vertical; }
 .swatches { display: flex; gap: 12px; align-items: center; padding: 10px 16px; } .sw { position: relative; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 1px solid var(--line, rgba(60,60,67,.3)); padding: 0; display: block; flex: none; }
 .sw.on { outline: 3px solid var(--blue); outline-offset: 1px; } .sw .bg { position: absolute; inset: 0; } .sw .tex { mix-blend-mode: overlay; opacity: .75; }
@@ -622,14 +624,16 @@ a.mention { color: var(--blue); text-decoration: none; background: none; padding
 .g5row { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 12px 0 6px; margin-top: 12px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; min-height: 44px; }
 .g5row .lab { color: var(--sec); flex: none; } .g5row .val { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .g5row .tg { color: var(--mute); font-size: 13px; }
 .g5row:disabled { opacity: 1; cursor: default; }
-.g5me { align-items: center; } .g5me .val { font-size: 19px; }
+.g5me { align-items: center; } .g5me .val { font-size: 19px; } .g5me .g5ans { margin-left: 0; }
 .g5lnk { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; min-height: 44px; }
 .g5hold .hold { background: none; color: var(--mute); text-decoration: underline; text-underline-offset: 3px; padding: 0 4px; font-weight: 400; }
 .g5links { display: flex; justify-content: flex-end; gap: 18px; margin-top: 18px; }
 .g5board { position: relative; margin: 10px auto 0; }
 .g5board .st { position: absolute; transform: translate(-50%,-50%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--mat); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 0 0 1px var(--matl); border: 0; padding: 0; font-family: inherit; }
 .g5board .st.gp { background: none; box-shadow: none; border: 1.5px dashed var(--line); }
-.g5board .st.dead { background: transparent; color: transparent; box-shadow: inset 0 0 0 2px var(--g5); }
+.g5board .st.dead { background: transparent; color: var(--g2); box-shadow: inset 0 0 0 2px var(--g5); }
+.g5board .st.dead[data-k] { background-position: 112% -12% !important; background-size: 44% !important; }   /* 죽은 자리도 번호를 회색으로 남기고 사인 표시는 귀퉁이로(2026-12-13) */
+.g5board .st::after { content: ''; position: absolute; inset: -7px; }   /* 누르는 범위만 넓힘 */
 .g5board .st.dead[data-k=m] { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 2A10 10 0 1 0 22 15.5A8 8 0 0 1 14 2Z' fill='%23aeaeb2'/></svg>") center/46% no-repeat; }
 .g5board .st.dead[data-k=x] { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10.5' fill='%23aeaeb2'/><path d='M8.2 8.2l7.6 7.6M15.8 8.2l-7.6 7.6' stroke='white' stroke-width='2.6' stroke-linecap='round'/></svg>") center/46% no-repeat; }
 .g5board .st.ring-e { box-shadow: inset 0 0 0 2px #ff3b30; } .g5board .st.ring-c { box-shadow: inset 0 0 0 2px #007aff; }
