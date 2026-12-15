@@ -3110,5 +3110,11 @@
  "악에게 유리": "Có lợi cho phe xấu",
  "다시 뽑기": "Rút lại",
  "추방 지명": "Đề cử trục xuất",
- "{p} · 가상 선택": "{p} · lựa chọn ảo"
+ "{p} · 가상 선택": "{p} · lựa chọn ảo",
+ "🎖️ {r}이 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} đã chọn Thị trưởng ({r}). Hãy chọn Thị trưởng chết hay người khác chết thay.",
+ "🎖️ {r}가 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} đã chọn Thị trưởng ({r}). Hãy chọn Thị trưởng chết hay người khác chết thay.",
+ "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} chết thay Thị trưởng",
+ "{r} 시장이 죽음": "{r} Thị trưởng chết",
+ "{r} 대신 죽음": "{r} chết thay",
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Hãy chọn trước Thị trưởng chết hay ai chết thay."
 }

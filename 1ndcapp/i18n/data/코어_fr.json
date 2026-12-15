@@ -3110,5 +3110,11 @@
  "악에게 유리": "Avantage aux Mauvais",
  "다시 뽑기": "Retirer",
  "추방 지명": "Nomination d’exil",
- "{p} · 가상 선택": "{p} · choix virtuel"
+ "{p} · 가상 선택": "{p} · choix virtuel",
+ "🎖️ {r}이 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} a choisi le Maire ({r}). Choisissez si le Maire meurt ou si quelqu’un d’autre meurt à sa place.",
+ "🎖️ {r}가 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} a choisi le Maire ({r}). Choisissez si le Maire meurt ou si quelqu’un d’autre meurt à sa place.",
+ "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} meurt à la place du Maire",
+ "{r} 시장이 죽음": "{r} le Maire meurt",
+ "{r} 대신 죽음": "{r} meurt à sa place",
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Choisissez d’abord si le Maire meurt ou qui meurt à sa place."
 }

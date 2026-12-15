@@ -3110,5 +3110,11 @@
  "악에게 유리": "Menguntungkan pihak jahat",
  "다시 뽑기": "Undi lagi",
  "추방 지명": "Nominasi pengusiran",
- "{p} · 가상 선택": "{p} · pilihan virtual"
+ "{p} · 가상 선택": "{p} · pilihan virtual",
+ "🎖️ {r}이 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} memilih Wali Kota ({r}). Pilih apakah Wali Kota mati atau orang lain mati menggantikannya.",
+ "🎖️ {r}가 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} memilih Wali Kota ({r}). Pilih apakah Wali Kota mati atau orang lain mati menggantikannya.",
+ "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} mati menggantikan Wali Kota",
+ "{r} 시장이 죽음": "{r} Wali Kota mati",
+ "{r} 대신 죽음": "{r} mati sebagai gantinya",
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Pilih dulu apakah Wali Kota mati atau siapa yang mati menggantikannya."
 }

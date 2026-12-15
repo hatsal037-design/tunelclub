@@ -3169,5 +3169,11 @@
 "악에게 유리": "Favors evil",
 "다시 뽑기": "Draw again",
 "추방 지명": "Exile nomination",
-"{p} · 가상 선택": "{p} · virtual pick"
+"{p} · 가상 선택": "{p} · virtual pick",
+"🎖️ {r}이 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ The {r} chose the Mayor ({r}). Choose whether the Mayor dies or someone else dies instead.",
+"🎖️ {r}가 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ The {r} chose the Mayor ({r}). Choose whether the Mayor dies or someone else dies instead.",
+"🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} dies instead of the Mayor",
+"{r} 시장이 죽음": "{r} Mayor dies",
+"{r} 대신 죽음": "{r} dies instead",
+"시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "First choose whether the Mayor dies or who dies instead."
 }

@@ -3110,5 +3110,11 @@
  "악에게 유리": "Böse im Vorteil",
  "다시 뽑기": "Neu ziehen",
  "추방 지명": "Verbannung nominiert",
- "{p} · 가상 선택": "{p} · virtuelle Wahl"
+ "{p} · 가상 선택": "{p} · virtuelle Wahl",
+ "🎖️ {r}이 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} hat den Bürgermeister ({r}) gewählt. Wähle, ob der Bürgermeister stirbt oder jemand anderes an seiner Stelle.",
+ "🎖️ {r}가 시장({r})을 골랐어요. 시장이 죽을지, 다른 사람이 대신 죽을지 골라 주세요.": "🎖️ {r} hat den Bürgermeister ({r}) gewählt. Wähle, ob der Bürgermeister stirbt oder jemand anderes an seiner Stelle.",
+ "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} stirbt an Stelle des Bürgermeisters",
+ "{r} 시장이 죽음": "{r} Bürgermeister stirbt",
+ "{r} 대신 죽음": "{r} stirbt stattdessen",
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Wähle zuerst, ob der Bürgermeister stirbt oder wer an seiner Stelle stirbt."
 }

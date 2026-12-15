@@ -455,7 +455,7 @@ var NativeCore = (function () {
         return actItems([].concat(fr, fangguJumpActs(owner), spitActs(owner), wzOnceActs(o), (c.tk || []).some(function (t) { return DELAY_KILL[t]; }) ? delayedActs() : [], o.dk === 'lm' ? blHolderActs(o) : [])).filter(function (x) { return x.call; }); } catch (e) { 드러냄('native_core.actions', e); return []; } })(),   // 몸 없는 흉수(꼬마 괴물·업귀) — 하수인이 정한 «품은 사람» 옮기기
       allies: usable ? knownAllies(owner) : [],
       noWake: POL(c, 'condKill') ? SAY('nc.noWake') : undefined,
-      actNow: subTokPending(owner) || undefined,   /* 지금 꼭 눌러야 하는 단추가 있다(여관주인 «누가 취하나») — 화면은 접지 않고 바로 보인다(2026-12-05) */   /* 깨우지 않고 진행자가 고르는 차례(험담꾼·이야기꾼) — 화면은 «깨워요» 딱지·«가리키게» 대신 이 글(2026-12-05 햇살님 «깨울 필요가 없어 진행자가 고르는 건데») */
+      actNow: subTokPending(owner) || mayorPending(owner) || undefined,   /* 지금 꼭 눌러야 하는 단추가 있다(여관주인 «누가 취하나») — 화면은 접지 않고 바로 보인다(2026-12-05) */   /* 깨우지 않고 진행자가 고르는 차례(험담꾼·이야기꾼) — 화면은 «깨워요» 딱지·«가리키게» 대신 이 글(2026-12-05 햇살님 «깨울 필요가 없어 진행자가 고르는 건데») */
       needsTargetsFirst: usable && !resolved && !short, canUndoTargets: !!(undoTgt && undoTgt.dk === o.dk && undoTgt.n === (state.nights || 1)), detail: c.ab + (c.say ? '\n\n' + SAY('nc.hostSay', { t: c.say }) : ''), stepKey: String(o.dk),
       resolved: resolved, result: result, answer: answer, ansBoard: ansBoard, ansPic: answer != null ? ansPic : null, ansCode: answer != null ? ansCode : null,
       /* 꼭 뭔가 보여 줘야 하는 카드 — 보여 주기 전엔 «재우기»를 잠근다(2026-09-29 햇살님 «잘못 넘기는 일 없게») */
@@ -798,7 +798,7 @@ var NativeCore = (function () {
   }
 
   /* 웹 버튼 → 항목 목록. 허용한 호출(ALLOW)만 누를 수 있게 넘긴다 — 특수 승리·정치인·낮 알림의 즉시 처리 */
-  var ALLOW = /^(?:(spGuess|spKlutz|spClaim|spTrue|spMoon|spBangToggle|spBangDo|spCult|spUndo|spPolitician|dayHeavenKill|dayCurseKill|markUsed|fangguJump)\((\d+|true|false)?\)|markSubUsed\(\d+,'[^'<>]{1,20}'\)|delayedKill\(\d+,'[^'<>]{1,20}'(?:,true)?\)|(?:pickApplyTokenV|pickCure|pickKill|pickRevive|pickJudge|pickTokenIf|pickTransform|pickMadness|pickAskDie|pickSwapIf|pickTransformIf|pickGamble|pickLink|pickSeatSwap)\(\d+(?:,'[^'<>]{1,40}'|,false){0,2},true\)|pickRec\(state\.nights\|\|1\)\[\d+\]=\[\d+\];pickKill\(\d+,false\)|blSetHolder\(\d+\)|pickSubTok\(\d+,\d+,'[^'<>]{1,20}'\)|pickKillAt\(\d+,\d+\)|spitOut\(\d+,\d+\))$/;   // pickKillAt — 보호로 막힌 한 사람 «그래도 사망 처리»(2026-11-27)   // 마지막 — 몽달이(killif) «조건 충족 → 사망 처리»   // markUsed·markSubUsed — 밤 카드 «1회 능력 사용함» (2026-09-29)
+  var ALLOW = /^(?:(spGuess|spKlutz|spClaim|spTrue|spMoon|spBangToggle|spBangDo|spCult|spUndo|spPolitician|dayHeavenKill|dayCurseKill|markUsed|fangguJump)\((\d+|true|false)?\)|markSubUsed\(\d+,'[^'<>]{1,20}'\)|delayedKill\(\d+,'[^'<>]{1,20}'(?:,true)?\)|(?:pickApplyTokenV|pickCure|pickKill|pickRevive|pickJudge|pickTokenIf|pickTransform|pickMadness|pickAskDie|pickSwapIf|pickTransformIf|pickGamble|pickLink|pickSeatSwap)\(\d+(?:,'[^'<>]{1,40}'|,false){0,2},true\)|pickRec\(state\.nights\|\|1\)\[\d+\]=\[\d+\];pickKill\(\d+,false\)|blSetHolder\(\d+\)|pickSubTok\(\d+,\d+,'[^'<>]{1,20}'\)|pickKillAt\(\d+,\d+\)|pickMayorSub\(\d+,\d+\)|spitOut\(\d+,\d+\))$/;   // pickKillAt — 보호로 막힌 한 사람 «그래도 사망 처리»(2026-11-27)   // 마지막 — 몽달이(killif) «조건 충족 → 사망 처리»   // markUsed·markSubUsed — 밤 카드 «1회 능력 사용함» (2026-09-29)
   /* 웹이 낸 단추 코드 → 항목. 글은 지금 말로(prText), 누를 수 있는 건 허용한 호출(ALLOW)만 — HTML 긁기 없음(2026-11-06) */
   function actItems(list) {
     return (list || []).map(function (a) {
@@ -2012,7 +2012,7 @@ var NativeCore = (function () {
       var card = nightCard(); if (!card) return rej('notAllowedInPhase', 'noWakeStep');
       if (card.needsTargetsFirst && !p.skip) return rej('invalidSelection', 'confirmTargetFirst');
       if (card.stepKey === 'ap') { var cA = current(); if (!cA || !apprenticeGive(cA.o.i)) return rej('invalidSelection', 'apprenticeNone'); wz.pickRes = null; wzMarkNext(state.nights || 1, 'ap'); save(); return null; }   /* 견습생 — «능력 주기». 받은 직업 차례에 그 자리 카드가 다시 뜬다(2026-12-05) */
-      try { var c03 = current(); if (c03 && !p.skip && typeof c03.o.i === 'number' && subTokPending(c03.o.i)) return rej('invalidSelection', 'chooseDrunk'); } catch (e) { 드러냄('native_core.night.advance.sub', e); }   /* 여관주인 — 누가 취할지 고르기 전엔 못 넘긴다(2026-12-05) */
+      try { var c03 = current(); if (c03 && !p.skip && typeof c03.o.i === 'number' && subTokPending(c03.o.i)) return rej('invalidSelection', 'chooseDrunk'); if (c03 && !p.skip && typeof c03.o.i === 'number' && mayorPending(c03.o.i)) return rej('invalidSelection', 'chooseMayor');   /* 시장 대신 죽음 — 고르기 전엔 못 넘어감(2026-12-14) */ } catch (e) { 드러냄('native_core.night.advance.sub', e); }   /* 여관주인 — 누가 취할지 고르기 전엔 못 넘긴다(2026-12-05) */
       try { var c02 = current(); if (c02 && c02.o.c && (c02.o.c.tk || []).some(function (t) { return DELAY_KILL[t]; })) delayedAuto(); } catch (e) { 드러냄('native_core.night.advance.delayed', e); }
       try { var c04 = current(); if (c04 && c04.o.c && POL(c04.o.c, 'moonCurse') && typeof c04.o.i === 'number') moonResolve(c04.o.i); } catch (e) { 드러냄('native_core.night.advance.moon', e); }   /* 문차일드 — 낮에 받은 지목을 이 밤에 처리 */   /* 푸카·여귀가 고르지 않고 넘겨도 어젯밤 표식자는 죽는다 */   // skip — 고르지 않고 재움(웹 «재웠음 · 다음»: 안 쓰겠다는 사람·쓸 수 없는 밤)
       /* 참가자에게 보여 준 답 — «정보 전달» 한 줄(판세 분석: 짚인 사람이 이후 지명·표·처형·밤 사망에 오르나를 잇는다, 2026-09-30). 진행자가 직접 고른 답을 이미 적었으면 앱 답은 안 적는다 */
