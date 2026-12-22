@@ -627,6 +627,7 @@
  "한 명을 골라 '모함' 표식을 붙여요.": "Choisissez un joueur et appliquez le rappel « Calomnié ».",
  "{r} 중독": "Empoisonnement de {r}",
  "외지인": "Étranger",
+ "이방인": "Étranger",
  "매일 밤 한 명을 고르면 선한 캐릭터와 악한 캐릭터를 하나씩 들려준다.": "Chaque nuit, choisissez un joueur et apprenez un personnage du Bien et un personnage du Mal.",
  "그중 하나가 그 사람의 진짜 캐릭터다.": "L’un est le vrai personnage de ce joueur.",
  "직업 카드 두 장(선 {n}·악 {n}, 하나 진짜)을 차례로.": "Montrez deux cartes de rôle tour à tour ({n} Bien · {n} Mal ; l’une est vraie).",
@@ -3140,5 +3141,9 @@
  "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} est vivant — même si le {r} est exécuté, jouez un jour de plus.",
  "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} est vivant — même si le {r} est exécuté, jouez un jour de plus.",
  "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "{r} est vivant — même si le {r} est exécuté, jouez un jour de plus.",
- "죽은 사람 중 악팀": "Le Mal parmi les morts"
+ "죽은 사람 중 악팀": "Le Mal parmi les morts",
+ "{r}은 {n}명부터 넣어요": "{r} : à partir de {n} joueurs",
+ "{r}는 {n}명부터 넣어요": "{r} : à partir de {n} joueurs",
+ "{r}이 있으면 {r} 직업도 같이 넣어요": "Avec {r}, ajoutez aussi {r}",
+ "{r}가 있으면 {r} 직업도 같이 넣어요": "Avec {r}, ajoutez aussi {r}"
 }

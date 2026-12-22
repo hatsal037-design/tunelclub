@@ -626,6 +626,7 @@
  "한 명을 골라 '모함' 표식을 붙여요.": "Chọn một người chơi và áp dụng lời nhắc 'Framed'.",
  "{r} 중독": "{r} Ngộ độc",
  "외지인": "Người ngoài cuộc",
+ "이방인": "Người ngoài cuộc",
  "매일 밤 한 명을 고르면 선한 캐릭터와 악한 캐릭터를 하나씩 들려준다.": "Mỗi đêm, chọn một người chơi và học một nhân vật tốt và một nhân vật xấu.",
  "그중 하나가 그 사람의 진짜 캐릭터다.": "Một là tính cách thật sự của người chơi đó.",
  "직업 카드 두 장(선 {n}·악 {n}, 하나 진짜)을 차례로.": "Hiển thị hai thẻ vai luân phiên ({n} tốt ·{n} xấu; một trong hai là đúng).",
@@ -3140,5 +3141,9 @@
  "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} còn sống — dù {r} bị xử tử vẫn chơi thêm một ngày.",
  "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} còn sống — dù {r} bị xử tử vẫn chơi thêm một ngày.",
  "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "{r} còn sống — dù {r} bị xử tử vẫn chơi thêm một ngày.",
- "죽은 사람 중 악팀": "Đội ác trong số người chết"
+ "죽은 사람 중 악팀": "Đội ác trong số người chết",
+ "{r}은 {n}명부터 넣어요": "{r} cần ít nhất {n} người chơi",
+ "{r}는 {n}명부터 넣어요": "{r} cần ít nhất {n} người chơi",
+ "{r}이 있으면 {r} 직업도 같이 넣어요": "Nếu có {r} thì thêm cả {r}",
+ "{r}가 있으면 {r} 직업도 같이 넣어요": "Nếu có {r} thì thêm cả {r}"
 }

@@ -610,6 +610,8 @@
  "rg.gapMany": "{g} peran kelebihan — kurangi satu (kursi {n})",
  "rg.gapFew": "{g} kurang dari kursi — mulai begini berarti {n} kursi",
  "rg.effAuto": "(susunan otomatis sudah memperhitungkannya)",
+ "cr.from": "{r@role} butuh minimal {n} pemain",
+ "cr.with": "Jika ada {r@role}, masukkan juga {q@role}",
  "rg.n.deadTalk": "Yang mati tetap di kursi dan boleh bicara. Suara hantu hanya satu seumur permainan.",
  "rg.n.deadQuiet": "Yang mati berhenti bicara tetapi tetap di kursi.",
  "rg.n.exec": "Eksekusi butuh setidaknya separuh yang hidup dan suara terbanyak. Jika seri, tanpa eksekusi lanjut ke malam.",

@@ -627,6 +627,7 @@
 "한 명을 골라 '모함' 표식을 붙여요.": "Choose one player and apply the 'Framed' reminder.",
 "{r} 중독": "{r} Poisoning",
 "외지인": "Outsider",
+"이방인": "Outsider",
 "매일 밤 한 명을 고르면 선한 캐릭터와 악한 캐릭터를 하나씩 들려준다.": "Each night, choose one player and learn one good character and one evil character.",
 "그중 하나가 그 사람의 진짜 캐릭터다.": "One is that player's true character.",
 "직업 카드 두 장(선 {n}·악 {n}, 하나 진짜)을 차례로.": "Show two role cards in turn ({n} good · {n} evil; one is true).",
@@ -3199,5 +3200,9 @@
 "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "The {r} is alive — even if the {r} is executed, play one more day.",
 "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "The {r} is alive — even if the {r} is executed, play one more day.",
 "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "The {r} is alive — even if the {r} is executed, play one more day.",
-"죽은 사람 중 악팀": "Evil among the dead"
+"죽은 사람 중 악팀": "Evil among the dead",
+"{r}은 {n}명부터 넣어요": "{r} needs at least {n} players",
+"{r}는 {n}명부터 넣어요": "{r} needs at least {n} players",
+"{r}이 있으면 {r} 직업도 같이 넣어요": "Add {#2} whenever {#1} is in play",
+"{r}가 있으면 {r} 직업도 같이 넣어요": "Add {#2} whenever {#1} is in play"
 }

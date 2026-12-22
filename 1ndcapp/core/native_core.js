@@ -473,6 +473,8 @@ var NativeCore = (function () {
   function ensureNg() { var n = (state.seats || []).length || 8; if (typeof ngFor === 'undefined' || ngFor !== ngKey() || ngTarget !== n) { ngTarget = Math.max(5, Math.min(20, n)); ngCounts = autoCompose(ngTarget); ngFor = ngKey(); } }
   /* 지금 고른 테마 목록 — 모드가 그 목록에 있으면 state.theme, 아니면 모드의 첫 목록(2026-10-08 모드를 테마 목록으로 나눔) */
   function curShelf() { var ed = ED(), t = state.theme; return t && shelfPlayable(ed, t) ? t : modeShelves(ed).filter(function (x) { return shelfPlayable(ed, x); })[0] || ed.hub || '당산나무'; }   // 고를 수 있는 목록만(우리 이름판 «준비 중» 목록은 건너뜀, 2026-11-17)
+  /* 목록 앞뒤 — 우리 기본판(stage, 단계 차례)이 맨 앞, 그다음 그 계열 본래 판, 옮겨 온 판 (2026-12-23) */
+  function shelfRank(id, fam) { var m = allMods()[id] || {}; return m.stage || ((m.hub || '당산나무') === fam ? 10 : 11); }
   function roles() {
     ensureNg(); renderNewGame();
     var n = ngTarget, ed = ED(), M = allMods(), hubs = [], fam = curShelf();
@@ -480,7 +482,7 @@ var NativeCore = (function () {
     var modes = Object.keys(M).filter(function (id) { return id !== 'compendium' && shelfPlayable(M[id], fam); }).map(function (id) {
       var P = edPlayable(M[id]); var ok = !P.set || P.set.indexOf(n) >= 0;
       return { id: id, name: shelfName(M[id], fam), playable: ok, note: ok ? null : SAY('ms.cantCount', { n: n }) };
-    }).sort(function (a, b) { return ((M[a.id].hub || '당산나무') === fam ? 0 : 1) - ((M[b.id].hub || '당산나무') === fam ? 0 : 1); });   // 본래 판 먼저
+    }).sort(function (a, b) { return shelfRank(a.id, fam) - shelfRank(b.id, fam); });
     var list = CHARS().filter(function (c) { return c.team !== 'host'; }).map(function (c) {
       return { id: c.id, ko: c.ko, team: c.team, teamKo: sideKoOf(c), group: isOmMode() ? omSideKey(c) : null, count: ngCounts[c.id] || 0, many: !!ngMany(c),
         pinned: pinsResolved().filter(function (p) { return p.id === c.id; }).map(function (p) { return p.i; }) };   // 이 직업을 정해 둔 자리
@@ -767,7 +769,7 @@ var NativeCore = (function () {
       wins = lg ? [[SAY('mi.lg.goodWho'), SAY('mi.lg.goodIf')], [SAY('mi.lg.evilWho'), SAY('mi.lg.evilIf')]] : [[SAY('mi.std.goodWho'), SAY('mi.std.goodIf')], [SAY('mi.std.evilWho'), SAY('mi.std.evilIf')]];
     }
     var T = m.composeTable, ks = T ? Object.keys(T).map(Number).sort(function (a, b) { return a - b; }) : [], g = /(\d+)\s*~\s*(\d+)\s*(?:인|명)/.exec(m.guide || '');
-    var range = ks.length ? [ks[0], ks[ks.length - 1]] : m.botcRules ? [Math.min.apply(null, Object.keys(TEAM_SETUP).map(Number)), 15] : Array.isArray(m.players) ? [m.players[0], m.players[1]] : g ? [+g[1], +g[2]] : null;   /* 모드 칸 players 먼저 — 안내 글은 «외지인 6~8명»을 인원으로 읽기도 했다(액운, 2026-11-07). 글은 칸 없는 파생 모드용 */   // 시계탑은 16명부터 15 + 여행자
+    var range = ks.length ? [ks[0], ks[ks.length - 1]] : m.botcRules && !m.seatTable ? [Math.min.apply(null, Object.keys(TEAM_SETUP).map(Number)), 15] : Array.isArray(m.players) ? [m.players[0], m.players[1]] : g ? [+g[1], +g[2]] : null;   /* 모드 칸 players 먼저 — 안내 글은 «외지인 6~8명»을 인원으로 읽기도 했다(액운, 2026-11-07). 글은 칸 없는 파생 모드용 */   // 시계탑은 16명부터 15 + 여행자
     var gd = String(m.guide || '').split('※')[0].trim(), ss = gd.match(/.+?(?:\.|다\.)(?:\s|$)/g) || (gd ? [gd] : []), tag = ss.length ? ss[0].trim() : null;   // 모드 한 줄 — 안내 글 첫 문장(짧으면 둘째까지), 44자 넘으면 비움
     if (tag && tag.length < 8 && ss.length > 1) tag = ss.slice(0, 2).map(function (s) { return s.trim(); }).join(' ');
     var hubKo = HUBKO(m.hub || ''), title = String(m.name || '').replace(/\s*\(.*\)\s*$/, '').replace(new RegExp('^' + String(m.hub || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*·\\s*'), '');
@@ -1278,7 +1280,7 @@ var NativeCore = (function () {
     (hubs['당산나무'] || []).forEach(function (m, _, L) { var cut = m.name.indexOf(' — '); if (cut < 0) return; var key = m.name.slice(0, cut);
       var base = L.find(function (b) { return b.name.indexOf(' — ') < 0 && (b.name.indexOf(key) === 0 || b.name.replace(/^당산나무 /, '').indexOf(key) === 0); });
       if (base) { m.parent = base.id; m.short = m.name.slice(cut + 3); } });
-    var own = function (h) { return function (a, b) { var x = ((allMods()[a.id] || {}).hub === h ? 0 : 1) + (a.soon ? 2 : 0), y = ((allMods()[b.id] || {}).hub === h ? 0 : 1) + (b.soon ? 2 : 0); return x - y; }; };   // «준비 중»(우리 이름판 아직)은 맨 뒤 (2026-11-17)   // 그 계열 본래 판이 먼저, 옮겨 온 판은 뒤
+    var own = function (h) { return function (a, b) { return shelfRank(a.id, h) + (a.soon ? 20 : 0) - shelfRank(b.id, h) - (b.soon ? 20 : 0); }; };   // «준비 중»(우리 이름판 아직)은 맨 뒤 (2026-11-17)
     return { hubs: Object.keys(hubs).map(function (h) { return { name: h, modes: hubs[h].slice().sort(own(h)), soon: SHELF_SOON.indexOf(h) >= 0 }; }) };   // soon — 게임이 아직 없는 테마, 열어 보기만
   }
   function libraryMode(id) {

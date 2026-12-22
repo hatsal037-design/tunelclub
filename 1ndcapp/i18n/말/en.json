@@ -610,6 +610,8 @@
  "rg.gapMany": "{g} roles too many — remove one (seats {n})",
  "rg.gapFew": "{g} fewer than seats — starting as is uses {n} seats",
  "rg.effAuto": "(auto setup already accounts for this)",
+ "cr.from": "{r@role} needs at least {n} players",
+ "cr.with": "Add {q@role} whenever {r@role} is in play",
  "rg.n.deadTalk": "Dead players keep their seat and can still talk. The ghost vote is one for the whole game.",
  "rg.n.deadQuiet": "Dead players stop talking but keep their seat.",
  "rg.n.exec": "Execution needs at least half of the living plus the most votes. On a tie, no execution and on to night.",

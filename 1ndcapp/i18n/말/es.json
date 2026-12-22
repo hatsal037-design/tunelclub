@@ -610,6 +610,8 @@
  "rg.gapMany": "{g} roles de más: quita uno (asientos {n})",
  "rg.gapFew": "{g} menos que asientos: si empiezas así serán {n} asientos",
  "rg.effAuto": "(la configuración automática ya lo tiene en cuenta)",
+ "cr.from": "{r@role} necesita al menos {n} jugadores",
+ "cr.with": "Si incluyes {r@role}, incluye también {q@role}",
  "rg.n.deadTalk": "Los muertos conservan su asiento y pueden hablar. El voto fantasma es uno por partida.",
  "rg.n.deadQuiet": "Los muertos dejan de hablar pero conservan el asiento.",
  "rg.n.exec": "Ejecución con al menos la mitad de los vivos y más votos. Si hay empate, no hay ejecución y se pasa a la noche.",

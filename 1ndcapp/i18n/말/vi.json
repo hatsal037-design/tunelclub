@@ -610,6 +610,8 @@
  "rg.gapMany": "Thừa {g} vai — cần bớt một (ghế {n})",
  "rg.gapFew": "Ít hơn số ghế {g} — bắt đầu luôn sẽ là {n} ghế",
  "rg.effAuto": "(đội hình tự động đã tính sẵn)",
+ "cr.from": "{r@role} cần ít nhất {n} người chơi",
+ "cr.with": "Nếu có {r@role} thì thêm cả {q@role}",
  "rg.n.deadTalk": "Chết vẫn giữ ghế và được nói. Phiếu ma chỉ một lần cả ván.",
  "rg.n.deadQuiet": "Chết thì ngừng nói nhưng vẫn giữ ghế.",
  "rg.n.exec": "Hành quyết khi có ít nhất nửa số người sống và nhiều phiếu nhất. Hòa thì không hành quyết, sang đêm.",

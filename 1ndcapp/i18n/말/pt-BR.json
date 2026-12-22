@@ -610,6 +610,8 @@
  "rg.gapMany": "{g} papéis a mais — remova um (lugares {n})",
  "rg.gapFew": "{g} a menos que lugares — começar assim usa {n} lugares",
  "rg.effAuto": "(a formação automática já considera isso)",
+ "cr.from": "{r@role} precisa de pelo menos {n} jogadores",
+ "cr.with": "Se incluir {r@role}, inclua também {q@role}",
  "rg.n.deadTalk": "Mortos mantêm o lugar e podem falar. O voto fantasma é um por jogo.",
  "rg.n.deadQuiet": "Mortos param de falar, mas mantêm o lugar.",
  "rg.n.exec": "Execução com ao menos metade dos vivos e mais votos. Empate: sem execução, vai para a noite.",

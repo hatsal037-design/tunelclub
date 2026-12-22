@@ -626,6 +626,7 @@
  "한 명을 골라 '모함' 표식을 붙여요.": "Escolha um jogador e aplique o lembrete \"Enquadrado\".",
  "{r} 중독": "{r} Envenenamento",
  "외지인": "Forasteiro",
+ "이방인": "Forasteiro",
  "매일 밤 한 명을 고르면 선한 캐릭터와 악한 캐릭터를 하나씩 들려준다.": "Todas as noites, escolha um jogador e aprenda um bom personagem e um personagem mau.",
  "그중 하나가 그 사람의 진짜 캐릭터다.": "Um é o verdadeiro personagem desse jogador.",
  "직업 카드 두 장(선 {n}·악 {n}, 하나 진짜)을 차례로.": "Mostre dois cartões de papelão em turnos ({n} bom · {n} mau; um é verdadeiro).",
@@ -3140,5 +3141,9 @@
  "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} está vivo — mesmo com {r} executado, jogue mais um dia.",
  "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} está vivo — mesmo com {r} executado, jogue mais um dia.",
  "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "{r} está vivo — mesmo com {r} executado, jogue mais um dia.",
- "죽은 사람 중 악팀": "Equipe do mal entre os mortos"
+ "죽은 사람 중 악팀": "Equipe do mal entre os mortos",
+ "{r}은 {n}명부터 넣어요": "{r} precisa de pelo menos {n} jogadores",
+ "{r}는 {n}명부터 넣어요": "{r} precisa de pelo menos {n} jogadores",
+ "{r}이 있으면 {r} 직업도 같이 넣어요": "Se incluir {r}, inclua também {r}",
+ "{r}가 있으면 {r} 직업도 같이 넣어요": "Se incluir {r}, inclua também {r}"
 }

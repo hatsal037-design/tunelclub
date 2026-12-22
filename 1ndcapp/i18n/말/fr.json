@@ -610,6 +610,8 @@
  "rg.gapMany": "{g} rôle(s) en trop — retirez-en (places : {n})",
  "rg.gapFew": "{g} de moins que les places — commencer ainsi utilise {n} places",
  "rg.effAuto": "(la configuration automatique tient déjà compte de cela)",
+ "cr.from": "{r@role} : à partir de {n} joueurs",
+ "cr.with": "Avec {r@role}, ajoutez aussi {q@role}",
  "rg.n.deadTalk": "Les joueurs morts conservent leur place et peuvent toujours parler. Le vote fantôme ne peut servir qu’une fois par partie.",
  "rg.n.deadQuiet": "Les joueurs morts arrêtent de parler mais gardent leur place.",
  "rg.n.exec": "L’exécution nécessite au moins la moitié des vivants et le plus grand nombre de votes. En cas d’égalité, pas d’exécution et on passe à la nuit.",

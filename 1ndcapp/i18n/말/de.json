@@ -610,6 +610,8 @@
  "rg.gapMany": "{g} Rollen zu viel — entferne eine (Plätze: {n})",
  "rg.gapFew": "{g} Rollen weniger als Plätze — beim Start werden {n} Plätze verwendet",
  "rg.effAuto": "(die automatische Aufstellung berücksichtigt das bereits)",
+ "cr.from": "{r@role} erst ab {n} Personen",
+ "cr.with": "Mit {r@role} gehört auch {q@role} ins Spiel",
  "rg.n.deadTalk": "Tote Spieler behalten ihren Platz und dürfen weiter sprechen. Ihre Geisterstimme können sie nur einmal im gesamten Spiel verwenden.",
  "rg.n.deadQuiet": "Tote Spieler hören auf zu reden, behalten aber ihren Platz.",
  "rg.n.exec": "Hinrichtung braucht mindestens die Hälfte der Lebenden plus die meisten Stimmen. Bei einem Unentschieden keine Hinrichtung und weiter zur Nacht.",
