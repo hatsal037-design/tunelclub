@@ -19,7 +19,7 @@ var GameReplay = (function () {
   /* 정보 직업 — 코어가 함께 올라와 있으면 그 판단(옛 기록엔 «정보 전달»이 없어 이걸로 «주요 인물»을 잡는다) */
   function infoRole(id, mode) { try {   // 그 판의 모드 직업표에서 — 지난 판은 지금 모드와 다를 수 있다
     if (typeof isInfoRole !== 'function') return false; var M = typeof allMods === 'function' ? allMods()[mode] : null;
-    var c = (M && (M.chars || []).filter(function (x) { return x.id === id; })[0]) || (typeof CMAP === 'function' ? CMAP()[id] : null); return !!isInfoRole(c); } catch (e) { return false; } }
+    var c = (M && (M.chars || []).filter(function (x) { return x.id === id; })[0]) || (typeof CMAP === 'function' ? CMAP()[id] : null); return !!isInfoRole(c); } catch (e) { 드러냄('replay.infoRole', e); return false; } }
   /* 지목 처리가 보호 표식인가 — 처리 «token:이름» 의 표식을 등록부 분류(protect)로. 코어 없이 돌면(복기만 따로) 옛 글자 읽기(2026-11-04 구조 개선 4) */
   function isGuardWhat(w) { var m = /^token:(.+)$/.exec(String(w || '')); if (!m) return false; if (typeof tokCls === 'function') return tokCls(m[1]) === 'protect'; return /보호/.test(m[1]); }
   function seatsOf(list) { return (list || []).map(function (l) { var m = String(l).match(/좌석 (\d+)/); return m ? +m[1] : null; }).filter(function (x) { return x; }); }
@@ -216,7 +216,7 @@ var GameReplay = (function () {
         if (!got.length) return;
         var rec = got.map(function (e, j) { var kk = GameEngine.answerKind(e), o = { 사건: '받음' + (j + 1), 밤: e.n, 답: e.답, 자리: e.자리 || [], 직업들: e.직업들 || [], 직업열쇠들: e.직업열쇠들 || (e.코드 && e.코드.type === 'char' && typeof e.코드.value === 'string' ? [e.코드.value] : (e.코드 && e.코드.value && e.코드.value.r ? [e.코드.value.r] : undefined)),   /* 답 코드의 직업 열쇠(장의사류 char·둘 중 하나 r) */ 답종류: kk.종류 }; if ('값' in kk) o.값 = kk.값; return o; });
         var v = { 자리: s, 나: { 직업: got[got.length - 1].직업, 직업열쇠: got[got.length - 1].roleId || undefined, 살아있음: true }, 좌석: Object.keys(P).map(Number).map(function (j) { return { 자리: j, 이름: P[j].이름, 살아있음: !dead[j] }; }), 공개: pub, 받은정보: rec };
-        var r = null; try { r = GameReasoner.solve(v); } catch (e) { r = null; }
+        var r = null; try { r = GameReasoner.solve(v); } catch (e) { 드러냄('replay.narrow', e); r = null; }
         if (!r || !r.좌석) return;
         var cand = r.좌석.filter(function (x) { return x.흉수 === '가능'; }).map(function (x) { return x.자리; });
         if (cand.length && (!best || cand.length < best.후보.length)) best = { 자리: s, 이름: P[s].이름, 후보: cand };

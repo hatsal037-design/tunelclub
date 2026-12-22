@@ -3125,5 +3125,20 @@
  "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} morre no lugar do Prefeito",
  "{r} 시장이 죽음": "{r} o Prefeito morre",
  "{r} 대신 죽음": "{r} morre no lugar",
- "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Primeiro escolha se o Prefeito morre ou quem morre no lugar dele."
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Primeiro escolha se o Prefeito morre ou quem morre no lugar dele.",
+ "{r}의 연장된 날 — 악팀이 처형됐어요 → {r} 승리": "Dia extra de {r} — um mau foi executado → vitória de {r}",
+ "{r}의 연장된 날 — 선팀이 처형됐어요 → 악팀 승리": "Dia extra de {r} — um bom foi executado → o mal vence",
+ "{r}의 연장된 날에 처형이 없었어요 → {r} 승리": "Sem execução no dia extra de {r} → vitória de {r}",
+ "{r}이 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} foi executado, mas {r} está vivo — jogue mais um dia. Perde o lado de quem for executado nesse dia; sem execução, vitória de {r}.",
+ "{r}가 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} foi executado, mas {r} está vivo — jogue mais um dia. Perde o lado de quem for executado nesse dia; sem execução, vitória de {r}.",
+ "{r}가 처형됐지만 {r}가 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} foi executado, mas {r} está vivo — jogue mais um dia. Perde o lado de quem for executado nesse dia; sem execução, vitória de {r}.",
+ "{r} — 어제 낮에 처형이 없었어요 → 악 승리": "{r} — sem execução ontem → o mal vence",
+ "{r} — 오늘 낮에 처형이 없어요 → 악 승리": "{r} — sem execução hoje → o mal vence",
+ "{r} — 셋이 남은 낮에 처형이 없었어요 → 그 진영 승리": "{r} — sem execução num dia com três vivos → esse lado vence",
+ "{r} 판 — 오늘 처형이 없으면 악이 승리합니다. 처형 여부를 확인하세요.": "Partida com {r} — se hoje não houver execução, o mal vence. Confira se houve execução.",
+ "생존 3명 + {r} — 처형 없이 낮이 끝나면 {r} 승리입니다.": "Três vivos + {r} — se o dia acabar sem execução, vitória de {r}.",
+ "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} está vivo — mesmo com {r} executado, jogue mais um dia.",
+ "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} está vivo — mesmo com {r} executado, jogue mais um dia.",
+ "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "{r} está vivo — mesmo com {r} executado, jogue mais um dia.",
+ "죽은 사람 중 악팀": "Equipe do mal entre os mortos"
 }

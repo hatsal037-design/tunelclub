@@ -3125,5 +3125,20 @@
  "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} muere en lugar del Alcalde",
  "{r} 시장이 죽음": "{r} muere el Alcalde",
  "{r} 대신 죽음": "{r} muere en su lugar",
- "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Primero elige si muere el Alcalde o quién muere en su lugar."
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Primero elige si muere el Alcalde o quién muere en su lugar.",
+ "{r}의 연장된 날 — 악팀이 처형됐어요 → {r} 승리": "Día extra de {r} — se ejecutó a un malvado → victoria de {r}",
+ "{r}의 연장된 날 — 선팀이 처형됐어요 → 악팀 승리": "Día extra de {r} — se ejecutó a un bueno → gana el mal",
+ "{r}의 연장된 날에 처형이 없었어요 → {r} 승리": "No hubo ejecución en el día extra de {r} → victoria de {r}",
+ "{r}이 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "Se ejecutó a {r}, pero {r} sigue vivo — juega un día más. Pierde el bando de quien sea ejecutado ese día; si no hay ejecución, victoria de {r}.",
+ "{r}가 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "Se ejecutó a {r}, pero {r} sigue vivo — juega un día más. Pierde el bando de quien sea ejecutado ese día; si no hay ejecución, victoria de {r}.",
+ "{r}가 처형됐지만 {r}가 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "Se ejecutó a {r}, pero {r} sigue vivo — juega un día más. Pierde el bando de quien sea ejecutado ese día; si no hay ejecución, victoria de {r}.",
+ "{r} — 어제 낮에 처형이 없었어요 → 악 승리": "{r} — no hubo ejecución ayer → gana el mal",
+ "{r} — 오늘 낮에 처형이 없어요 → 악 승리": "{r} — hoy no hay ejecución → gana el mal",
+ "{r} — 셋이 남은 낮에 처형이 없었어요 → 그 진영 승리": "{r} — sin ejecución en un día con tres vivos → gana ese bando",
+ "{r} 판 — 오늘 처형이 없으면 악이 승리합니다. 처형 여부를 확인하세요.": "Partida con {r} — si hoy no hay ejecución, gana el mal. Comprueba si hay ejecución.",
+ "생존 3명 + {r} — 처형 없이 낮이 끝나면 {r} 승리입니다.": "Tres vivos + {r} — si el día termina sin ejecución, victoria de {r}.",
+ "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} sigue vivo — aunque se ejecute a {r}, se juega un día más.",
+ "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} sigue vivo — aunque se ejecute a {r}, se juega un día más.",
+ "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "{r} sigue vivo — aunque se ejecute a {r}, se juega un día más.",
+ "죽은 사람 중 악팀": "Equipo del mal entre los muertos"
 }

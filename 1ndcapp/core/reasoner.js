@@ -25,15 +25,15 @@ var GameReasoner = (function () {
   /* 정보 종류 — 직업 id(또는 이름)로 그 판 직업을 찾아 원형(isRole)으로 가른다. 파생·테마 이름이 생겨도 같은 원형이면 같은 종류(2026-11-04 구조 개선 5·발견 8).
      코어 없이 돌거나(시험) 직업표에 없는 옛 기록만 옛 이름 표 */
   var OLD_KIND = { '공감능력자': 'empath', '삽살개 주인': 'empath', '요리사': 'chef', '아낙': 'chef', '세탁부': 'wash', '훈장': 'wash', '조사관': 'inv', '포졸': 'inv', '장의사': 'seeRole', '이방': 'seeRole', '레이븐키퍼': 'seeRole', '봉사': 'seeRole' };
-  function findChar(r) { var c = null; try { c = charsNow().filter(function (x) { return x.id === r || x.ko === r; })[0] || null; } catch (e) { c = null; }
-    if (!c && typeof allMods === 'function') { try { var M = allMods(); Object.keys(M).some(function (k) { c = ((M[k] && M[k].chars) || []).filter(function (x) { return x && x.id === r; })[0] || null; return !!c; }); } catch (e) { c = null; } }   // 지난 판(다른 모드)의 직업
+  function findChar(r) { var c = null; try { c = charsNow().filter(function (x) { return x.id === r || x.ko === r; })[0] || null; } catch (e) { 드러냄('reasoner.findChar', e); c = null; }
+    if (!c && typeof allMods === 'function') { try { var M = allMods(); Object.keys(M).some(function (k) { c = ((M[k] && M[k].chars) || []).filter(function (x) { return x && x.id === r; })[0] || null; return !!c; }); } catch (e) { 드러냄('reasoner.findChar', e); c = null; } }   // 지난 판(다른 모드)의 직업
     return c; }
   function kindOf(r) { var c = findChar(r);
     if (c && typeof isRole === 'function') return isRole(c, 'empath') ? 'empath' : isRole(c, 'chef') ? 'chef' : isRole(c, 'washerwoman') ? 'wash' : isRole(c, 'investigator') ? 'inv' : (isRole(c, 'undertaker') || isRole(c, 'ravenkeeper')) ? 'seeRole' : null;
     return OLD_KIND[r] || null; }
   function check(role, info, world, v, S) {
     var N = v.좌석.length, t = function (seat) { return world[seat] || 'good'; }, kd = kindOf(role);
-    var roleTeam = function (k) { var r = S[k]; if (r) return r.team; var c = null; try { c = charsNow().filter(function (x) { return x.id === k; })[0]; } catch (e) { c = null; } return c ? c.team : null; };   // 이름 또는 직업 id
+    var roleTeam = function (k) { var r = S[k]; if (r) return r.team; var c = null; try { c = charsNow().filter(function (x) { return x.id === k; })[0]; } catch (e) { 드러냄('reasoner.roleTeam', e); c = null; } return c ? c.team : null; };   // 이름 또는 직업 id
     if (kd === 'empath') {
       var alive = aliveAt(v, info.밤), me = v.자리, cnt = 0, want = ansNum(info); if (want === null) return null;
       [-1, 1].forEach(function (d) { for (var k = 1; k < N; k++) { var s = ((me - 1 + d * k) % N + N) % N + 1; if (s === me) break; if (alive(s)) { if (t(s) !== 'good') cnt++; break; } } });

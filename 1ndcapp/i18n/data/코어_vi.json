@@ -3125,5 +3125,20 @@
  "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} chết thay Thị trưởng",
  "{r} 시장이 죽음": "{r} Thị trưởng chết",
  "{r} 대신 죽음": "{r} chết thay",
- "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Hãy chọn trước Thị trưởng chết hay ai chết thay."
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Hãy chọn trước Thị trưởng chết hay ai chết thay.",
+ "{r}의 연장된 날 — 악팀이 처형됐어요 → {r} 승리": "Ngày kéo dài của {r} — một người phe ác bị xử tử → {r} thắng",
+ "{r}의 연장된 날 — 선팀이 처형됐어요 → 악팀 승리": "Ngày kéo dài của {r} — một người phe thiện bị xử tử → phe ác thắng",
+ "{r}의 연장된 날에 처형이 없었어요 → {r} 승리": "Ngày kéo dài của {r} không có ai bị xử tử → {r} thắng",
+ "{r}이 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} đã bị xử tử nhưng {r} còn sống — chơi thêm một ngày. Phe của người bị xử tử hôm đó sẽ thua; nếu không ai bị xử tử, {r} thắng.",
+ "{r}가 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} đã bị xử tử nhưng {r} còn sống — chơi thêm một ngày. Phe của người bị xử tử hôm đó sẽ thua; nếu không ai bị xử tử, {r} thắng.",
+ "{r}가 처형됐지만 {r}가 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} đã bị xử tử nhưng {r} còn sống — chơi thêm một ngày. Phe của người bị xử tử hôm đó sẽ thua; nếu không ai bị xử tử, {r} thắng.",
+ "{r} — 어제 낮에 처형이 없었어요 → 악 승리": "{r} — ban ngày hôm qua không có ai bị xử tử → phe ác thắng",
+ "{r} — 오늘 낮에 처형이 없어요 → 악 승리": "{r} — ban ngày hôm nay không có ai bị xử tử → phe ác thắng",
+ "{r} — 셋이 남은 낮에 처형이 없었어요 → 그 진영 승리": "{r} — ngày còn ba người mà không ai bị xử tử → phe đó thắng",
+ "{r} 판 — 오늘 처형이 없으면 악이 승리합니다. 처형 여부를 확인하세요.": "Ván {r} — hôm nay không ai bị xử tử thì phe ác thắng. Hãy kiểm tra có xử tử hay không.",
+ "생존 3명 + {r} — 처형 없이 낮이 끝나면 {r} 승리입니다.": "Còn sống 3 người + {r} — nếu ngày kết thúc mà không ai bị xử tử, {r} thắng.",
+ "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} còn sống — dù {r} bị xử tử vẫn chơi thêm một ngày.",
+ "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} còn sống — dù {r} bị xử tử vẫn chơi thêm một ngày.",
+ "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "{r} còn sống — dù {r} bị xử tử vẫn chơi thêm một ngày.",
+ "죽은 사람 중 악팀": "Đội ác trong số người chết"
 }

@@ -3125,5 +3125,20 @@
  "🎖️ 시장 대신 죽음 — {r}": "🎖️ {r} mati menggantikan Wali Kota",
  "{r} 시장이 죽음": "{r} Wali Kota mati",
  "{r} 대신 죽음": "{r} mati sebagai gantinya",
- "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Pilih dulu apakah Wali Kota mati atau siapa yang mati menggantikannya."
+ "시장이 죽을지, 누가 대신 죽을지 먼저 골라 주세요.": "Pilih dulu apakah Wali Kota mati atau siapa yang mati menggantikannya.",
+ "{r}의 연장된 날 — 악팀이 처형됐어요 → {r} 승리": "Hari tambahan {r} — pemain jahat dieksekusi → {r} menang",
+ "{r}의 연장된 날 — 선팀이 처형됐어요 → 악팀 승리": "Hari tambahan {r} — pemain baik dieksekusi → pihak jahat menang",
+ "{r}의 연장된 날에 처형이 없었어요 → {r} 승리": "Tidak ada eksekusi di hari tambahan {r} → {r} menang",
+ "{r}이 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} dieksekusi, tetapi {r} masih hidup — mainkan satu hari lagi. Pihak orang yang dieksekusi hari itu kalah; kalau tidak ada eksekusi, {r} menang.",
+ "{r}가 처형됐지만 {r}이 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} dieksekusi, tetapi {r} masih hidup — mainkan satu hari lagi. Pihak orang yang dieksekusi hari itu kalah; kalau tidak ada eksekusi, {r} menang.",
+ "{r}가 처형됐지만 {r}가 살아 있어요 — 하루 더 진행합니다. 그날 처형된 사람의 진영이 지고, 처형이 없으면 {r} 승리.": "{r} dieksekusi, tetapi {r} masih hidup — mainkan satu hari lagi. Pihak orang yang dieksekusi hari itu kalah; kalau tidak ada eksekusi, {r} menang.",
+ "{r} — 어제 낮에 처형이 없었어요 → 악 승리": "{r} — kemarin tidak ada eksekusi → pihak jahat menang",
+ "{r} — 오늘 낮에 처형이 없어요 → 악 승리": "{r} — hari ini tidak ada eksekusi → pihak jahat menang",
+ "{r} — 셋이 남은 낮에 처형이 없었어요 → 그 진영 승리": "{r} — tidak ada eksekusi di hari dengan tiga orang hidup → pihak itu menang",
+ "{r} 판 — 오늘 처형이 없으면 악이 승리합니다. 처형 여부를 확인하세요.": "Permainan {r} — jika hari ini tidak ada eksekusi, pihak jahat menang. Periksa apakah ada eksekusi.",
+ "생존 3명 + {r} — 처형 없이 낮이 끝나면 {r} 승리입니다.": "Tiga orang hidup + {r} — jika hari berakhir tanpa eksekusi, {r} menang.",
+ "{r}이 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} masih hidup — meski {r} dieksekusi, mainkan satu hari lagi.",
+ "{r}가 살아 있어요 — {r}이 처형돼도 하루 더 진행합니다.": "{r} masih hidup — meski {r} dieksekusi, mainkan satu hari lagi.",
+ "{r}가 살아 있어요 — {r}가 처형돼도 하루 더 진행합니다.": "{r} masih hidup — meski {r} dieksekusi, mainkan satu hari lagi.",
+ "죽은 사람 중 악팀": "Tim jahat di antara yang mati"
 }

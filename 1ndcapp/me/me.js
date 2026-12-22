@@ -107,7 +107,7 @@ function demoPlaza(L) {
   if (window.__demoStatus) { L.status = { demo: window.__demoStatus }; return; }   // 화면 확인용 — 헤드리스가 실제 현황 꼴을 넣어 찍는다(2026-10-26 v6d)
   L.status = { demo: wait ? { scene: 'prep' } : { scene: 'discussion', mode: '베이직 확장 No.1', modeId: 'om_ext', brief: window.__demoBrief || undefined, day: 2, timer: { state: 'running', endsAt: Date.now() + 83000 },
     seats: names.map((n, i) => ({ n: i + 1, name: n, dead: i === 2 || i === 6, rv: i === 2 ? 'criminal' : undefined })),
-    mine: { id: 'om_detective', history: [{ n: 1, lines: ['고른 사람: 9번 서준', '받은 답: 시민'] }, { n: 2, lines: ['고른 사람: 3번 민수', '받은 답: 범죄 조직'] }], role: '수사관', team: '시민 편 (선)', side: 'good', ab: '매밤: 한 명을 조사해 범죄자 그룹인지 확인한다. 브로커가 있으면 브로커는 시민으로 보인다.', rule: '처형되면 «시민»으로 공개' } } };
+    mine: { id: 'om_detective', history: [{ n: 1, lines: [] }, { n: 2, lines: [] }, { n: 3, lines: ['고른 사람: 9번 서준', '받은 답: 시민'] }, { n: 4, lines: ['고른 사람: 3번 민수', '받은 답: 범죄 조직'] }], role: '수사관', team: '시민 편 (선)', side: 'good', ab: '매밤: 한 명을 조사해 범죄자 그룹인지 확인한다. 브로커가 있으면 브로커는 시민으로 보인다.', rule: '처형되면 «시민»으로 공개' } } };
 }
 const openGame = () => window.dispatchEvent(new Event('me-game'));
 /* 광장 «까지» 시각 — 서버 값(UTC)을 이 기기 시각으로. 전엔 글자를 잘라 그대로 보여 9시간 어긋났다 */
@@ -295,7 +295,7 @@ function MyRoleCover({ open, card, onClose, only }) {
         <${RoleArt} r=${artOf(art, card.role, card.id)} size=${88} /><h2>${D(card.role)}</h2><div class="tm"><span class=${'sidechip s-' + (card.side || 'none')}>${D(card.team || '')}</span></div>
         <p>${D(card.ab || '')}</p>${card.rule && html`<div class="sub">${D(card.rule)}</div>`}
         ${Array.isArray(card.bluffs) && card.bluffs.length > 0 && html`<div class="blk"><div class="t">${T('mine.bluffs')}</div><div>${card.bluffs.map(D).join(' · ')}</div></div>`}
-        ${(card.history || []).map(h => html`<div class="blk"><div class="t">${night(h.n)}</div>${(h.lines || []).map(l => html`<div>${l}</div>`)}</div>`)}</div>`
+        ${(card.history || []).map(h => html`<div class="blk"><div class="t">${night(h.n)}</div>${(h.lines || []).length ? h.lines.map(l => html`<div>${l}</div>`) : html`<div class="blur" aria-hidden="true"><span></span><span></span></div>`}</div>`)}</div>`
       : html`<div class="hid" aria-label=${T('mine.hold_long')}><${Icon} name="eyeSlash" size=${44} /></div>`}</div>
     <div class="foot"><${HoldButton} label=${T('mine.hold_long')} onChange=${setOn} /></div></div><//>`;
 }

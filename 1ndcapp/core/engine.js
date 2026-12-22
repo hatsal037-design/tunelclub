@@ -80,7 +80,7 @@ var GameEngine = (function () {
     /* 동료 — 진행 화면과 같은 판정(2026-11-03 햇살님 «좋아»): 상견례에서 실제로 보여 준 기록(시점 장부, 늦은 알려주기 포함 마지막 것).
        기록이 아직 없는 첫밤엔 knownAllies(금줄쟁이·대역꾼·망석중·신들린이 예외 반영). 예전엔 판 시작 팀만 보고 예외 없이 다 보여 줬다 */
     var met = gameEvents().filter(function (e) { return evType(e) === 'info_shown' && e.단계 === 'meet' && e.누구 === i + 1; });
-    var al = met.length ? (met[met.length - 1].자리 || []).map(function (n) { return n - 1; }) : ((state.nights || 1) === 1 ? (function () { try { return knownAllies(i); } catch (e) { return []; } })() : []);
+    var al = met.length ? (met[met.length - 1].자리 || []).map(function (n) { return n - 1; }) : ((state.nights || 1) === 1 ? (function () { try { return knownAllies(i); } catch (e) { 드러냄('engine.evilInfo', e); return []; } })() : []);
     al.forEach(function (j) { out.동료.push({ 자리: j + 1, 흉수: T[j] === 'demon' }); });
     /* 블러프는 첫밤 흉수에게만 — 스타패스로 새로 흉수가 된 사람은 받지 않는다(판 시작 기록의 처음 직업) */
     var start = ((state.log && state.log.players) || []).filter(function (p) { return p.seat === i + 1; })[0];
