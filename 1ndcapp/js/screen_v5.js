@@ -20,7 +20,7 @@ const tw = (t, fs, wt = 500) => { ctx.font = wt + ' ' + fs + 'px -apple-system,"
 
 /* 장면 → 순환 칸(밤 0 · 아침 1 · 토론 2 · 지명 3 · 투표 4 · 처형 5), 순환이 없는 장면은 null */
 export const CUR = { night: 0, dawn: 1, discussion: 2, nomination: 3, voting: 4, confirmed: 4, execution: 5 };
-const curOf = p => ({ pick: 3, defense: 3, vote: 4, saved: 4 })[p.mafiaStep] ?? CUR[p.scene];   // 오리지널 마피아 걸음(2026-11-25, 아이폰 PV5.cur 와 같게)
+const curOf = p => ({ pick: 3, repick: 3, defense: 3, vote: 4, saved: 4 })[p.mafiaStep] ?? CUR[p.scene];   // 오리지널 마피아 걸음(2026-11-25, 아이폰 PV5.cur 와 같게)
 /* 이 파일이 그리는 장면 — 대기·직업 공개·복기·이번 판 안내 룰 설명·안내 천이 있는 준비는 옛 그림(따로 확정한 디자인) */
 export function usesV5(p) {
   if (!p || !p.seats || !p.seats.length) return false;
@@ -158,15 +158,17 @@ function midHtml(p, nameOf, night, clockK, inW, cap = Infinity) { const alive = 
   if (s === 'night') { if (!p.nightNumber) return ''; const t = '밤 ' + p.nightNumber, w = tw(narrTr(t), 57, 700);   // 판 안 폭(inW, 자리 사이)을 넘는 말(영어 «Night 2» · 2열 사각 판)만 줄인다
     return `<div class="v5name" style="font-size:${w > inW ? Math.floor(57 * inW / w) : 57}px">${esc(t)}</div>`; }
   if (s === 'discussion' && p.mafiaStep === 'pick') return hd(3, dayHead(p) + '지목') + big('처형할 사람을 가리켜 주세요');   // 오리지널 마피아 낮 걸음(2026-11-25, 아이폰 PV5Mid 와 같게)
-  if (s === 'discussion' && p.mafiaStep === 'tieVoid') return hd(3, '동수') + big('오늘은 처형 없음');
+  if (s === 'discussion' && p.mafiaStep === 'tieVoid') return hd(3, '동수') + big('오늘은 처형 없음');   // 2026-12-03 전 옛 낮
+  if (s === 'discussion' && p.mafiaStep === 'repick') return hd(3, dayHead(p) + '동수') + big((p.mafiaTie || []).map(nameOf).join(' · ')) + sub('다시 가리켜 주세요');   // 동률 — 동률자만 두고 다시 지목(2026-12-03 결정 3, 아이폰 PV5Mid 와 같게)
+  const tally = p.mafiaTally ? '찬성 ' + p.mafiaTally.yes + '표 · 과반 ' + p.mafiaTally.need + '표 · ' + (p.mafiaTally.judges ? '판사 ' + p.mafiaTally.of + '명' : '생존 ' + p.mafiaTally.of + '명') + ' · ' : '';   // 찬반 비율(결정 6)
   if (s === 'nomination' && p.mafiaStep && p.nomination) { const ms = p.mafiaStep;   // 표 문턱 없음 — 최후 변론 · 찬반 · 찬반 결과(살림)
-    return hd(ms === 'defense' ? 3 : 4, ms === 'defense' ? '최후 변론' : ms === 'vote' ? '찬반' : '찬반 결과') + big(nameOf(p.nomination.targetId)) + (ms === 'vote' ? sub(p.judgeVote ? '판사님, 찬성하면 손을 들어 주세요' : '찬성하면 손을 들어 주세요') : ms === 'saved' ? sub('살았어요') : ''); }
+    return hd(ms === 'defense' ? 3 : 4, ms === 'defense' ? '최후 변론' : ms === 'vote' ? '찬반' : '찬반 결과') + big(nameOf(p.nomination.targetId)) + (ms === 'vote' ? sub(p.judgeVote ? '판사님, 찬성하면 손을 들어 주세요' : '찬성하면 손을 들어 주세요') : ms === 'saved' ? sub(tally + '살았어요') : ''); }
   if (s === 'discussion') return p.timer ? clockHtml(p.timer, clockK, night) : hd(2, dayHead(p) + '토론', APC.day[2]) + big('자유롭게 이야기하세요');
   if ((s === 'nomination' || s === 'voting' || s === 'confirmed') && p.nomination) { const t = p.nomination.targetId, by = p.nomination.byId, r = (p.results || []).find(x => x.targetId === t);
     if (p.nomination.kind === 'exile') return hd(3, '추방') + big(nameOf(t)) + sub(s === 'confirmed' && r ? r.votes + '표 · 필요 ' + p.neededVotes + '표 · ' + ({ qualified: '기준 충족', below: '기준 미달' }[r.status] || '') : '필요 ' + p.neededVotes + '표');   /* 여행자 추방 — 같은 틀, 머리글만. 문턱은 전원의 절반 */
     return hd(3, by ? esc(josa(nameOf(by), '이', '가')) + ' 지명' : '지명') + big(nameOf(t)) + sub(s === 'confirmed' && r ? r.votes + '표 · 필요 ' + p.neededVotes + '표 · ' + ({ leading: '유력', tied: '공동 최다', qualified: '기준 충족', below: '기준 미달' }[r.status] || '') : '필요 ' + p.neededVotes + '표 · 생존 ' + alive + '명'); }
   if (s === 'execution' && p.execution) { const t = p.execution.targetId, x = p.seats.find(q => q.id === t), rvT = x && x.reveal ? (x.reveal === 'criminal' ? `<span style="color:${RED}"> · 범죄 조직 (악)</span>` : `<span style="color:${BLUE}"> · 시민</span>`) : '';
-    return hd(5, '처형', APC.day[5]) + big(nameOf(t)) + sub((p.execution.died ? '사망' : '살았어요') + rvT); }
+    return hd(5, '처형', APC.day[5]) + big(nameOf(t)) + sub(tally + (p.execution.died ? '사망' : '살았어요') + rvT); }
   if (s === 'dawn') { const ds = (p.morningAnnouncement && p.morningAnnouncement.deaths) || [];
     return ds.length ? hd(0, '어젯밤', APC.day[0]) + big(ds.map(nameOf).join(' · ')) + sub('사망') : hd(1, '아침 발표', APC.day[1]) + big('아침이 밝았어요'); }
   if (s === 'prep') { const H = p.handoff; if (H) return H.seatId ? hd(null, '역할 확인 ' + H.seen + ' / ' + H.total) + big(nameOf(H.seatId)) + sub('차례예요') : hd(null, '역할 확인 ' + H.total + ' / ' + H.total) + big('모두 확인했어요');

@@ -278,5 +278,8 @@
  "아침 뉴스가 시작됩니다. 모두 눈을 뜨세요. 지난밤, {p}님이 살해당했습니다. 토론 시간입니다. 의심 가는 사람이 있다면 말해 주세요.": "Bản tin buổi sáng bắt đầu. Mọi người, hãy mở mắt ra. Đêm qua, {p} đã bị sát hại. Đã đến lúc thảo luận. Nếu bạn nghi ngờ ai đó, hãy lên tiếng.",
  "시민의 결정이 내려졌습니다. 그 사람은 도시를 떠납니다.": "Các công dân đã quyết định. Người đó rời khỏi thành phố.",
  "처형되었습니다. 그 선택이 옳았는지는 아직 모릅니다.": "Người đó đã bị hành quyết. Chúng ta vẫn chưa biết lựa chọn ấy có đúng hay không.",
- "한 사람이 쓰러졌습니다. 범죄 조직이었을까요, 시민이었을까요.": "Một người đã ngã xuống. Đó là thành viên tổ chức tội phạm hay một công dân?"
+ "한 사람이 쓰러졌습니다. 범죄 조직이었을까요, 시민이었을까요.": "Một người đã ngã xuống. Đó là thành viên tổ chức tội phạm hay một công dân?",
+ "지목이 똑같이 갈렸습니다. 동률인 사람들 중에서 다시 가리켜 주세요.": "Lượt chỉ bị chia đều. Hãy chỉ lại, chỉ trong số những người hòa.",
+ "시민의 뜻이 나뉘었습니다. 동률인 사람들만 두고 다시 가리켜 주세요.": "Ý dân bị chia rẽ. Chỉ giữ lại những người hòa — hãy chỉ lại.",
+ "동률입니다. 하나, 둘, 셋 하면 동률인 사람들 중에서 한 명을 다시 가리켜 주세요.": "Hòa. Đếm một, hai, ba, hãy chỉ lại một người trong số những người hòa."
 }

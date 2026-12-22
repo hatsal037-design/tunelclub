@@ -278,5 +278,8 @@
  "아침 뉴스가 시작됩니다. 모두 눈을 뜨세요. 지난밤, {p}님이 살해당했습니다. 토론 시간입니다. 의심 가는 사람이 있다면 말해 주세요.": "Las noticias de la mañana están comenzando. Todos, abran los ojos. Anoche asesinaron a {p}. Es hora de debatir. Si sospechan de alguien, díganlo.",
  "시민의 결정이 내려졌습니다. 그 사람은 도시를 떠납니다.": "Los ciudadanos han decidido. Esa persona deja la ciudad.",
  "처형되었습니다. 그 선택이 옳았는지는 아직 모릅니다.": "La ejecución se ha llevado a cabo. Aún no sabemos si fue la decisión correcta.",
- "한 사람이 쓰러졌습니다. 범죄 조직이었을까요, 시민이었을까요.": "Una persona ha caído. ¿Pertenecía a la organización criminal o era un ciudadano?"
+ "한 사람이 쓰러졌습니다. 범죄 조직이었을까요, 시민이었을까요.": "Una persona ha caído. ¿Pertenecía a la organización criminal o era un ciudadano?",
+ "지목이 똑같이 갈렸습니다. 동률인 사람들 중에서 다시 가리켜 주세요.": "Los señalamientos quedaron empatados. Señalen de nuevo, solo entre los empatados.",
+ "시민의 뜻이 나뉘었습니다. 동률인 사람들만 두고 다시 가리켜 주세요.": "Los ciudadanos están divididos. Solo quedan los empatados: señalen de nuevo.",
+ "동률입니다. 하나, 둘, 셋 하면 동률인 사람들 중에서 한 명을 다시 가리켜 주세요.": "Hay empate. A la de uno, dos, tres, señalen de nuevo a una de las personas empatadas."
 }

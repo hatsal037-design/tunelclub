@@ -885,7 +885,7 @@ var NativeCore = (function () {
     M.next = dayNext(M, D);
     try { botDay(M, D); } catch (e) { 드러냄('native_core.botDay', e); }   // 연습판 가상 참가자 — 지명·손 든 사람·발언 참(2026-12-05)
     M.undo = (function () { if (!M.announced) return null;
-      if (M.mday) { var st = M.mday.step; if (st === 'vote') return { cmd: 'day.mStep', how: 'defense' }; if (st === 'defense') return { cmd: 'day.mPick', how: 'undo' }; if (st === 'pick') return { cmd: 'day.mStep', how: 'talk' }; }   /* 낮 하단 가운데 왼쪽 ↺ — 처형 없음·처형·결과 발표를 한 걸음씩 되돌린다(2026-11-16 햇살님 «되돌리기 버튼은 중앙버튼 왼쪽에 넣자 아이콘으로») */
+      if (M.mday) { var st = M.mday.step; if (st === 'vote') return { cmd: 'day.mStep', how: 'defense' }; if (st === 'defense') return { cmd: 'day.mPick', how: 'undo' }; if (st === 'pick') return D.mtie ? { cmd: 'day.mPick', how: 'undo' } : { cmd: 'day.mStep', how: 'talk' }; }   /* 낮 하단 가운데 왼쪽 ↺ — 처형 없음·처형·결과 발표를 한 걸음씩 되돌린다(2026-11-16 햇살님 «되돌리기 버튼은 중앙버튼 왼쪽에 넣자 아이콘으로») */
       if (D.noExec) return { cmd: 'day.noExec', how: 'undo' };
       if (D.tieNone) return { cmd: 'day.tie', how: 'undo' };
       var dn = null; (D.noms || []).forEach(function (o, k) { if (o.done) dn = k; });
@@ -894,7 +894,8 @@ var NativeCore = (function () {
     return M;
   }
   /* 오리지널 마피아 낮 걸음(2026-11-25) — 10/3 확정(지목은 적지 않음 · 손 세어 살린다/죽인다 · 표 계산 없음)은 그대로, 그 위에 진행자가 할 말을 걸음마다.
-     D.mstep: 없음=토론 · pick · defense · vote. D.mq: 찬반할 사람(동수 «둘 다 찬반»이면 둘, 앞에서부터). 판정이 나서 D.mq 가 비면 결과(기존 처형 결과 발표·밤 흐름) */
+     D.mstep: 없음=토론 · pick · defense · vote. D.mq: 찬반할 사람(한 명). D.mtie: 동률자 — 이들만 두고 다시 동시 지목(2026-12-03 햇살님 결정 3, 될 때까지).
+     D.mtieH: 앞선 동률들(되돌리기용) · D.mtieFrom: 후보를 고른 동률(되돌리면 그 동률로). 판정이 나서 D.mq 가 비면 결과(기존 처형 결과 발표·밤 흐름) */
   /* 조직의 모의 카드(2026-11-25) — 대표 좌석 하나만 보이면 그 사람 혼자 고르는 줄 안다. 산 조직원 전부를 깨우고, 함께 한 명을 정해 가리키게 한다.
      open = 깨울 때 할 말(눈 뜨기 · 함께 정해 가리키기), close = 고른 뒤(눈 감기). 음성은 상견례 녹음(tools/진행목소리/상견례.js)과 같은 글 */
   /* 판 중에 조직에 들어온 사람(잠복한 카르텔·접선한 스파이) — 처음 같이 깨는 밤까지 «새로 합류». 그 사람은 «마피아는 눈을 떠 주세요»에 자기가 든 줄 모르니 진행자가 어깨를 두드려 깨운다(2026-11-25 햇살님 «중간에 합류하는 직업에 대한 것도 확실하게») */
@@ -926,18 +927,23 @@ var NativeCore = (function () {
     if (Object.keys(A).length) state.joinAuto = A; else delete state.joinAuto; }
   function groupSideKo(o) { var m = (o.seats || [])[0], cm = CMAP(); return m && m.s && cm[m.s.char] ? sideKoOf(cm[m.s.char]) : sideKoOf(o.c); }   // 조직 카드의 편 — 조직원의 편(카드 자체엔 편이 없어 «시민 편»으로 나왔다)
   function mafiaDay(M, D) {
-    if (!M.mafia || !M.announced || M.ended || M.tieVoid) return null;
-    var q = D.mq || [], step = q.length ? (D.mstep === 'vote' ? 'vote' : 'defense') : (D.noms.length || M.executed ? 'result' : (D.mstep === 'pick' ? 'pick' : 'talk'));
+    if (!M.mafia || !M.announced || M.ended || M.tieVoid) return null;   // tieVoid — 2026-12-03 전에 «동수 무효»로 닫은 옛 낮(되읽기만)
+    var q = D.mq || [], tie = (D.mtie || []).length > 1 ? D.mtie : null;
+    var step = q.length ? (D.mstep === 'vote' ? 'vote' : 'defense') : (D.noms.length || M.executed ? 'result' : (D.mstep === 'pick' || tie ? 'pick' : 'talk'));
     var who = q.length ? seatLabel(q[0]) : null, p = who ? seatNo(who.number) + ' ' + who.name : '';
-    /* 판사가 살아 있으면 판사만 손을 든다 — «찬성하시는 분은 손을 들어 주세요»를 그대로 읽으면 모두가 든다(2026-11-26 빈틈 점검). 첫 낮 토론 앞엔 판사 공개(직업 글 «첫 낮에 판사임을 공개하고 확인받습니다») */
-    var judged = voterCount() < M.alive, line = step === 'result' ? null : SAY('mt.day.line.' + (step === 'vote' && judged ? 'voteJudge' : step), { p: p });
+    /* 찬반(2026-12-03 햇살님 결정 1·2) — 투표권자(판사가 살아 있으면 판사만, eligibleVoters)의 과반 floor(n/2)+1 이 찬성하면 처형. 후보도 투표권자에 든다.
+       판사만 찬반이면 과반도 살아 있는 판사 기준(가정 — 2026-12-03 보고에 밝힘). 첫 낮 토론 앞엔 판사 공개(직업 글 «첫 낮에 판사임을 공개하고 확인받습니다») */
+    var ev = eligibleVoters(), need = mafiaNeed(ev.length), judged = ev.length < M.alive;
+    var key = step === 'vote' && judged ? 'voteJudge' : step === 'pick' && tie ? 'repick' : step;
+    var line = step === 'result' ? null : SAY('mt.day.line.' + key, { p: p, n: need });
     if (step === 'talk' && judged && M.dayN === 1) line = SAY('mt.day.line.judgeReveal') + ' ' + line;
-    /* 원작 — 첫 낮에 용의자가 한 명뿐이면 재판이 열리지 않고 아무도 처형되지 않는다(docs/원작룰/오리지널마피아.md). 막지도 알리지도 않던 것(빈틈 2026-11-26) */
-    var single1 = M.dayN === 1 && q.length === 1 && step === 'defense';   // 진행자가 일부러 찬반으로 넘기면 찬반 할 말 그대로
-    if (single1) line = SAY('mt.day.line.firstDaySingle', { p: p });
     return { step: step, steps: ['talk', 'pick', 'defense', 'vote', 'result'].map(function (k) { return { k: k, label: SAY('mt.day.step.' + k) }; }),
-      line: line, judged: judged, who: who, left: Math.max(0, q.length - 1), defenseSec: 30, noTrial: single1 };
+      line: line, judged: judged, who: who, tie: tie ? tie.map(seatLabel) : null,   // tie — 동률자(이 사람들만 두고 다시 동시 지목, 결정 3)
+      voters: ev.map(function (o) { return seatLabel(o.i); }), need: need };   // 찬반 — 문질러 고를 투표권자 · 과반 수(결정 4)
   }
+  function mafiaNeed(n) { return Math.floor(n / 2) + 1; }   // 과반 — 7명이면 4, 6명이면 4(절반 3은 처형 아님). 범용 문턱(게임룰-014, ceil)과 다르다
+  /* 찬반 결과 한 줄(큰 화면) — 처형·살림 지명 줄에 남긴 찬성 수·투표권자·과반 */
+  function mafiaTally(o) { return o && typeof o.yes === 'number' ? { yes: o.yes, of: o.alive || 0, need: o.need || 0, judges: !!o.judged } : null; }
   /* 낮 하단 주 행동 — 지금 낮의 다음 할 일 하나(2026-11-02 햇살님 B-2 «실수할 수 없는 리듬과 유도»). 밤 카드 primaryTitle 과 같은 자리.
      순서: 아침 발표 → (처형했으면) 처형 결과 발표 → 오늘 처형이 끝났으면 밤 → 처형하면 판 끝 → 동수 미정이면 규칙(처형 없음) → 단독 최다·문턱 넘음이면 처형 → 밤.
      판 끝(verdict end)은 화면이 «결과 확인하고 저장»으로 따로 본다. 확실하지 않은 건 «밤으로» — 코어가 미처리 처형을 다시 묻는다(token night) */
@@ -947,7 +953,6 @@ var NativeCore = (function () {
     if (unsaid) return { kind: 'announceExec', title: SAY('ms.btn.announced'), cmd: 'day.announceExec', k: unsaid.k };
     if (M.executed || (M.mafia && M.tieVoid)) return { kind: 'night', title: SAY('ui.toNight'), cmd: 'phase.enterNight' };
     if (M.mday && M.mday.step !== 'result') { var ms = M.mday.step;
-      if (M.mday.noTrial) return D.noExec ? { kind: 'night', title: SAY('ui.toNight'), cmd: 'phase.enterNight' } : { kind: 'noExec', title: SAY('rpl.h.dayNone'), cmd: 'day.noExec' };   // 첫 낮 단독 용의자 — 재판 없이 처형 없음
       if (ms === 'talk') return { kind: 'mTalk', title: SAY('mt.day.btn.pick'), cmd: 'day.mStep', how: 'pick' };
       if (ms === 'pick') return { kind: 'mPick', title: SAY('mt.day.btn.choose'), cmd: 'day.mPick' };   // 화면이 지목받은 사람 고르기를 연다
       if (ms === 'defense') return { kind: 'mDefense', title: SAY('mt.day.btn.vote'), cmd: 'day.mStep', how: 'vote' };
@@ -1045,12 +1050,14 @@ var NativeCore = (function () {
     if (announced && scene !== 'execution' && exk >= 0) { var exo = exs[exk]; scene = (exo.v || 0) > 0 ? 'confirmed' : 'nomination';
       nom = { byId: exo.by === null || exo.by === undefined ? null : sid(exo.by), targetId: sid(exo.t), kind: 'exile' }; }
     /* 오리지널 마피아 낮 걸음(2026-11-25) — 지목 · 최후 변론 · 찬반 · 살림을 화면에. 표 문턱이 없는 계열이라 «필요 N표»는 안 보낸다(살린 뒤 «지명 · 필요 N표»가 뜨던 것) */
-    var mstep = null, om = isDay && announced && hubRep() === 'mafia';
+    var mstep = null, mtally = null, mtie = null, om = isDay && announced && hubRep() === 'mafia';
     if (om && scene !== 'execution') { var mq = D.mq || [], sv = noms.filter(function (o) { return o.saved && !o.done; }).pop();
       if (mq.length) { scene = 'nomination'; nom = { byId: null, targetId: sid(mq[0]) }; mstep = D.mstep === 'vote' ? 'vote' : 'defense'; }
-      else if (sv) { scene = 'nomination'; nom = { byId: null, targetId: sid(sv.t) }; mstep = 'saved'; }
-      else if (D.tieVoid) { scene = 'discussion'; nom = null; mstep = 'tieVoid'; }
+      else if (sv) { scene = 'nomination'; nom = { byId: null, targetId: sid(sv.t) }; mstep = 'saved'; mtally = mafiaTally(sv); }
+      else if (D.tieVoid) { scene = 'discussion'; nom = null; mstep = 'tieVoid'; }   // 2026-12-03 전 옛 낮
+      else if ((D.mtie || []).length > 1) { scene = 'discussion'; mstep = 'repick'; mtie = D.mtie.map(sid); }   // 동률 — 이 사람들만 두고 다시 지목(결정 3)
       else if (D.mstep === 'pick') { scene = 'discussion'; mstep = 'pick'; } }
+    if (om && scene === 'execution' && execd) mtally = mafiaTally(execd);   // 처형 — 찬반 비율도(결정 6)
     var results = om ? [] : nom ? noms.filter(function (o) { return o.need !== undefined && !o.done; }).map(function (o) {
       var v = o.v || 0, lead = G.leaders.indexOf(o) >= 0;
       return { id: 'n' + (noms.indexOf(o) + 1), targetId: sid(o.t), votes: v, neededVotes: o.need,
@@ -1089,7 +1096,7 @@ var NativeCore = (function () {
     var body = { schema: 1, gameEpoch: P.epoch, handoff: turn, dayNumber: isDay ? dayNo(n) : null, nightNumber: began && !ended && !isDay ? n : null,
       scene: scene, waiting: waiting, join: !waiting && !ended && tvp && tvp.code && pot0 ? tvp.code : null,   /* 진행 내내 구석 QR(2026-11-15 햇살님 «처음 들어오고 닫아 버리는 경우» — 찍으면 체크인·«지금 판» 다시) */
       shape: state.layout === 'rect' ? 'rect' : 'round', seats: seats, board: pubBoard(), initialComposition: P.comp || null, timer: timer, nomination: nom,
-      neededVotes: nom && !om ? (nom.kind === 'exile' ? exNeed : G.need) : null, results: results, execution: exec, mafiaStep: mstep,   /* mafiaStep — pick·defense·vote·saved·tieVoid(오리지널 마피아 낮 걸음) */
+      neededVotes: nom && !om ? (nom.kind === 'exile' ? exNeed : G.need) : null, results: results, execution: exec, mafiaStep: mstep, mafiaTally: mtally, mafiaTie: mtie,   /* mafiaStep — pick·repick·defense·vote·saved·tieVoid(옛 낮)(오리지널 마피아 낮 걸음) · mafiaTally 찬반 비율 {yes 찬성·of 투표권자·need 과반·judges 판사만} · mafiaTie 동률자 */
       morningAnnouncement: morning, pastExecutions: past, nominationUsage: usage, ending: ending,
       seatSwap: state.seatSwapShow ? { id: 'w' + state.seatSwapShow.id, a: sid(state.seatSwapShow.a), b: sid(state.seatSwapShow.b), names: state.seatSwapShow.names } : null,   /* 방랑마술사 자리 바뀜 — 바뀌기 전 이름(2026-11-20) */
       duel: (state.special || {}).duel ? { id: 'g' + state.special.duel.n, pool: state.special.duel.pool.map(sid), died: (state.special.duel.died || []).map(sid), result: state.special.duel.result || null } : null,   /* 걀레른 파국·결전 */
@@ -1770,27 +1777,40 @@ var NativeCore = (function () {
        지명 줄 하나를 만들고(지명자 없음) 죽이면 처형(표 문턱 없이), 살리면 그 줄에 «살림». 동수는 그 자리에서 무효·둘 다 찬반·다시 지목.
        ponytail: 살림은 판 기록 사건을 따로 안 남긴다(지명 사건만) — 복기에서 «살림»을 보이고 싶어지면 그때 */
     'day.verdict': function (p) { if (hubRep() !== 'mafia') return rej('notAllowedInPhase', 'originalMafiaOnly');
-      if (typeof p.kill !== 'boolean') return rejected('invalidSelection');
+      /* 찬반(2026-12-03 햇살님 결정 4 «시계탑처럼 찬성인 사람을 문질러 누르기») — 진행자가 찬성한 사람(voters)을 고르면 코어가 세어 과반이면 처형, 아니면 살림 */
+      if (!Array.isArray(p.voters)) return rejected('invalidSelection');
+      var ev = eligibleVoters().map(function (o) { return o.i; }), sel = p.voters.map(Number);
+      if (sel.some(function (i, j) { return ev.indexOf(i) < 0 || sel.indexOf(i) !== j; })) return rej('invalidSelection', 'cannotVote');
+      var need = mafiaNeed(ev.length), kill = sel.length >= need, judged = ev.length < state.seats.filter(function (x) { return x.char && !pubDead(x) && CMAP()[x.char].team !== 'host'; }).length;
       var r0 = (function () {
       var r = COMMANDS['day.nominate']({ target: p.target, ok_shield: p.ok_shield, decline_shield: p.decline_shield }); if (r) return r;
-      var D = dayRec(), k = D.noms.length - 1;
-      if (!p.kill) { D.noms[k].saved = true; save(); var x = narrPick('exec.survived'); if (x) speak(x.say, 'exec', 'tieNone', [{ clip: x.clip, say: x.say }]); return null; }   // 마피아 «살린다» — 공개 결과라 읽어도 된다
+      var D = dayRec(), k = D.noms.length - 1, n = D.noms[k];
+      n.voters = sel.slice(); n.yes = sel.length; n.need = need; n.alive = ev.length; if (judged) n.judged = true;   // 표 v 는 처형할 때만 — 살린 줄에 표가 남으면 처형 가정(pendingResult)·문턱(execGate)이 그 줄을 처형 후보로 읽는다
+      logEvent('투표', { 대상: state.seats[n.t].name || ('좌석 ' + (n.t + 1)), 대상seat: n.t + 1, 표: sel.length, 투표자: sel.map(function (x) { return state.seats[x].name || ('좌석 ' + (x + 1)); }), 투표자seats: sel.map(function (x) { return x + 1; }) });
+      if (!kill) { n.saved = true; save(); var x = narrPick('exec.survived'); if (x) speak(x.say, 'exec', 'tieNone', [{ clip: x.clip, say: x.say }]); return null; }   // 과반 못 넘음 = 살림 — 공개 결과라 읽어도 된다
+      n.v = sel.length;
       return COMMANDS['day.execute'](Object.assign({}, p, { k: k, ok_execGate: true })); })(); if (r0) return r0;
-      var D0 = dayRec(), q0 = (D0.mq || []).filter(function (i) { return i !== +p.target; });   // 찬반 줄에서 빼고, 남았으면 다음 사람 최후 변론으로
-      if (q0.length && !(D0.noms || []).some(function (o) { return o.done; })) { D0.mq = q0; D0.mstep = 'defense'; } else { delete D0.mq; delete D0.mstep; }
+      var D0 = dayRec(); delete D0.mq; delete D0.mstep; delete D0.mtie; delete D0.mtieH; delete D0.mtieFrom;
       save(); return null; },
     /* 마피아 낮 걸음(2026-11-25) — 걸음만 옮긴다(판정은 day.verdict). 되돌리기도 이 둘로 */
     'day.mStep': function (p) { if (hubRep() !== 'mafia') return rej('notAllowedInPhase', 'originalMafiaOnly'); if (state.phase !== 'day' || !dayRec().announced) return rej('notAllowedInPhase', 'notDay');
       var D = dayRec(), how = p && p.how, q = D.mq || [];
-      if (how === 'talk' || how === 'pick') { if (q.length) return rej('invalidSelection', 'pickOne'); if (how === 'talk') delete D.mstep; else D.mstep = 'pick'; save(); return null; }
+      if (how === 'talk' || how === 'pick') { if (q.length || (how === 'talk' && D.mtie)) return rej('invalidSelection', 'pickOne'); if (how === 'talk') delete D.mstep; else D.mstep = 'pick'; save(); return null; }
       if (how === 'defense' || how === 'vote') { if (!q.length) return rej('invalidSelection', 'pickOne'); D.mstep = how; save(); return null; }
       return rejected('invalidSelection'); },
     'day.mPick': function (p) { if (hubRep() !== 'mafia') return rej('notAllowedInPhase', 'originalMafiaOnly'); if (state.phase !== 'day' || !dayRec().announced) return rej('notAllowedInPhase', 'notDay');
       var D = dayRec();
-      if (p && p.how === 'undo') { if (!(D.mq || []).length) return rej('invalidSelection', 'noDecisionToUndo'); delete D.mq; D.mstep = 'pick'; save(); return null; }
-      var t = ((p && p.targets) || []).map(Number), m = day();
-      if (!t.length || t.length > 2 || t[0] === t[1] || !t.every(function (i) { return m.targets.some(function (x) { return x.index === i; }); })) return rej('invalidSelection', 'pickOne');
-      D.mq = t; D.mstep = 'defense'; if (D.noExec) delete D.noExec; save(); return null; },
+      if (p && p.how === 'undo') {   // 후보를 고른 것 → 그 전 동률(있으면)로 · 동률 → 그 전 동률(없으면 동률 전 지목)으로
+        if ((D.mq || []).length) { delete D.mq; if (D.mtieFrom) D.mtie = D.mtieFrom; delete D.mtieFrom; D.mstep = 'pick'; save(); return null; }
+        if (D.mtie) { var hb = D.mtieH || []; if (hb.length) D.mtie = hb.pop(); else delete D.mtie; if (!hb.length) delete D.mtieH; D.mstep = 'pick'; save(); return null; }
+        return rej('invalidSelection', 'noDecisionToUndo'); }
+      if ((D.mq || []).length) return rej('invalidSelection', 'pickOne');
+      var t = ((p && p.targets) || []).map(Number), m = day(), tie0 = D.mtie || null;
+      /* 동시 지목에서 가장 많이 지목받은 사람(들). 둘 이상이면 동률 — 그 사람들만 두고 다시 동시 지목(2026-12-03 햇살님 결정 3, 셋 이상도 같음). 다시 지목 중이면 동률자 안에서만 */
+      if (!t.length || t.some(function (i, j) { return t.indexOf(i) !== j || !m.targets.some(function (x) { return x.index === i; }) || (tie0 && tie0.indexOf(i) < 0); })) return rej('invalidSelection', 'pickOne');
+      if (D.noExec) delete D.noExec;
+      if (t.length > 1) { if (tie0) (D.mtieH = D.mtieH || []).push(tie0); D.mtie = t; D.mstep = 'pick'; save(); var xt = narrPick('tie.repick'); if (xt) speak(xt.say, 'day', 'tieNone', [{ clip: xt.clip, say: xt.say }]); return null; }
+      D.mq = t; if (tie0) D.mtieFrom = tie0; delete D.mtie; D.mstep = 'defense'; save(); return null; },
     'day.nomRemove': function (p) { var k = +p.k, n = dayRec().noms[k]; if (!n) return rej('invalidSelection', 'nominationNotFound'); if (n.done) return rej('notAllowedInPhase', 'cannotDeleteExecuted'); dayNomRemove(k); return null; },   // 잘못 넣은 지명 지우기(2026-10-05) — 유령표는 돌려준다
     'day.verdictUndo': function (p) { var n = dayRec().noms[+p.k]; if (!n || n.done || !n.saved) return rej('invalidSelection', 'noResultToUndo'); var t = n.t; dayNomRemove(+p.k); var D = dayRec(); D.mq = [t].concat((D.mq || []).filter(function (i) { return i !== t; })); D.mstep = 'vote'; save(); return null; },   // 살림 되돌리기 — 그 사람 찬반으로(2026-11-25 걸음)
     /* 저주의 그릇 — 낮에 직업 이름을 말함(취소) · 걀레른 결전 확정(2026-11-20, core/바뀐능력.js) */
@@ -1806,10 +1826,6 @@ var NativeCore = (function () {
       if (p.how === 'revote') { ks.forEach(function (k) { dayVotersClear(k); }); return null; }   // 동수인 둘의 표를 비운다 — 진행자가 각각 다시 «투표»
       if (p.how === 'renominate') { ks.forEach(function (k) { dayNomRemove(k); }); return null; }   // 동수인 지명을 걷는다 — 다시 지명할 수 있다
       return rejected('invalidSelection'); },
-    'day.tieVoid': function (p) { if (hubRep() !== 'mafia') return rej('notAllowedInPhase', 'originalMafiaOnly');
-      var t = (p.targets || []).map(Number), m = day();
-      if (t.length !== 2 || t[0] === t[1] || !t.every(function (i) { return m.targets.some(function (x) { return x.index === i; }); })) return rej('invalidSelection', 'pickTiedTwo');
-      dayRec().tieVoid = t; save(); var x = narrPick('tie.none'); if (x) speak(x.say, 'day', 'tieNone', [{ clip: x.clip, say: x.say }]); return null; },
     'day.tieVoidUndo': function () { var D = dayRec(); if (!D.tieVoid) return rej('invalidSelection', 'noResultToUndo'); delete D.tieVoid; save(); return null; },
     'day.vote': function (p) { var D = dayRec(), k = +p.k, n = D.noms[k]; if (!n || n.done) return rej('invalidSelection', 'noNominationToVote');
       var ok = {}; voters(k).forEach(function (v) { ok[v.index] = 1; }); var sel = (p.voters || []).map(Number);
