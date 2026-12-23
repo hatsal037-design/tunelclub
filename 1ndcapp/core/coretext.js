@@ -22,7 +22,8 @@
     function tr(s) {
       if (typeof s !== 'string' || !/[가-힣]/.test(s)) return s;
       if (memo[s] != null) return memo[s];
-      var w = whole(s), out = w != null ? w : s.split(/((?<=[.!?])\s+|\n+|\s+·\s+)/).map(function (seg, i) { if (i % 2) return seg; var x = whole(seg); return x != null ? x : seg; }).join('');
+      var w = whole(s), out = w != null ? w : s.split(/(\n+)/).map(function (ln, j) { if (j % 2) return ln; var y = whole(ln);   /* 줄 통째로 먼저 — 능력 글처럼 여러 문장이 한 열쇠인 것이 «능력\n\n진행: …» 안에 들어 있어도 찾는다(2026-12-23) */
+        return y != null ? y : ln.split(/((?<=[.!?])\s+|\s+·\s+)/).map(function (seg, i) { if (i % 2) return seg; var x = whole(seg); return x != null ? x : seg; }).join(''); }).join('');
       return (memo[s] = out);
     }
     return tr;

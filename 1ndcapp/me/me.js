@@ -12,9 +12,9 @@ import { APC, APF, CUR, SIDEC, josa, ico, geo } from '../js/screen_v5.js';   // 
 const URL_ = 'https://yguvfogtzazoawtclqvf.supabase.co', KEY = 'sb_publishable_KeezD9hmEnxSTEWA_w8x-A_Tgk3roUf';
 const sb = window.supabase.createClient(URL_, KEY);
 const P = window.Participant.create({ net: async (fn, args) => { const { data, error } = await sb.schema('dangsan').rpc(fn, args || {}); if (error) throw error; return data; } });
-let ko = {}, dict = {}, DATA = null;   /* DATA — 게임 자료 영어(한국어 원문 → 영어, i18n/data/en.json). 없으면 한국어 그대로 */
+let ko = {}, dict = {}, DATA = null, dataTr = null;   /* DATA — 게임 자료 영어(한국어 원문 → 영어, i18n/data/en.json). 없으면 한국어 그대로 */
 const T = (k, v) => window.Participant.text(dict, k, v, ko);
-const D = t => (DATA && t && DATA[t]) || t;
+const D = t => (t && dataTr ? dataTr(t) : t);   // 게임 자료 글 — 앱(CoreText)과 같은 사전으로. 자료 사전만 보던 때는 편 이름 «마을주민(선)»·«준비 중» 판 이름이 한국어로 남았다(2026-12-23)
 const tr = t => !!(DATA && t && DATA[t]);
 const rows = r => Array.isArray(r) ? r : (r && (r.rows || r.value)) || [];   // 모듈이 state 에 담고 배열을 그대로 돌려주는 것(joined·inbox·notices)도 — 예전엔 늘 빈 목록(반증 검토 2026-10-25)
 const msgOf = r => r && !r.ok ? (r.code === 'legacy' ? r.legacy : T('err.' + r.code)) : null;
@@ -440,7 +440,7 @@ function LibraryTab() {
   return html`<${Page} ...${useShell()}>
     <${LargeTitle}>${T('tab.library')}<//>
     <${Loading} v=${L}>${L && html`
-      <div style="padding:0 16px 12px"><${Segmented} options=${L.hubs.map(h => [h.name, T(hubKo[h.name] || h.name)])} value=${hub} onChange=${v => { setHub(v); setQ(''); }} /></div>
+      <div style="padding:0 16px 12px"><${Segmented} options=${L.hubs.map(h => [h.name, hubKo[h.name] ? T(hubKo[h.name]) : D(h.name)])} value=${hub} onChange=${v => { setHub(v); setQ(''); }} /></div>
       <div style="padding:0 16px 12px"><${Search} value=${q} onInput=${setQ} placeholder=${T('lib.search')} /></div>
       <${Section}>${modes.map(m => html`<${Row} chevron onClick=${() => nav.push(html`<${ModeView} id=${m.id} />`)}><${RowLabel} title=${m.parent && !q ? '  ' + D(m.name) : D(m.name)} text=${[m.players && T('lib.players', { r: m.players.replace('명', '') }), T('lib.roles_n', { n: m.roles })].filter(Boolean).join(' · ')} /><//>`)}<//>
       <${Ad} />`}<//>
@@ -875,10 +875,10 @@ async function setLang(account) {
   P.eggLang(l).catch(() => {});   // 숨은 장치 «바벨탑» — 언어를 10개 다 바꿔 보면
   DATA = l === 'ko' ? null : await fetch(`i18n/data/${l}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
   /* 이번 판 안내(섀도 루트) — 진행 화면과 같은 사전(코어 글 틀 + 게임 자료)으로 (2026-10-24) */
-  if (l === 'ko') setBriefTr(null);
+  if (l === 'ko') { dataTr = null; setBriefTr(null); }
   else { const C = await fetch(`i18n/data/코어_${l}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     if (!window.CoreText) await new Promise(r => { const s = document.createElement('script'); s.src = 'core/coretext.js'; s.onload = r; s.onerror = r; document.head.appendChild(s); });
-    setBriefTr(window.CoreText ? window.CoreText.make(C, DATA || {}) : (t => C[t] || (DATA && DATA[t]) || t)); }
+    dataTr = window.CoreText ? window.CoreText.make(C, DATA || {}) : (t => C[t] || (DATA && DATA[t]) || t); setBriefTr(dataTr); }
   document.documentElement.lang = l;
   window.Postcard.setText(dict, ko, DATA || {}, l);   // 장 그리기 엔진도 같은 말로
   window.Postcard.setTitles(l === 'ko' ? {} : await fetch(`i18n/titles/${l}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));   // 칭호 이름(2026-10-07)
