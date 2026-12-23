@@ -486,7 +486,7 @@ function draw() {
   const night = p.scene === 'night'; tv.classList.toggle('night', night); tv.classList.toggle('round', p.shape !== 'rect'); $('legend').hidden = !p.seats.some(s => s.dead && s.ghost);
   $('phase').textContent = p.scene === 'prep' ? '준비' : p.scene === 'ended' ? '게임 종료' : night ? (p.nightNumber === 1 ? '첫밤' : '밤 ' + p.nightNumber) : (p.dayNumber == null ? '낮' : '낮 ' + p.dayNumber) + (p.scene === 'dawn' ? ' · 아침 발표' : ' · ' + SCENE[p.scene]);
   if(p.scene==='ended' && p.shape==='rect' && p.ending?.winnerLabel) $('phase').textContent+=' · '+p.ending.winnerLabel;
-  $('composition').textContent = p.initialComposition && !night ? '처음 구성  선 ' + p.initialComposition.good + ' · 악 ' + p.initialComposition.evil : '';
+  $('composition').textContent = p.initialComposition && !night ? '처음 구성  선 ' + (p.initialComposition.goodText || p.initialComposition.good) + ' · 악 ' + (p.initialComposition.evilText || p.initialComposition.evil) : '';
   const name = id => { const s = p.seats.find(s => s.id === id); return s ? s.name || s.number + '번' : ''; };
   $('ribbon').innerHTML = (p.results || []).map(r => '<div class="result ' + (r.status === 'leading' ? 'lead' : '') + '"><span>' + esc(name(r.targetId)) + '</span><strong>' + r.votes + '<small>표</small></strong>' + (r.status === 'leading' ? '<span class="stamp" aria-label="유력 — 기준을 채운 단독 최다">유력</span>' : '<small>' + ({ below: '기준 미달', qualified: '기준 충족', tied: '공동 최다' })[r.status] + '</small>') + '</div>').join('');
   const a = $('arena'), W = a.clientWidth, H = a.clientHeight, n = p.seats.length;

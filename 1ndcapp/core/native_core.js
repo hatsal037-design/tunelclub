@@ -503,6 +503,9 @@ var NativeCore = (function () {
 
   /* P04 넘기기 — 진행자 목록(누구까지 넘겼나)과 참가자 한 사람 몫의 공개 모델을 나눈다(03 §5).
      공개 모델엔 그 사람이 볼 카드만 — 취객류는 가짜 카드(state.fakes). 진짜 직업·다른 사람 정보는 넣지 않는다 */
+  /* 하수인이 늦게 느는 악마(composeRules.slowMinion — 양크르)가 나올 수 있는 판은 악의 수를 그대로 말하면 어느 악마인지 샌다. 두 경우가 갈리는 인원이면 «2~3»으로 (2026-12-23, 구현점검_결정_v1.md 22번) */
+  function compRange(n, evil) { var s = (ED().composeRules || {}).slowMinion, t = s ? teamSetup(n) : null; if (!t) return {}; var lo = Math.min(t.m, s.at.filter(function (x) { return n >= x; }).length) + t.d, hi = t.m + t.d;
+    return lo < hi && evil >= lo && evil <= hi ? { evilText: lo + '~' + hi, goodText: (n - hi) + '~' + (n - lo) } : {}; }
   function handoffOrder() { var cm = CMAP(); return state.seats.map(function (s, i) { return s.char && cm[s.char].team !== 'host' ? i : -1; }).filter(function (i) { return i >= 0; }); }
   function handoff() {
     var cm = CMAP(), order = handoffOrder(), pos = typeof state.rvPos === 'number' ? state.rvPos : -1;
@@ -520,7 +523,7 @@ var NativeCore = (function () {
           r.good = r.town = k.good; r.outsider = 0; r.evil = r.demon = k.evil; r.minion = 0; r.other = k.other;
           r.labels.good = OM_SIDE3_KO.good; r.labels.evil = OM_SIDE3_KO.evil; r.labels.other = OM_SIDE3_KO.other;
         }
-        return r;
+        return Object.assign(r, compRange(total, r.evil));
       } catch (e) { 드러냄('native_core.handoff', e); return null; } })() };
   }
   function handoffPublic(arg) {
@@ -1063,10 +1066,13 @@ var NativeCore = (function () {
       else if ((D.mtie || []).length > 1) { scene = 'discussion'; mstep = 'repick'; mtie = D.mtie.map(sid); }   // 동률 — 이 사람들만 두고 다시 지목(결정 3)
       else if (D.mstep === 'pick') { scene = 'discussion'; mstep = 'pick'; } }
     if (om && scene === 'execution' && execd) mtally = mafiaTally(execd);   // 처형 — 찬반 비율도(결정 6)
+    /* 양손잡이·양크르의 둘째 표(sec)는 처형하기 전까지 드러내지 않는다 — 손 든 사람 수로 세고, 앞선 사람·문턱도 그 수로(결정 19번) */
+    var shownVotes = function (o) { return Math.max(0, (o.v || 0) - (o.sec || 0)); }, secret = noms.some(function (o) { return o.sec && !o.done; }), leaders = G ? G.leaders : [];
+    if (secret) { var open = noms.filter(function (o) { return o.need !== undefined && !o.done; }), top = Math.max.apply(null, open.map(shownVotes)); leaders = open.filter(function (o) { return shownVotes(o) === top; }); }
     var results = om ? [] : nom ? noms.filter(function (o) { return o.need !== undefined && !o.done; }).map(function (o) {
-      var v = o.v || 0, lead = G.leaders.indexOf(o) >= 0;
+      var v = shownVotes(o), lead = leaders.indexOf(o) >= 0;
       return { id: 'n' + (noms.indexOf(o) + 1), targetId: sid(o.t), votes: v, neededVotes: o.need,
-        status: lead && G.leaders.length > 1 && v >= G.need ? 'tied' : lead && G.ok ? 'leading' : v >= G.need ? 'qualified' : 'below' }; }) : [];
+        status: lead && leaders.length > 1 && v >= G.need ? 'tied' : lead && (secret ? v >= G.need : G.ok) ? 'leading' : v >= G.need ? 'qualified' : 'below' }; }) : [];
     if (exk >= 0 && nom && nom.kind === 'exile') results = [{ id: 'e' + (exk + 1), targetId: sid(exs[exk].t), votes: exs[exk].v || 0, neededVotes: exNeed, status: (exs[exk].v || 0) >= exNeed ? 'qualified' : 'below' }];   /* 추방 줄 — 문턱은 전원의 절반 */
     if (!isDay) P.timer = null;   // 화면 쪽 타이머(display.setTimer)는 그 낮에만
     var timer = null; if (scene === 'discussion' && P.timer) { timer = Object.assign({}, P.timer); delete timer.n; }   // n(그날)은 음악 판정용 — 화면엔 안 보낸다
@@ -1117,7 +1123,7 @@ var NativeCore = (function () {
         if (!(k < n || ended || (isDay && announced))) continue;
         var dk = days2[k] || {}, nm2 = dk.noms || [], ev2 = [];
         if (k === n && isDay) nm2.forEach(function (o, j) { if (o.done) return; if (o.saved) { ev2.push({ what: 'survived', targetId: sid(o.t), byId: null, votes: null, need: null }); return; }   /* 마피아 «살린다» — 지명 대신 살았어요(2026-11-25) */ var open = j === vo || o.need === undefined;   // 집계 중·지명만 한 것은 숫자 없이
-          ev2.push({ what: 'nom', targetId: sid(o.t), byId: o.by === null || o.by === undefined ? null : sid(o.by), votes: open ? null : (o.v || 0), need: open ? null : o.need }); });
+          ev2.push({ what: 'nom', targetId: sid(o.t), byId: o.by === null || o.by === undefined ? null : sid(o.by), votes: open ? null : shownVotes(o), need: open ? null : o.need }); });
         (dk.exiles || []).forEach(function (e) { if (e.done) ev2.push({ what: 'exile', targetId: sid(e.t), byId: null, votes: null, need: null });   /* 추방됨(여행자) — 지난 낮 것도 남는다 */
           else if (k === n && isDay) ev2.push({ what: 'exileNom', targetId: sid(e.t), byId: e.by === null || e.by === undefined ? null : sid(e.by), votes: (e.v || 0) > 0 ? e.v : null, need: (e.v || 0) > 0 ? exileNeed() : null }); });
         var e2 = execOf(k); if (e2) ev2.push({ what: e2.died ? 'exec' : 'survived', targetId: sid(e2.t), byId: null, votes: null, need: null });
@@ -1732,7 +1738,7 @@ var NativeCore = (function () {
       var P = pubState(pubEpoch()), c = { good: 0, evil: 0 };
       ((state.log && state.log.players) || []).forEach(function (p) { if (p.team === 'town' || p.team === 'outsider') c.good++; else if (['minion', 'demon', 'mafia'].indexOf(p.team) >= 0) c.evil++; else if (p.team === 'neutral') c.other = (c.other || 0) + 1; });
       if (isOmMode()) { c.goodKo = OM_SIDE3_KO.good; c.evilKo = OM_SIDE3_KO.evil; c.otherKo = OM_SIDE3_KO.other; }   // 오리지널 — «선 n · 악 n» 대신 «시민 편 (선) n · 범죄 조직 (악) n · 중립 n»
-      P.comp = c; pubSave(P); return null; },
+      P.comp = Object.assign(c, compRange(c.good + c.evil, c.evil)); pubSave(P); return null; },
     /* 큰 화면 — 토론 타이머가 코어(tm)가 아니라 화면 쪽에 있는 앱(웹·아이폰)이 시작·멈춤·재개·추가·끝·지움을 알린다. 허용한 칸만 받는다 */
     'display.leaveEnd': function () { if (firstNightBegun() && gameEnded()) localStorage.setItem(TVW_KEY, '1'); return null; },   // 결과 화면을 나가면(«오늘로 돌아가기») 큰 화면도 지난 판을 내린다 — 광장이 열려 있으면 대기, 없으면 빈 장면(2026-11-12 햇살님 «결과 화면 나가면 내림»)
     /* 마무리(2026-11-16 큰 화면 6단계) — 광장을 닫기 전 «오늘 즐거웠어요 + 오늘 결과». 끼울 자리 D. 도는 판이 있으면 못 띄운다 */
