@@ -18,14 +18,14 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <ul>
 <li>애플 로그인으로 내 기기들(Mac·아이폰·아이패드)과 이용권을 한 계정에 묶습니다. 이메일과 이름은 받지 않습니다.</li>
 <li>대화·화면·파일 등 내용은 내 기기들 사이에서 종단간 암호화되어 오갑니다. 서버는 내용을 읽을 수 없고 저장하지도 않습니다.</li>
-<li>워크스페이스로 다른 사람과 함께할 때는 내가 내놓은 세션과 내가 보낸 글만 그 사람에게 갑니다. 그 글은 받는 사람의 Mac 만 풀 수 있게 잠깁니다. 그 Mac 이 꺼져 있으면 서버가 잠긴 채로 최대 7일 맡아 둡니다.</li>
+<li>워크스페이스로 다른 사람과 함께할 때는 내가 내놓은 세션과 내가 보낸 글만 그 사람에게 갑니다. 그 글은 받는 사람의 Mac 만 풀 수 있게 잠깁니다. 그 Mac 이 꺼져 있으면 서버가 잠긴 채로 최대 7일 맡아 둡니다. 받은 글을 신고하면 그때 고른 글만 우리에게 옵니다.</li>
 <li>마스터 비밀번호는 서버로 가지 않습니다. 내 Mac 이 확인합니다.</li>
 <li>광고가 없고, 추적·분석 도구를 쓰지 않습니다.</li>
 </ul>
 <h2>1. 수집하지 않는 것</h2>
 <ul>
 <li>이메일·전화번호·주소 등 연락처, 애플 계정의 이름</li>
-<li>대화 내용, 터미널 화면, 전송 파일, 사진의 내용 — 기기 간 종단간 암호화로만 오가며 서버에 저장되지 않습니다(워크스페이스로 보낸 글을 잠긴 채 잠깐 맡아 두는 것은 2절)</li>
+<li>대화 내용, 터미널 화면, 전송 파일, 사진의 내용 — 기기 간 종단간 암호화로만 오가며 서버에 저장되지 않습니다(워크스페이스로 보낸 글을 잠긴 채 잠깐 맡아 두는 것과, 신고할 때 사용자가 골라 보낸 글은 2절)</li>
 <li>마스터 비밀번호와 그 흔적, 맥 로그인 비밀번호(서버로 가지 않습니다)</li>
 <li>Mac 의 컴퓨터 이름(주인 이름이 들어가곤 하는 이름) — 우리 서버로는 보내지 않습니다. 내 기기들이 내 Mac 을 찾도록 사용자 본인의 iCloud 에만 저장됩니다(5절)</li>
 <li>위치 정보, 광고 식별자, 이용 행태 분석</li>
@@ -51,9 +51,14 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <p>워크스페이스마다(만들거나 초대로 들어갔을 때만)</p>
 <ul>
 <li>명단: 워크스페이스 이름, 사람마다 보일 이름과 자격, 들어온 Mac 의 이름과 공개키, 초대와 변경 기록(누가 언제 했는지와 서명). 함께하는 사람과 초대 링크를 가진 사람이 받아 볼 수 있습니다</li>
-<li>그 Mac 이 어느 계정의 것인지 — 다른 사람에게는 보이지 않습니다</li>
+<li>그 Mac 이 어느 계정의 것인지 — 다른 사람에게는 보이지 않습니다. 나가거나 내보내진 뒤에도 30일 동안 둡니다(괴롭히고 바로 나간 사람도 신고할 수 있게)</li>
 <li>받는 Mac 이 꺼져 있을 때 맡아 두는 잠긴 글(최대 7일). 서버는 보낸 Mac 과 받는 Mac, 맡은 때와 크기만 알고 내용은 읽을 수 없습니다. 내놓은 세션의 이름과 소개도 이렇게 잠겨 오가 서버가 보지 못합니다</li>
 <li>들어오기를 청한 내 다른 Mac 의 이름과 공개키(최대 7일)</li>
+</ul>
+<p>신고마다(사용자가 «신고하기»를 눌렀을 때만)</p>
+<ul>
+<li>신고한 사람이 고른 글(다섯 개까지)과 덧붙인 말, 고른 이유, 워크스페이스의 이름과 번호, 신고한 사람과 신고된 사람의 보일 이름과 계정 번호, 신고한 때, 처리한 결과. 괴롭히거나 속이는 글을 살펴보고 조치하는 데만 씁니다</li>
+<li>살펴본 뒤 워크스페이스를 쓰지 못하게 한 계정에는 그 표시</li>
 </ul>
 <p>구매마다</p>
 <ul>
@@ -91,11 +96,13 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <li>처음 보내는 글, 처음 받는 글, 내보내는 답은 사용자가 내용을 보고 정합니다. 내가 보낸 물음의 답은 묻지 않고 그 세션에 들어오고, 사용자가 앞으로 묻지 않기로 한 두 세션 사이도 묻지 않고 오갑니다. 다만 묻지 않고 명령을 실행하도록 둔 세션에 들어오는 글은 답까지 모두 먼저 보여 드립니다.</li>
 <li>보낸 글은 받는 사람의 Mac 에 남고, 그 사람의 세션이 AI 도구라면 그 사람이 쓰는 AI 회사로도 갑니다. 보낸 뒤에는 우리가 지울 수 없습니다.</li>
 <li>초대 링크를 가진 사람은 들어오기 전에도 2절의 명단을 받아 볼 수 있습니다. 워크스페이스 이름, 사람들의 보일 이름과 자격, Mac 이름, 초대와 변경 기록이 들어 있습니다. 링크는 부를 사람에게만 보내 주세요.</li>
+<li>어떤 사람의 글을 받지 않기로 하면 그 사람의 글은 내 Mac 의 세션에 들어오지 않고, 내 세션도 그 사람에게 보이지 않습니다. 이 설정은 내 Mac 에만 적힙니다.</li>
+<li>신고: 워크스페이스의 글은 우리가 읽을 수 없으므로, 사용자가 신고할 때 고른 글과 2절에 적은 것만 우리에게 옵니다. 다른 글과 세션은 오지 않습니다. 살펴본 뒤 약관을 어긴 계정은 워크스페이스를 쓰지 못하게 할 수 있습니다.</li>
 </ul>
 <h2>3. 기기에 저장되는 것</h2>
 <ul>
 <li>아이폰·아이패드: 연결 키·기기 열쇠(이 기기 전용 키체인), 메인 기기라면 마스터 비밀번호 확인 정보(이 기기 전용), 대화 보관함·받은 파일·보내는 중인 글(기기 안에만, 백업 제외), 입력창에 쓰다 만 글(기기 안에 있고 기기 백업에 포함될 수 있음)</li>
-<li>Mac: 도우미 작동 기록, 터미널 명령 기록과 명령 결과 일부(명령당 16KB까지), 쓴 명령의 사용 기록, 연결을 허용한 기기 목록과 키, 마스터 비밀번호 확인 정보(키체인), 채팅과 세션끼리 주고받은 글의 기록, 폰·패드의 알림 주소, 들어 있는 워크스페이스의 명단과 내가 내놓은 세션, 조사함에 담은 것(웹 페이지의 제목·주소·값·사진과 메모). 모두 Mac 안에만 있고, 사용자가 보고 지울 수 있습니다</li>
+<li>Mac: 도우미 작동 기록, 터미널 명령 기록과 명령 결과 일부(명령당 16KB까지), 쓴 명령의 사용 기록, 연결을 허용한 기기 목록과 키, 마스터 비밀번호 확인 정보(키체인), 채팅과 세션끼리 주고받은 글의 기록, 폰·패드의 알림 주소, 들어 있는 워크스페이스의 명단과 내가 내놓은 세션, 워크스페이스에서 받은 글과 보낸 Mac 의 서명(최근 스무 개, 30일까지), 조사함에 담은 것(웹 페이지의 제목·주소·값·사진과 메모). 모두 Mac 안에만 있고, 사용자가 보고 지울 수 있습니다</li>
 <li>웹사이트 로그인: 사용자가 저장을 고른 것만 사용자의 iCloud 키체인에 둡니다. 사용자의 기기끼리만 함께 쓰고, 우리 서버로 오지 않습니다</li>
 </ul>
 <h2>4. 비밀번호</h2>
@@ -118,8 +125,9 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <li>계정 번호, 보일 이름, 이용권 정보, 애플 로그인 연결 토큰, 로그인한 기기 목록, 계정에 붙인 Mac 목록, 내 기기 목록: 계정을 지울 때까지. 지우기를 요청하면 24시간 뒤 지웁니다(9절).</li>
 <li>새 기기 추가 요청과 Mac 연결 코드는 10분, Mac 의 애플 로그인을 넘기는 임시 표는 5분, 계정 지우기 요청 기록은 24시간 뒤 지웁니다.</li>
 <li>Mac 마다(중계 방)의 기록: 계정을 지울 때까지. Mac 을 계정에서 빼면 계정의 번호와 이용권 만료 시각은 바로 지우고, 어느 계정과도 이어지지 않은 방 열쇠(공개키)만 남습니다. 하루 알림 발송 수는 그날이 지나면 새로 셉니다.</li>
-<li>워크스페이스의 명단: 주인이 워크스페이스를 닫을 때까지. 그 전에 나가거나 계정을 지우면 내 Mac 들은 바로 끊기지만, 명단의 변경 기록에는 그때 적은 보일 이름과 Mac 이름이 워크스페이스가 닫힐 때까지 남습니다. 닫은 뒤에는 그 번호를 다시 쓰지 못하게 하는 표시만 남습니다.</li>
+<li>워크스페이스의 명단: 주인이 워크스페이스를 닫거나, 드나들 수 있는 사람이 아무도 남지 않을 때까지. 그 전에 나가거나 계정을 지우면 내 Mac 들은 바로 끊기지만, 명단의 변경 기록에는 그때 적은 보일 이름과 Mac 이름이 워크스페이스가 닫힐 때까지 남습니다. 나가거나 내보내진 Mac 이 어느 계정의 것이었는지는 30일 뒤 지웁니다. 닫은 뒤에는 그 번호를 다시 쓰지 못하게 하는 표시만 남습니다.</li>
 <li>맡아 둔 잠긴 글: 전해지면 바로, 늦어도 7일 뒤 지웁니다. 들어오기를 청한 기록도 7일입니다.</li>
+<li>신고: 받은 날부터 1년 뒤 지웁니다. 워크스페이스를 쓰지 못하게 한 표시는 그것을 풀 때까지 남으며, 계정을 지웠다가 다시 만들어도 이어집니다.</li>
 <li>구매의 거래 번호: 계정을 지우면 계정과의 연결을 지웁니다. 환불된 구매는 다시 쓰이지 않게 거래 번호와 환불 표시를, 평생 이용권은 한정 수량을 세기 위해 거래 번호를 서비스를 운영하는 동안 계정과 분리해 보관합니다.</li>
 <li>법령이 따로 보관하라고 정한 기록이 생기면 그 기간 동안 보관합니다. 결제는 애플이 처리하므로 우리는 결제 수단 정보를 갖지 않습니다.</li>
 <li>파기 방법: 서버의 기록은 저장소에서 지워 되살릴 수 없게 합니다. 종이로 남기는 개인정보는 없습니다.</li>
@@ -145,7 +153,7 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <li>사용자는 언제든 자기 개인정보의 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다.</li>
 <li>앱에서 바로 할 수 있는 것: 내 기기 목록 보기(열람), 보일 이름과 기기·Mac 별명 고치기(정정), 기기 제거와 계정 지우기(삭제·처리정지).</li>
 <li>기기 제거: 내 기기 화면에서 기기를 제거하면 그 기기의 연결이 모든 Mac 에서 끊깁니다(마스터 비밀번호를 쓰는 계정은 메인 기기에서). Mac 은 그 Mac 의 도우미 설정에서도 계정에서 제거할 수 있습니다.</li>
-<li>계정 지우기: 앱 › 설정 › 내 계정(맨 위) › «계정 지우기». 요청 24시간 뒤 서버의 계정·보일 이름·이용권 정보·기기 목록·내 기기 목록·Mac 목록과 그 Mac 들의 중계 방 기록이 지워지고, 들어 있던 워크스페이스에서 내 Mac 들이 끊기며, 애플 로그인 연결도 끊깁니다. 계정과 분리된 채 남는 것은 6절에 적은 거래 번호와 환불 표시, 그리고 아직 닫히지 않은 워크스페이스의 명단 기록입니다. 24시간 동안 어느 신뢰하는 기기에서든 취소할 수 있습니다. 구독은 애플 설정에서 따로 해지해야 합니다.</li>
+<li>계정 지우기: 앱 › 설정 › 내 계정(맨 위) › «계정 지우기». 요청 24시간 뒤 서버의 계정·보일 이름·이용권 정보·기기 목록·내 기기 목록·Mac 목록과 그 Mac 들의 중계 방 기록이 지워지고, 들어 있던 워크스페이스에서 내 Mac 들이 끊기며, 애플 로그인 연결도 끊깁니다. 계정과 분리된 채 남는 것은 6절에 적은 거래 번호와 환불 표시, 아직 닫히지 않은 워크스페이스의 명단 기록, 1년이 지나지 않은 신고, 그리고 워크스페이스를 쓰지 못하게 한 계정이라면 그 표시입니다. 24시간 동안 어느 신뢰하는 기기에서든 취소할 수 있습니다. 구독은 애플 설정에서 따로 해지해야 합니다.</li>
 <li>그 밖의 요구는 아래 이메일로 보내 주세요. 법정 기간 안에 처리하고 결과를 알려 드립니다. 대리인(법정대리인이나 위임받은 사람)을 통해서도 요구할 수 있습니다.</li>
 <li>우리는 이름·이메일을 받지 않으므로, 요구할 때 본인 확인을 위해 앱의 계정 화면에 보이는 정보로 확인을 요청할 수 있습니다.</li>
 </ul>
@@ -172,14 +180,14 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <ul>
 <li>You sign in with Apple to keep your own devices (Macs, iPhone, iPad) and your pass under one account. We do not receive your email address or name.</li>
 <li>Content such as conversations, screens and files travels end-to-end encrypted between your own devices. The Server cannot read it and does not store it.</li>
-<li>When you work with other people in a workspace, only the sessions you share and the text you send reach them. That text is locked so that only the recipient's Mac can open it. If that Mac is off, the Server holds the locked text for up to 7 days.</li>
+<li>When you work with other people in a workspace, only the sessions you share and the text you send reach them. That text is locked so that only the recipient's Mac can open it. If that Mac is off, the Server holds the locked text for up to 7 days. If you report text you received, only the text you choose reaches us.</li>
 <li>Your master password never goes to the Server. Your own Mac checks it.</li>
 <li>There are no ads, and no tracking or analytics tools.</li>
 </ul>
 <h2>1. What we do not collect</h2>
 <ul>
 <li>Contact details such as email, phone number or address, and the name on your Apple Account</li>
-<li>The content of conversations, terminal screens, transferred files or photos — these travel only end-to-end encrypted between your devices and are not stored on the Server (for text sent to a workspace, held briefly while locked, see section 2)</li>
+<li>The content of conversations, terminal screens, transferred files or photos — these travel only end-to-end encrypted between your devices and are not stored on the Server (for text sent to a workspace, held briefly while locked, and text you choose to send in a report, see section 2)</li>
 <li>Your master password or anything derived from it, and your Mac login password (neither goes to the Server)</li>
 <li>Your Mac's computer name (which often contains the owner's name) — it is never sent to our Server; it is stored only in your own iCloud so your devices can find your Mac (section 5)</li>
 <li>Location, advertising identifiers, usage analytics</li>
@@ -205,9 +213,14 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <p>Per workspace (only if you create one or join by invitation)</p>
 <ul>
 <li>The member list: the workspace name, each person's display name and role, the names and public keys of the Macs that joined, and the record of invitations and changes (who did what and when, with signatures). The people in the workspace, and anyone with an invitation link, can receive it</li>
-<li>Which account each Mac belongs to — not shown to other people</li>
+<li>Which account each Mac belongs to — not shown to other people. Kept for 30 days after the Mac leaves or is removed, so that someone who harasses and leaves can still be reported</li>
 <li>Locked text held while the recipient's Mac is off (up to 7 days). The Server knows only which Mac sent it, which Mac it is for, when it arrived and its size, and cannot read it. The names and descriptions of shared sessions travel locked in the same way, so the Server does not see them</li>
 <li>The name and public key of another Mac of yours that asked to join (up to 7 days)</li>
+</ul>
+<p>Per report (only when you tap "Report")</p>
+<ul>
+<li>The text you chose (up to five items) and what you added, the reason you picked, the workspace's name and number, the display names and account numbers of the person reporting and the person reported, the time, and the outcome. Used only to look into harassing or deceptive text and act on it</li>
+<li>For an account we have blocked from workspaces after looking into a report, a mark saying so</li>
 </ul>
 <p>Per purchase</p>
 <ul>
@@ -245,11 +258,13 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <li>You see and decide on the first text you send, the first text you receive, and every answer that leaves. The answer to a question you sent goes straight into that session, and so does text between two sessions where you chose not to be asked again. If a session is set to run commands without asking, everything coming into it, answers included, is shown to you first.</li>
 <li>Text you send stays on the recipient's Mac, and if their session is an AI tool it also goes to the AI company they use. We cannot delete it once it is sent.</li>
 <li>Anyone with an invitation link can receive the member list described in section 2 even before joining: the workspace name, people's display names and roles, Mac names, and the record of invitations and changes. Send the link only to the person you are inviting.</li>
+<li>If you block a person, their text does not enter your Mac's sessions and your sessions are not shown to them. This choice is kept only on your Mac.</li>
+<li>Reports: we cannot read workspace text, so only the text you choose when you report, and what section 2 lists, reaches us. Other text and sessions do not. After looking into it, we may stop an account that broke the terms from using workspaces.</li>
 </ul>
 <h2>3. What is stored on your devices</h2>
 <ul>
 <li>iPhone/iPad: connection keys and device key (this-device-only Keychain), master password check data if the device is the main device (this device only), conversation archive, received files and messages being sent (on the device only, excluded from backup), and unsent drafts in the message field (on the device, may be included in device backups)</li>
-<li>Mac: Helper activity log, terminal command history with part of the output (up to 16 KB per command), command usage records, the list of devices you allowed and their keys, master password check data (Keychain), the record of chat and of text between sessions, the push addresses of your iPhone and iPad, the member lists of your workspaces and the sessions you share, and what you save to Research (page titles, addresses, prices, photos and your notes). All of this stays on the Mac, where you can view and delete it</li>
+<li>Mac: Helper activity log, terminal command history with part of the output (up to 16 KB per command), command usage records, the list of devices you allowed and their keys, master password check data (Keychain), the record of chat and of text between sessions, the push addresses of your iPhone and iPad, the member lists of your workspaces and the sessions you share, text received in workspaces with the sending Mac's signature (the latest twenty, up to 30 days), and what you save to Research (page titles, addresses, prices, photos and your notes). All of this stays on the Mac, where you can view and delete it</li>
 <li>Website sign-ins: only the ones you choose to save, in your own iCloud Keychain. They are shared only between your devices and never reach our Server</li>
 </ul>
 <h2>4. Passwords</h2>
@@ -272,8 +287,9 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <li>Account number, display name, pass information, Apple sign-in token, signed-in device list, list of Macs added to the account, and My Devices list: kept until you delete the account. After a deletion request they are deleted 24 hours later (section 9).</li>
 <li>Requests to add a new device and Mac connection codes are deleted after 10 minutes, temporary Mac sign-in tickets after 5 minutes, and account deletion request records after 24 hours.</li>
 <li>Per Mac (relay room) records: kept until you delete the account. When you remove a Mac from the account, the account number and the pass expiry are deleted at once and only the room key (a public key), no longer tied to any account, remains. The daily notification count resets each day.</li>
-<li>A workspace's member list: kept until its owner closes the workspace. If you leave or delete your account before that, your Macs are disconnected at once, but the display name and Mac name you had at the time stay in the change record until the workspace is closed. After closing, only a mark that stops the number from being used again remains.</li>
+<li>A workspace's member list: kept until its owner closes the workspace or nobody who can enter it is left. If you leave or delete your account before that, your Macs are disconnected at once, but the display name and Mac name you had at the time stay in the change record until the workspace is closed. Which account a Mac that left or was removed belonged to is deleted after 30 days. After closing, only a mark that stops the number from being used again remains.</li>
 <li>Locked text being held: deleted as soon as it is delivered, and after 7 days at the latest. Requests to join are also kept for 7 days.</li>
+<li>Reports: deleted one year after we receive them. A mark that an account is blocked from workspaces stays until we lift it, even if the account is deleted and created again.</li>
 <li>Purchase transaction numbers: when you delete the account, the tie to the account is deleted. For refunded purchases the transaction number and refund mark, and for lifetime purchases the transaction number, are kept apart from accounts for as long as the service operates — so that a refunded purchase cannot be used again, and to count the limited quantity.</li>
 <li>Records that a law requires us to keep are kept for the required period. Apple processes payments, so we never hold payment method details.</li>
 <li>How we destroy data: Server records are deleted from storage so they cannot be recovered. We keep no personal information on paper.</li>
@@ -299,7 +315,7 @@ p{margin:.5rem 0}ul{margin:.5rem 0;padding-left:1.2rem}li{margin:.3rem 0}a{color
 <li>You may ask at any time to access, correct, delete, or stop the processing of your personal information.</li>
 <li>In the App: view My Devices (access), change your display name and rename devices and Macs (correction), remove devices or delete the account (deletion and stopping processing).</li>
 <li>Removing a device: removing a device in My Devices disconnects it from all your Macs (on accounts with a master password, this is done from the main device). A Mac can also be removed from the account in that Mac's Helper settings.</li>
-<li>Deleting your account: App › Settings › My Account (top row) › "Delete Account". The account, display name, pass information, device list, My Devices list and Mac list, plus those Macs' relay room records, are deleted from the Server 24 hours after the request, your Macs are disconnected from your workspaces, and Apple sign-in is disconnected. What remains, apart from any account, is the transaction numbers and refund marks described in section 6 and the member-list records of workspaces that are still open. Any trusted device can cancel within those 24 hours. Subscriptions must be cancelled separately in Apple settings.</li>
+<li>Deleting your account: App › Settings › My Account (top row) › "Delete Account". The account, display name, pass information, device list, My Devices list and Mac list, plus those Macs' relay room records, are deleted from the Server 24 hours after the request, your Macs are disconnected from your workspaces, and Apple sign-in is disconnected. What remains, apart from any account, is the transaction numbers and refund marks described in section 6, the member-list records of workspaces that are still open, reports less than a year old and, for an account blocked from workspaces, that mark. Any trusted device can cancel within those 24 hours. Subscriptions must be cancelled separately in Apple settings.</li>
 <li>For any other request, email us at the address below. We will handle it within the period set by law and tell you the result. You may also make a request through a representative (a legal guardian or a person you authorize).</li>
 <li>Because we don't collect names or email addresses, we may ask you to confirm details shown on the App's account screen to verify the request.</li>
 </ul>
