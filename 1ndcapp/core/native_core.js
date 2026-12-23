@@ -127,20 +127,20 @@ var NativeCore = (function () {
   }
 
   /* 밤 카드의 능력 종류 — pickPanel 과 같은 방식으로 act 를 읽는다. 연결한 종류만 SUPPORTED */
-  var SUPPORTED = { token: 1, kill: 1, info: 1, record: 1, cure: 1, revive: 1, swap: 1, reveal: 1, killif: 1, tokenif: 1, joinif: 1, guess: 1, guesses: 1, transform: 1, madness: 1, askdie: 1, swapif: 1, transformif: 1, gamble: 1, link: 1, seat_swap: 1 };   // link·seat_swap — 아트로니아·방랑마술사(2026-11-20)   // 판정형 셋(6-20 A)
+  var SUPPORTED = { token: 1, kill: 1, info: 1, record: 1, cure: 1, revive: 1, swap: 1, reveal: 1, killif: 1, tokenif: 1, joinif: 1, guess: 1, guesses: 1, transform: 1, madness: 1, askdie: 1, swapif: 1, transformif: 1, gamble: 1, link: 1, seat_swap: 1, expose: 1, wolf: 1 };   // link·seat_swap — 아트로니아·방랑마술사(2026-11-20)   // 판정형 셋(6-20 A)
   function actOf(c) {
     var R = pickRuleOf(c) || {}, act = R.act || 'record';
     return { R: R, kind: act.split(':')[0].split('|')[0], arg: act.split('|')[0].split(':').slice(1).join(':'), opt: act.split('|')[1] || '' };
   }
   /* 경고 묶음 html(div 여러 개) → 한 줄씩 글로 */
   /* 밤 결과 코드(prk) → 지금 말 글. 여러 조각이면 잇고, 앱 전용 열쇠(app)가 있으면 그것 · 팩 글의 <b>·<div> 만 벗기고 앞 그림 문자는 뗀다(옛 HTML 긁기와 같은 모양) */
-  function prText(prk) { var ps = Array.isArray(prk) ? prk : [prk]; return ps.map(function (x) { return SAY(x.app || x.k, x.v); }).join(' ').replace(/<\/?(b|div)>/g, ' ').replace(/\s+/g, ' ').replace(/ ([·,.)])/g, '$1').trim().replace(/^[^\p{L}\p{N}'"(]+/u, ''); }
+  function prText(prk) { var ps = Array.isArray(prk) ? prk : [prk]; return ps.map(function (x) { return SAY(x.app || x.k, x.v); }).join(' ').replace(/<\/?(b|div)>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.)])/g, '$1').trim().replace(/^[^\p{L}\p{N}'"(]+/u, ''); }
   /* «지금 할 일» 한 문장 — 능력 종류·인원으로 (웹 pickHeadOf 와 같은 갈래). 긴 진행 대사(say)는 상세 안내로 보낸다 (2026-09-28 코덱스 검토 G01) */
   function doNow(a, cap, usable, resolved) {   // 글은 말 장치 팩 dn.* (2026-11-04 7단계)
     if (!usable) return SAY('dn.wakeCheck');
     if (resolved) return SAY(a.kind === 'info' ? 'dn.tellAnswer' : 'dn.checkResult');
     var many = cap > 1, K = { token: 1, kill: 1, info: 1, askdie: 1 }, k = 'dn.' + a.kind;
-    if (K[a.kind]) k += many ? '.many' : '.one';
+    if (K[a.kind]) k += a.kind === 'info' && a.opt === 'role' ? '.role' : many ? '.many' : '.one';
     var t = SAY(k, { cap: cap, t: a.arg });
     if (t.charAt(0) === '[') t = SAY('dn.default');
     /* 자기 포함·제외 — 규칙(|self)대로. 보호 직업은 늘(의사는 자기 포함, 의원·수도승은 자기 빼고 — 헷갈리기 쉬움), 그 밖은 자기도 고를 수 있을 때만(2026-11-05 햇살님 «룰에 따라 찾아 넣자») */
@@ -321,20 +321,35 @@ var NativeCore = (function () {
       guessMax: 0, guessSeats: null, askDie: false, chosen: [], chosenLabels: [], supported: true, unsupportedNote: null,
       apprentice: { level: (d && d.lv) || 3, roleId: pick ? pick.id : null, roleName: pick ? pick.ko : null, left: SAY('dn.apprentice.left'), right: SAY('dn.apprentice.right'), reroll: SAY('dn.apprentice.reroll') } };
   }
-  /* 조용히 알려 주기(2026-12-23 기본판 2단계) — 그 사람만 깨워 보여 줄 것 하나: 유품 정리인의 새 캐릭터(밤 맨 앞) · 강골 광부가 맞은 쪽 · 거울이 깨짐(밤 맨 끝).
-     고를 것은 없고 보여 줘야 넘어간다. 광부가 그사이 취했으면 반대쪽(거짓)을 준다 */
+  /* 조용히 알려 주기(2026-12-23 기본판 2·2.5단계) — 그 사람만 깨워 보여 줄 것 하나. 고를 것은 없고 보여 줘야 넘어간다(폭로자 뒤 악마의 고르기만 단추).
+     밤 맨 앞: 유품 정리인의 새 캐릭터 · 맑은샘지기에게 악마 캐릭터 / 밤 맨 끝: 강골 광부가 맞은 쪽 · 거울이 깨짐 · 서신 대필가가 고른 사람의 답 */
+  function tellBody(T, i, c) {
+    var cm = CMAP(), n = state.nights || 1, sideOf = function (x) { return ((FIXED.TEAM || {})[x.team] || {}).side || null; }, code = function (o) { return { type: 'tell', value: Object.assign({ k: T.k, d: null, char: null }, o) }; };
+    var lie = function (real, fake) { var why = pickFalsified(i); return why.length ? Object.assign(fake, { trueAnswer: real.answer, falseReason: why.join('·'), falseCode: fxCodes(i) }) : real; };
+    if (T.k === 'heir') { var sc = seatActChar(i) || c; return { instruction: SAY('nc.tell.heir'), answer: SAY('nc.ans.heir', { r: sc.id }), ansBoard: { seats: [i], roles: [sc.ko], head: '', side: sideOf(sc) }, ansCode: code({ char: sc.id }) }; }
+    if (T.k === 'hold') { var dir = function (d) { return { instruction: SAY('nc.tell.hold'), answer: SAY(d === 'cw' ? 'nc.ans.hold.cw' : 'nc.ans.hold.ccw'), ansPic: { kind: 'dir', v: d, about: [] }, ansCode: code({ d: d }) }; }; return lie(dir(T.d), dir(T.d === 'cw' ? 'ccw' : 'cw')); }   // 광부가 그사이 취했으면 반대쪽
+    if (T.k === 'mirror') return { instruction: SAY('nc.tell.mirror'), answer: SAY('nc.ans.mirror'), ansCode: code({}) };
+    if (T.k === 'spring') { var demon = function (id) { return { instruction: SAY('nc.tell.spring'), answer: id ? SAY('nc.ans.spring', { r: id }) : SAY('nc.ans.none'), ansBoard: id ? { seats: [], roles: [cm[id].ko], head: '', side: 'evil' } : null, ansCode: code({ char: id }) }; };
+      var ds = state.seats.filter(isDemonSeat)[0], real = ds ? ds.char : null; return lie(demon(real), demon(liePick('springFake', i, CHARS().filter(function (x) { return x.team === 'demon' && x.id !== real; }).map(function (x) { return x.id; })))); }
+    if (T.k === 'copy') { var evs = ((state.log && state.log.events) || []).filter(function (e) { return evType(e) === 'info_shown' && !e.cancel && e.n === n && e.phase !== 'day' && !e.종류 && e.답 != null && e.누구 !== i + 1; }), of = function (k) { return evs.filter(function (e) { return e.누구 === k + 1; }).pop() || null; },
+      txt = function (e) { var k = e.코드 || {}; return k.type === 'seats' ? SAY('lb.seats', { s: (k.value || {}).seats || [] }) : recAns(e); };   // 자리로 받은 답은 이름표(«이 사람을 고른 사람») 말고 그 자리들
+      var show = function (e) { if (!e) return { instruction: SAY('nc.tell.copy', { p: seatText(T.t) }), answer: SAY('nc.ans.none'), ansCode: code({}) }; var w = e.누구 - 1, R = fxRule(cm[state.seats[w].char]) || {}, at = /\|role\b/.test(R.act || '') || (e.코드 || {}).type === 'tell' ? [] : ((state.picks || {})[n] || {})[w] || [], k = e.코드 || {}, tx = txt(e), hd = k.value && k.value.hk ? HEAD(k.value.hk, k.value.hv) : '';
+        return { instruction: SAY('nc.tell.copy', { p: seatText(T.t) }), answer: at.length ? SAY('nc.ans.copy', { s: at, a: tx }) : tx, ansBoard: (e.자리 || []).length || (e.직업들 || []).length ? { seats: (e.자리 || []).map(function (x) { return x - 1; }), roles: e.직업들 || [], head: hd && at.length && !at.some(function (x) { return (e.자리 || []).indexOf(x + 1) >= 0; }) ? SAY('nc.ans.copy', { s: at, a: hd }) : hd, side: e.편 || null } : null,
+          ansPic: k.type === 'ox' || k.type === 'num' || k.type === 'team' || k.type === 'dir' ? { kind: k.type, v: k.value, about: at } : null, ansCode: code({ seat: w }) }; };
+      var mine = of(T.t), others = evs.filter(function (e) { return e.누구 !== T.t + 1 && (!mine || txt(e) !== txt(mine)); }).map(function (e) { return e.누구 - 1; }).filter(function (x, k, a) { return a.indexOf(x) === k; });
+      var lieAt = pickFalsified(i).length ? liePick('copyFake', i, others) : null; return lie(show(mine), show(lieAt === null ? null : of(lieAt))); }   // 취했으면 다른 사람이 받은 답 하나, 없으면 «없음»
+    var x = state.expose; return { instruction: SAY('nc.tell.expose', { p: seatText(x.i), r: x.role }), mustShow: false, actNow: true, actions: actItems(exposeRoles().map(function (id) { return Object.assign(ACT("exposePick('" + id + "')", 'bt.role', { r: id }), { on: id === x.role }); })) };
+  }
+  /* 거짓을 하나 골라 그 밤 안에서는 그대로 — 카드는 명령 안에서 먼저 한 번 그려져 여기 적히고, 조회는 읽기만 한다 */
+  function liePick(key, i, list) { var k = key + (state.nights || 1), m = fixedGet(k, i); if (m && list.indexOf(m.value) >= 0) return m.value; if (!list.length) return null; var v = list[Math.floor(rand('창구.알림거짓') * list.length)]; remember(k, i, { type: 'tell', value: v }); return v; }
   function tellCard(cur) {
-    var o = cur.o, T = o.tell, i = o.i, c = CMAP()[state.seats[i].char], sc = seatActChar(i) || c, why = T.k === 'hold' ? pickFalsified(i) : [];
-    var d = why.length ? (T.d === 'cw' ? 'ccw' : 'cw') : T.d, side = function (x) { return SAY(x === 'cw' ? 'nc.ans.hold.cw' : 'nc.ans.hold.ccw'); };
-    return { phaseTitle: nightTitle(state.nights), index: cur.k + 1, total: cur.list.length,
-      seatNumber: i + 1, name: seatLabel(i).name, roleName: c.ko, roleId: c.id, teamName: sideKoOf(c),
-      instruction: SAY(T.k === 'heir' ? 'nc.tell.heir' : T.k === 'hold' ? 'nc.tell.hold' : 'nc.tell.mirror'), pickCount: 0, minPick: 0, targets: [], primaryTitle: SAY('ui.nextTurn'),
-      answer: T.k === 'heir' ? SAY('nc.ans.heir', { r: sc.id }) : T.k === 'hold' ? side(d) : SAY('nc.ans.mirror'), trueAnswer: why.length ? side(T.d) : null, falseReason: why.length ? why.join('·') : null, falseCode: why.length ? fxCodes(i) : null,
-      ansBoard: T.k === 'heir' ? { seats: [i], roles: [sc.ko], head: '', side: ((FIXED.TEAM || {})[sc.team] || {}).side || null } : null, ansPic: T.k === 'hold' ? { kind: 'dir', v: d, about: [] } : null,
-      ansCode: { type: 'tell', value: { k: T.k, d: d || null, char: T.k === 'heir' ? sc.id : null } }, mustShow: true,
+    var o = cur.o, i = o.i, c = CMAP()[state.seats[i].char];
+    return Object.assign({ phaseTitle: nightTitle(state.nights), index: cur.k + 1, total: cur.list.length,
+      seatNumber: i + 1, name: seatLabel(i).name, roleName: c.ko, roleId: c.id, teamName: sideKoOf(c), pickCount: 0, minPick: 0, targets: [], primaryTitle: SAY('ui.nextTurn'),
+      answer: null, trueAnswer: null, falseReason: null, falseCode: null, ansBoard: null, ansPic: null, ansCode: null, mustShow: true,
       grimoire: null, boardPieces: null, bluffs: null, warns: [], actions: [], allies: [], needsTargetsFirst: false, canUndoTargets: false,
       detail: c.ab || '', stepKey: String(o.dk), resolved: false, result: null, onceUsed: [], roleOptions: null, roleTitle: null, either: false,
-      guessMax: 0, guessSeats: null, askDie: false, chosen: [], chosenLabels: [], supported: true, unsupportedNote: null };
+      guessMax: 0, guessSeats: null, askDie: false, chosen: [], chosenLabels: [], supported: true, unsupportedNote: null }, tellBody(o.tell, i, c));
   }
   function nightCardRaw() {
     var cur = current(); if (!cur) return null;
@@ -356,7 +371,7 @@ var NativeCore = (function () {
       if (POL(c, 'pickRoles')) Object.keys(seen).forEach(function (id) { targets.push({ id: 'role-' + id, index: seen[id], number: 0, name: CMAP()[id].ko, disabledReason: null }); });   // 명두(픽시)는 진행자가 판에 있는 직업을 보여 준다
       else {   // 대신·처사·달걀귀신 — 원작처럼 모드 전체에서 고른다(판에 있는지 드러나지 않게). 판에 없으면 좌석 번호 대신 음수(헛방) — 2026-09-29 햇살님
         var phil = POL(c, 'gainRole');
-        CHARS().filter(function (x) { return x.team !== 'host' && x.team !== 'fabled' && (!phil || x.team === 'town' || x.team === 'outsider'); })
+        CHARS().filter(function (x) { return x.team !== 'host' && x.team !== 'fabled' && (!(phil || a.kind === 'info') || x.team === 'town' || x.team === 'outsider') && !(a.kind === 'info' && x.id === c.id); })
           .forEach(function (x, k) { targets.push({ id: 'role-' + x.id, index: seen[x.id] !== undefined ? seen[x.id] : -(k + 1), number: 0, name: x.ko, disabledReason: null }); });
       }
     } else if (usable && a.kind !== 'guesses') {
@@ -430,10 +445,10 @@ var NativeCore = (function () {
       if ((a0.type === 'ox' || a0.type === 'team') && falseIsInvert(owner)) fk = { type: a0.type, value: a0.type === 'ox' ? !a0.value : (a0.value === 'good' ? 'evil' : 'good') };
       else fk = fakeFromAns(a0, c, owner, t);
       falseReason = why.join('·'); trueAnswer = uiAnsText(a0) || a0.label || null;
-      answer = fk ? (uiAnsText(fk) || fk.label || null) : null; ansBoard = boardOf(fk, t); ansPic = picOf(fk, t); ansCode = codeOf(fk); return true;
+      answer = fk ? (uiAnsText(fk) || fk.label || null) : null; ansBoard = boardOf(fk, t); ansPic = picOf(fk, a.opt === 'role' ? [] : t); ansCode = codeOf(fk); return true;
     }
     if (resolved && (a.kind === 'info' || a.kind === 'guess')) { var pg = wz.pickGuess; try { var t0 = pickGet(owner); if (a.kind === 'guess') wz.pickGuess = guessOf()[(state.nights || 1) + '|' + owner] || null;   // 투전꾼 — 짚은 직업(확정 때 적어 둔 것)으로 답을 다시 계산
-      var an = targetAns(c, owner, t0); ambigSrc = an; if (!falsify(an, t0) && !F.거짓.length && an) { answer = uiAnsText(an) || null; ansBoard = boardOf(an, t0); ansPic = picOf(an, t0); ansCode = codeOf(an); } } catch (e) { 드러냄('native_core.nightCardRaw', e); } wz.pickGuess = pg; }
+      var an = targetAns(c, owner, t0); ambigSrc = an; if (!falsify(an, t0) && !F.거짓.length && an) { answer = uiAnsText(an) || null; ansBoard = boardOf(an, t0); ansPic = picOf(an, a.opt === 'role' ? [] : t0); ansCode = codeOf(an); } } catch (e) { 드러냄('native_core.nightCardRaw', e); } wz.pickGuess = pg; }
     /* 참가자에게 보여줄 답 — 웹이 답 화면으로 넘기던 능력들(딱따기꾼 알림·남사당 적중 수·구미호 행세 직업) */
     if (resolved && !answer && !falseReason) { try {
       if (a.kind === 'reveal') { answer = SAY('nc.ans.reveal', { p: seatText(owner), r: c.id }); ansCode = { type: 'reveal', value: { seats: [owner], char: c.id } }; ansBoard = { seats: [owner], roles: [c.ko], head: '', side: ((FIXED.TEAM || {})[c.team] || {}).side || null }; }
@@ -462,7 +477,7 @@ var NativeCore = (function () {
       instruction: grpCard && !short && usable && !resolved ? SAY(grpCard.who.length > 1 ? 'nc.groupPick' : 'nc.groupPick1') : lunFirst ? lunaticFirstNote(owner) : short ? SAY('nc.short') : (usable && POL(c, 'condKill')) ? SAY(resolved ? 'dn.condKill.done' : 'dn.condKill') : doNow(a, cap, usable, resolved), pickCount: cap,   /* 험담꾼·이야기꾼 — 깨우지 않고 진행자가 고른다(2026-12-05 햇살님 «깨울 필요가 없어 진행자가 고르는 건데») */ minPick: minPick, targets: targets,
       primaryTitle: SAY(short ? 'nc.btn.next' : usable && !resolved ? 'nc.btn.confirm' : (usable && !POL(c, 'condKill') ? 'nc.btn.deliver' : 'nc.btn.next')),
       trueAnswer: trueAnswer, falseReason: falseReason, falseCode: falseReason ? fxCodes(owner) : null,
-      ambigNote: !falseReason && ambigSrc && ambigHasMisid(ambigSrc.ambig) ? prText([{ k: 'pk.ambig', app: 'pk.ambigApp', v: { a: ambigSrc.ambig } }]).replace(/^[—\s]+/, '') : null,   // 진행자만 — 왜 이 답이 다를 수 있는지(웹 favorNote 와 같은 글, 2026-11-11 폴리싱 9번)   // falseCode — 거짓 효과 코드(까닭 글과 두 벌, 2026-11-04 구조 개선 4)
+      ambigNote: !falseReason && ambigSrc && ambigHasMisid(ambigSrc.ambig) ? prText([{ k: 'pk.ambig', app: 'pk.ambigApp', v: { a: ambigSrc.ambig } }]).replace(/^[—\s]+/, '') : ambigSrc && (ambigSrc.odd || []).length ? SAY('nc.odd', { l: ambigSrc.odd.map(function (i) { return pickLabel(i) + '(' + CMAP()[state.seats[i].char].ko + ')'; }).join(', ') }) : null,   // 진행자만 — 왜 이 답이 다를 수 있는지(웹 favorNote 와 같은 글, 2026-11-11 폴리싱 9번)   // falseCode — 거짓 효과 코드(까닭 글과 두 벌, 2026-11-04 구조 개선 4)
       /* 세작·스파이·호방·과부 — 판 전체(모든 좌석의 정체·상태)를 건네 보여 주는 화면(웹 ansGrimoire). 그 직업 카드에만 싣는다 */
       grimoire: seesBoard ? seatsPublic('board').filter(function (p) { return p && p.charId; }).map(function (p) { var f = spyFake && spyFake.판[p.i], fc = f && CMAP()[f.id];
         return { number: p.no, name: p.name || '', role: fc ? fc.ko : (p.ko || ''), evil: realEvil(state.seats[p.i]), dead: !!p.dead, tokens: (f ? f.tokens : (p.rem || [])).map(String) }; }) : null,
@@ -823,7 +838,7 @@ var NativeCore = (function () {
   }
 
   /* 웹 버튼 → 항목 목록. 허용한 호출(ALLOW)만 누를 수 있게 넘긴다 — 특수 승리·정치인·낮 알림의 즉시 처리 */
-  var ALLOW = /^(?:(spGuess|spKlutz|spClaim|spTrue|spJudge|spMoon|spBangToggle|spBangDo|spCult|spUndo|spPolitician|dayHeavenKill|dayCurseKill|markUsed|fangguJump)\((\d+|true|false)?\)|markSubUsed\(\d+,'[^'<>]{1,20}'\)|delayedKill\(\d+,'[^'<>]{1,20}'(?:,true)?\)|(?:pickApplyTokenV|pickCure|pickKill|pickRevive|pickJudge|pickTokenIf|pickTransform|pickMadness|pickAskDie|pickSwapIf|pickTransformIf|pickGamble|pickLink|pickSeatSwap)\(\d+(?:,'[^'<>]{1,40}'|,false){0,2},true\)|pickRec\(state\.nights\|\|1\)\[\d+\]=\[\d+\];pickKill\(\d+,false\)|blSetHolder\(\d+\)|pickSubTok\(\d+,\d+,'[^'<>]{1,20}'\)|pickKillAt\(\d+,\d+\)|pickMayorSub\(\d+,\d+\)|spitOut\(\d+,\d+\))$/;   // pickKillAt — 보호로 막힌 한 사람 «그래도 사망 처리»(2026-11-27)   // 마지막 — 몽달이(killif) «조건 충족 → 사망 처리»   // markUsed·markSubUsed — 밤 카드 «1회 능력 사용함» (2026-09-29)
+  var ALLOW = /^(?:(spGuess|spKlutz|spClaim|spTrue|spJudge|spCase|spMoon|spBangToggle|spBangDo|spCult|spUndo|spPolitician|dayHeavenKill|dayCurseKill|markUsed|fangguJump)\((\d+|true|false)?\)|markSubUsed\(\d+,'[^'<>]{1,20}'\)|delayedKill\(\d+,'[^'<>]{1,20}'(?:,true)?\)|exposePick\('[a-z0-9_]{1,40}'\)|keepSickMove\(\d+,\d+,\d+\)|(?:pickApplyTokenV|pickCure|pickKill|pickRevive|pickJudge|pickTokenIf|pickTransform|pickMadness|pickAskDie|pickSwapIf|pickTransformIf|pickGamble|pickLink|pickSeatSwap)\(\d+(?:,'[^'<>]{1,40}'|,false){0,2},true\)|pickRec\(state\.nights\|\|1\)\[\d+\]=\[\d+\];pickKill\(\d+,false\)|blSetHolder\(\d+\)|pickSubTok\(\d+,\d+,'[^'<>]{1,20}'\)|pickKillAt\(\d+,\d+\)|pickMayorSub\(\d+,\d+\)|spitOut\(\d+,\d+\))$/;   // pickKillAt — 보호로 막힌 한 사람 «그래도 사망 처리»(2026-11-27)   // 마지막 — 몽달이(killif) «조건 충족 → 사망 처리»   // markUsed·markSubUsed — 밤 카드 «1회 능력 사용함» (2026-09-29)
   /* 웹이 낸 단추 코드 → 항목. 글은 지금 말로(prText), 누를 수 있는 건 허용한 호출(ALLOW)만 — HTML 긁기 없음(2026-11-06) */
   function actItems(list) {
     return (list || []).map(function (a) {
@@ -899,7 +914,7 @@ var NativeCore = (function () {
         if (!c) { 드러냄('native_core.notes', new Error('코드 없는 낮 알림')); return []; }
         return [{ kind: 'text', text: prText(c), label: null, call: null, on: false }].concat(actItems((D.noteA && D.noteA[h]) || [])); })).concat(voudonSeat() < 0 && voterCount() !== alive ? [{ kind: 'text', text: SAY('ms.judgesOnly', { n: voterCount() }), label: null, call: null, on: false }] : [])
         .concat(voudonSeat() >= 0 ? [{ kind: 'text', text: SAY('dy.voudon', { r: state.seats[voudonSeat()].char }), label: null, call: null, on: false }] : [])
-        .concat(hostNomSeat() >= 0 ? [{ kind: 'text', text: SAY('dy.bishop', { r: state.seats[hostNomSeat()].char }), label: null, call: null, on: false }] : []).concat(actItems(twoActs())).concat(joinNotes()),   // 판사 모드 — 문턱이 생존 수보다 낮은 까닭(웹 dayBriefHtml)
+        .concat(hostNomSeat() >= 0 ? [{ kind: 'text', text: SAY('dy.bishop', { r: state.seats[hostNomSeat()].char }), label: null, call: null, on: false }] : []).concat(actItems(twoActs())).concat(actItems(caseActs())).concat(joinNotes()),   // 판사 모드 — 문턱이 생존 수보다 낮은 까닭(웹 dayBriefHtml)
       special: actItems(spActs()), verdict: verdict(),
       /* 슬레이어 쏘기(2026-11-14 햇살님) — 이 모드 직업 목록에 낮 판정형 능력(사냥꾼·슬레이어)이 있으면 낮 화면 맨 위 «쏘기» 줄. 판에 없어도 보인다(누구나 흉내). 첫 지명 뒤엔 잠김 */
       truths: gameEnded() ? [] : condKillSeats().map(function (i) { return { seat: seatLabel(i), who: seatText(i), title: SAY('dy.truth', { r: CMAP()[state.seats[i].char].id }), on: condKillMarked(i), call: 'spTrue(' + i + ')' }; }),   /* 험담꾼·이야기꾼 — 낮 화면 맨 위 «발언이 참» 스위치(2026-12-05 햇살님 «1번 가») */
@@ -1526,7 +1541,7 @@ var NativeCore = (function () {
       /* 숫자로 답하는 정보(공감능력자 이웃·요리사 쌍) — 누구를 보고 셌는지 진짜 판 기준으로 남긴다(복기 «인지된 사람과 직업», 2026-10-04 햇살님). 거짓 답이어도 본 사람은 같다 */
       var seen; try { var oi = card.seatNumber - 1, oc = CMAP()[state.seats[oi].char], row = function (st) { var k = state.seats.indexOf(st); return { 자리: k + 1, 직업: CMAP()[st.char] ? CMAP()[st.char].ko : '', 악: !!ansSeatEvil(st) }; };
         if (POL(oc, 'empath')) seen = ansNeighbors(oi).map(row);
-        else if (POL(oc, 'recipe=oracle')) seen = ((autoAns(oc, oi) || {}).seen || []).map(function (k) { return row(state.seats[k]); });   // 영매류 — 죽은 사람 모두(게임룰-070)
+        else if (POL(oc, 'recipe=oracle') || POL(oc, 'recipe=oddCount')) seen = (function (a) { return a.seen || a.odd || []; })(autoAns(oc, oi) || {}).map(function (k) { return row(state.seats[k]); });   // 영매류 — 죽은 사람 모두(게임룰-070)
         else if (POL(oc, 'chef')) { var au0 = autoAns(oc, oi); seen = []; ((au0 && au0.pairs) || []).forEach(function (pr) { pr.forEach(function (k) { if (!seen.some(function (x) { return x.자리 === k + 1; })) seen.push(row(state.seats[k])); }); }); }
       } catch (e) { 드러냄('native_core.logDelivery', e); seen = undefined; }
       var giveFalse = card.ansCode ? card.ansCode.type === 'giveFalse' : /^거짓 정보를 주세요/.test(String(card.answer)), ans0 = card.answer != null && !giveFalse ? card.answer : null;   // 진행자 지시는 코드로 가린다(옛 카드만 글자)   // 진행자 지시문은 참가자 답이 아니다(다시 보여주기에 새던 것, 2026-11-03)
@@ -1736,7 +1751,7 @@ var NativeCore = (function () {
     'night.previous': function () { if (state.phase === 'day' || (wz.idx || 0) === 0) return rej('notAllowedInPhase', 'atStart'); wzPrev(); save(); return null; },
     'phase.enterDay': function (p) { p = p || {}; var st = stage(); if (st.stage !== 'dawn' && st.stage !== 'intro') return rej('notAllowedInPhase', 'nightStepsLeft');
       if (st.stage === 'intro' && st.order.length) return rej('notAllowedInPhase', 'nightStepsLeft');
-      if (fangguPending() !== null && !p.ok_fanggu && !p.force) return { status: 'needsConfirmation', token: 'fanggu', revision: revision, reasonCode: 'fangguPending', choices: [FANGGU_ASK] };   // 이매 옮겨붙기 안 함(6-9) — 글이 아니라 열쇠로 묻는다
+      if (fangguPending() !== null && !p.ok_fanggu && !p.force) return { status: 'needsConfirmation', token: 'fanggu', revision: revision, reasonCode: 'fangguPending', choices: [SAY('ms.ask.fanggu', jumpRole())] };   // 이매 옮겨붙기 안 함(6-9) — 글이 아니라 열쇠로 묻는다
       try { delayedAuto(); } catch (e) { 드러냄('native_core.enterDay.delayed', e); }   /* 퇴마당해 차례가 빠진 푸카·여귀의 어젯밤 표식자 — 새벽에라도 죽는다 */
       wzToDay(); return null; },
     'succession.apply': function (p) { var r = successionReady().find(function (x) { return x.id === p.id; });
@@ -2010,6 +2025,8 @@ var NativeCore = (function () {
       else if (k === 'swap') pickSwap(owner);
       else if (k === 'link') pickLink(owner);
       else if (k === 'seat_swap') pickSeatSwap(owner);
+      else if (k === 'expose') pickExpose(owner);
+      else if (k === 'wolf') pickWolf(owner);
       else if (k === 'reveal') pickReveal(owner);
       else if (k === 'killif') pickJudge(owner, a.arg);
       else if (k === 'tokenif') { var ct = a.arg.split(':'); pickTokenIf(owner, ct[0], ct[1]); }
@@ -2064,6 +2081,7 @@ var NativeCore = (function () {
       try { var c04 = current(); if (c04 && c04.o.c && POL(c04.o.c, 'moonCurse') && typeof c04.o.i === 'number') moonResolve(c04.o.i); if (c04 && c04.o.c && POL(c04.o.c, 'riseOnce')) riseResolve(c04.o.i); if (c04 && c04.o.tell && c04.o.tell.k === 'heir') snapCard(c04.o.i); /* 새 캐릭터를 본 것으로 — 폰의 내 카드도 바뀐다 */ } catch (e) { 드러냄('native_core.night.advance.moon', e); }   /* 문차일드 — 낮에 받은 지목을 이 밤에 처리 */   /* 푸카·여귀가 고르지 않고 넘겨도 어젯밤 표식자는 죽는다 */   // skip — 고르지 않고 재움(웹 «재웠음 · 다음»: 안 쓰겠다는 사람·쓸 수 없는 밤)
       /* 참가자에게 보여 준 답 — «정보 전달» 한 줄(판세 분석: 짚인 사람이 이후 지명·표·처형·밤 사망에 오르나를 잇는다, 2026-09-30). 진행자가 직접 고른 답을 이미 적었으면 앱 답은 안 적는다 */
       if (!p.skip) logDelivery(card);   // 전달 기록(한 번만)
+      try { var c05 = current(); if (c05 && !p.skip && c05.o.c && !c05.o.tell && POL(c05.o.c, 'foxOnce')) foxResolve(c05.o.i); } catch (e) { 드러냄('native_core.night.advance.fox', e); }   /* 여우 조련사 — «없다»를 들었으면 능력을 잃는다 */
       if (card.group) card.group.who.forEach(function (w) { if (w.fresh) { state.joinTold = state.joinTold || {}; state.joinTold[w.index] = true; } });   // 새로 합류한 사람을 한 번 같이 깨웠다 — 다음 밤부턴 조직 부름에 스스로 깬다
       if (card.stepKey === 'meet_late') try { logMeet(); } catch (e) { 드러냄('native_core.night.advance', e); }   // 늦은 악팀 알려주기(금줄쟁이 사망 뒤) — 덮개를 닫을 때 이미 적었으면 건너뛴다
       wz.pickRes = null; wzMarkNext(state.nights || 1, isNaN(+card.stepKey) ? card.stepKey : +card.stepKey); save(); return null;
@@ -2096,7 +2114,7 @@ var NativeCore = (function () {
       var dk0 = null; if (STAY[cmd.type] && state.phase !== 'day') { try { var c0 = current(); if (c0) dk0 = c0.o.dk; } catch (e) { 드러냄('native_core.dispatch', e); } }
       /* 밤 차례가 남은 사람이 이 명령으로 죽으면 그 밤 차례가 사라진다 — 진행자에게 알린다(2026-11-29 햇살님 결정 8: 먼저 죽은 직업은 그 밤 능력 못 씀 + 알림). 죽어서도 깨는 직업(사후 카드)은 새 목록에 남으니 빼고 */
       var skip0 = null, skipN0 = state.nights || 1; if (state.phase !== 'day') { try { var d00 = (state.done || {})[skipN0] || {}; var curDk0 = (function () { try { var c1 = (wz.idx || 0) > 0 ? current() : null; return c1 ? c1.o.dk : null; } catch (e) { 드러냄('native_core.dispatch', e); return null; } })();   /* 지금 차례인 사람은 빼고 — 제 능력을 쓰다 죽는 것(투전꾼이 틀림)은 «먼저 죽음»이 아니다 */
-        skip0 = nightListOf(skipN0 === 1 ? 'fn' : 'on').filter(function (o) { return !d00[o.dk] && o.dk !== curDk0 && state.seats[o.i] && !state.seats[o.i].dead; }).map(function (o) { return { i: o.i, id: o.c ? o.c.id : '' }; }); } catch (e) { 드러냄('native_core.skipDead', e); } }
+        skip0 = nightListOf(skipN0 === 1 ? 'fn' : 'on').filter(function (o) { return !d00[o.dk] && o.dk !== curDk0 && state.seats[o.i] && !state.seats[o.i].dead; }).map(function (o) { return { i: o.i, id: o.tell ? state.seats[o.i].char : o.c ? o.c.id : '' }; }); } catch (e) { 드러냄('native_core.skipDead', e); } }
       var tgt0 = cmd.type === 'night.commitTargets' ? (function () { var c0 = current(); return c0 ? { raw: snap, wz: wzSnap, dk: c0.o.dk, n: state.nights || 1 } : null; })() : null;
       var r, rc0 = recStart ? null : recOf(), ent = null; if (rc0 && !REC_SKIP[cmd.type]) { ent = [cmd.type, cmd.payload || {}, recAt, 0]; rc0.c.push(ent); }   // 실행 전에 적는다 — 판을 닫는 명령은 실행 중에 판 기록이 보관함으로 옮겨져, 뒤에 적으면 빠졌다
       var 미룸0 = 저장미룸; 저장미룸 = 미룸0 + 1;   /* 저장을 «명령 끝에 한 번»(2026-11-28 햇살님 정함) — 명령 안의 save() 는 밀림 표시만, 아래 끝 저장에서 한 번 쓴다 */
