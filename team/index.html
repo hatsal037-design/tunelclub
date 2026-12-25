@@ -14,6 +14,7 @@ small{color:var(--dim);font-size:14px}h1{font-size:26px;line-height:1.25;margin:
 .st{display:grid;grid-template-columns:56px 52px 56px;align-items:center;margin-top:8px}.st button{height:48px;font-size:24px;font-weight:700}.st button:disabled{opacity:.3}.st b{text-align:center;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
 .say{position:sticky;bottom:0;background:var(--bg);margin:0 -18px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));text-align:center;font-weight:700;border-top:1px solid var(--line)}.say.ok{color:var(--ok)}.say.no{color:var(--red)}
 .who{display:flex;flex-wrap:wrap;gap:8px}.who button{padding:0 16px;min-height:48px;font-weight:700}.win{font-size:34px;font-weight:800;color:var(--gold);line-height:1.3;text-align:center;margin:20vh 0 0}.win small{display:block;font-size:18px;color:var(--ink);font-weight:600}
+.who+h2,p+h2{margin-top:22px}h2{font-size:16px;margin:0 0 10px;padding-left:10px;border-left:5px solid var(--c);line-height:1.3}.who [aria-pressed=true]{background:var(--gold);color:#241b10}.q{font-size:22px;font-weight:700;margin:0 0 16px}
 a{color:var(--dim)}
 </style></head><body><main id="m"></main>
 <script>
@@ -45,16 +46,20 @@ const tag=(a,p='q')=>{ let x=0xdeadbeef, y=0x41c6ce57; for(const c of String(a))
 const bid=/^#([a-z0-9]{12,24})$/.exec(location.hash)?.[1]||'', keep=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem('응모.'+k); localStorage.setItem('응모.'+k,v); }catch(e){ return null; } };
 // 이 폰의 번호. 입장할 때 로그인한 폰이면 @아이디를 줄인 이름표(who)를 같이 보내 바로 알아보게 하고, 아니면 처음 한 번 이름을 고른다
 let who=''; const mine=()=>{ let h=keep('폰'); if(!/^h[a-z0-9]{8,14}$/.test(h||'')){ h='h'+Array.from(crypto.getRandomValues(new Uint32Array(2)),x=>x.toString(36)).join('').slice(0,14); keep('폰',h); } return h; };
-const me=mine(), A0='bet:'+bid, A1=A0+':'+me, seen=o=>o.reduce((a,n)=>a+n,0); let S=null, goods=null, b={}, n=0, sentAt=0, off=0, heard=0, picked='', timer=0;
-const L=Line((t,m)=>{ if(t!==A1||!m) return; heard=performance.now(); if(m.goods) goods=m.goods; else{ if(m.t) off=m.t-Date.now(); S=m; if(!sentAt||m.m>=n){ sentAt=0; b={...m.b}; } } draw(); },()=>{ hi(); draw(); });
+const me=mine(), A0='bet:'+bid, A1=A0+':'+me, seen=o=>o.reduce((a,n)=>a+n,0); let S=null, goods=null, b={}, n=0, sentAt=0, off=0, heard=0, picked='', timer=0, vk='', vAt=0;   // vk 방금 고른 MVP(맥이 받았다고 하면 비운다)
+const COL=['#e8756a','#f2c48a','#8fd19e','#8db8f0','#c3a0ea','#d9d6df'];
+const L=Line((t,m)=>{ if(t!==A1||!m) return; heard=performance.now(); if(m.goods) goods=m.goods; else{ if(m.t) off=m.t-Date.now(); S=m; if(!m.vote||m.my===vk) vk=''; if(!m.vote&&!m.vend&&(!sentAt||m.m>=n)){ sentAt=0; b={...m.b}; } } draw(); },()=>{ hi(); draw(); });
 const hi=()=>{ if(L.up(A0)&&L.up(A1)) L.say(A0,{a:'hi',p:me,v:goods?.v||'',h:who}); };
 async function account(){ try{ if(!localStorage.getItem('sb-yguvfogtzazoawtclqvf-auth-token')) return; await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/1ndcapp/lib/supabase.js'; s.onload=ok; s.onerror=no; document.head.append(s); }); const {data}=await supabase.createClient('https://'+HOST,KEY).schema('dangsan').rpc('my_profile'); if(data?.handle){ who=tag(data.handle,'a'); hi(); } }catch(e){} }
+const sendV=()=>{ vAt=performance.now(); L.say(A1,{a:'v',p:me,k:vk}); };
 const send=()=>{ sentAt=performance.now(); L.say(A1,{a:'b',p:me,b,m:n}); };
 const left=c=>(S?.c?.[c]||0)-(goods?.L||[]).filter(p=>p.c===c).reduce((a,p)=>a+(b[p.id]||0),0), mmss=ms=>{ const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 const coin=c=>{ const [r,a]=COINS[goods?.coin?.[c]?.i]||COINS.star; return `<i class="coin" style="--r:${r}"><svg viewBox="0 0 64 64">${a}</svg></i>`; }, note=(t,s='')=>`<div class="big">${t}${s?`<small>${s}</small>`:''}</div>`;
 let html=''; function draw(){ let h=''; const head=goods?`<small>${esc(goods.club)}</small><h1>${esc(goods.name)}</h1>`:'';
   if(!bid) h=note('큰 화면의 QR을 찍어 주세요','<a href="go/">진행하는 기기라면 여기</a>'); else if(!S||!goods) h=note('잇는 중이에요');
   else if(S.who) h=S.who.length?`${head}<p style="font-weight:700;margin:0 0 12px">이름을 골라 주세요</p><div class="who">${S.who.map(([k,x])=>`<button data-me="${esc(k)}">${esc(x)}</button>`).join('')}</div>`:note('아직 이름이 없어요','진행자에게 말씀해 주세요');
+  else if(S.vote){ const on=vk||S.my, who1=S.vote.flatMap(g=>g[2]).find(x=>x[0]===on)?.[1], slow=vk&&performance.now()-vAt>4000; h=`${head}<p class="q">${esc(S.n)} 님, 오늘의 MVP는 누구인가요?</p>${S.vote.map(([c,t,P])=>`<h2 style="--c:${COL[c]||'#b3afbd'}">${esc(t)}</h2><div class="who">${P.map(([k,x])=>`<button data-v="${esc(k)}" aria-pressed="${k===on}">${esc(x)}</button>`).join('')}</div>`).join('')}<div class="say ${slow?'no':S.my&&!vk?'ok':''}" style="margin-top:22px">${slow?'아직 못 보냈어요. 다시 보내는 중':vk?'보내는 중':S.my?`${esc(who1||'')} 님에게 투표했어요. 마감 전까지 바꿀 수 있어요`:'한 명을 눌러 주세요'}</div>`; }
+  else if(S.vend) h=note(S.vend===1?'투표했어요':'투표가 끝났어요','큰 화면을 봐 주세요');
   else if(S.win?.length) h=`<div class="win"><small>${esc(S.n)} 님 당첨</small>${S.win.map(esc).join('<br>')}</div>`;
   else if(!S.c||!seen(S.c)) h=note(`${esc(S.n)} 님`,'받은 코인을 먼저 등록해 주세요');
   else{ const can=S.open&&(!S.end||now()<S.end+1200), some=Object.values(b).some(Boolean), late=heard&&performance.now()-heard>20000;
@@ -63,8 +68,9 @@ let html=''; function draw(){ let h=''; const head=goods?`<small>${esc(goods.clu
      <div class="say ${can&&some&&!sentAt&&!late?'ok':late||sentAt&&performance.now()-sentAt>4000?'no':''}">${late?'끊겼어요. 다시 잇는 중이에요':can?sentAt?performance.now()-sentAt>4000?'아직 못 보냈어요. 다시 보내는 중':'보내는 중':some?'응모했어요':'상품마다 걸 코인 수를 정해 주세요':S.shut?some?'마감했어요. 큰 화면을 봐 주세요':'마감했어요':'곧 시작해요'}</div>`; }
   if(h!==html){ html=h; M.innerHTML=h; } clock(); }
 const now=()=>Date.now()+off, clock=()=>{ const t=M.querySelector('time'); if(t&&S){ const l=S.end-now(); t.textContent=mmss(l); t.classList.toggle('hot',l<=10000); } };
-M.addEventListener('click',e=>{ const x=e.target.closest('button'); if(!x) return; const d=x.dataset; if(d.me){ picked=d.me; L.say(A0,{a:'me',p:me,k:d.me}); x.textContent='잠깐만요'; return; }
+M.addEventListener('click',e=>{ const x=e.target.closest('button'); if(!x) return; const d=x.dataset; if(d.v&&S?.vote){ vk=d.v===S.my?'':d.v; if(vk) sendV(); draw(); return; }
+  if(d.me){ picked=d.me; L.say(A0,{a:'me',p:me,k:d.me}); x.textContent='잠깐만요'; return; }
   if(d.p&&S?.open){ const k=Math.max(0,(b[d.p]||0)+ +d.d), p=goods.L.find(p=>p.id===d.p); if(!p||+d.d>0&&left(p.c)<1) return; if(k) b[d.p]=k; else delete b[d.p]; n=Math.max(n,S.m||0)+1; sentAt=performance.now(); clearTimeout(timer); timer=setTimeout(send,250); draw(); } });
-draw(); if(bid){ L.join(A0); L.join(A1); account(); setInterval(()=>{ const t=performance.now(); if(!S||!goods||t-heard>9000||picked&&S.who){ if(picked&&S?.who) L.say(A0,{a:'me',p:me,k:picked}); hi(); } if(sentAt&&t-sentAt>2500) send(); draw(); },3000); setInterval(clock,250); }
+draw(); if(bid){ L.join(A0); L.join(A1); account(); setInterval(()=>{ const t=performance.now(); if(!S||!goods||t-heard>9000||picked&&S.who){ if(picked&&S?.who) L.say(A0,{a:'me',p:me,k:picked}); hi(); } if(sentAt&&t-sentAt>2500) send(); if(vk&&t-vAt>2500) sendV(); draw(); },3000); setInterval(clock,250); }
 addEventListener('hashchange',()=>location.reload());
 </script></body></html>
