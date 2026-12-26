@@ -52,6 +52,12 @@ var localStorage = makeStorage();
 if (typeof __boot_storage === 'string' && __boot_storage) {   // 스위프트가 앱 폴더 파일에서 읽어 넘긴 저장본(마지막 정상 커밋)
   var __b = JSON.parse(__boot_storage); Object.keys(__b).forEach(function (k) { if (k !== '__rev') localStorage.setItem(k, __b[k]); });
 }
+/* 판 기록·마당 요약은 따로 된 파일(exportSplit 의 둘째 글) — 본 저장본에 없는 칸만 채운다(옛 한 파일 저장본이면 그쪽이 원본). 못 읽으면 표시만 남기고 판은 그대로 켠다: 스위프트가 깨진 파일을 옮겨 둔다(2026-12-24) */
+function __기록넣기(t) {   // 못 읽는 글이면 아무것도 안 넣고 거짓 — 다리가 직전 판 기록(.prev)으로 한 번 더 부른다
+  try { var l = JSON.parse(t); Object.keys(l).forEach(function (k) { if (k !== '__rev' && localStorage.getItem(k) === null) localStorage.setItem(k, l[k]); }); return true; }
+  catch (e) { 드러냄('dom_stub.판 기록', e); return false; }
+}
+var __기록못읽음 = typeof __boot_logs === 'string' && !!__boot_logs && !__기록넣기(__boot_logs);
 var sessionStorage = makeStorage();
 var document = anything('document');
 (function(){ var byId = new Map(); document.getElementById = function(id){ if (!byId.has(id)) byId.set(id, anything('#' + id)); return byId.get(id); }; })();

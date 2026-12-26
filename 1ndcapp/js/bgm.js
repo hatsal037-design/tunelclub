@@ -1,6 +1,6 @@
 // 배경 음악 — 계열 × 과정 곡(폰 앱 BgmPlayer 와 같음, 2026-10-04). 곡 이름은 코어 bgm.slot, 처형·판 끝 짧은 소리는 효과 sting. 기본 꺼짐.
-import { settings } from './settings.js';
-import { soundOut } from './soundbus.js';
+import { settings } from './settings.js?v=f55687dd0c';
+import { soundOut } from './soundbus.js?v=f55687dd0c';
 let cur = null, curName = null;
 /* 소리 셋을 돌려 쓴다 — 아이폰·아이패드 사파리는 누른 순간에 튼 소리만 허락해서, 명령 뒤에 새로 만든 소리는 막힌다(2026-10-26, 진행 소리와 같은 까닭).
    첫 터치에 빈 소리로 열어 두고 곡은 둘을 번갈아(바꿀 때 겹쳐 흐리기), 짧은 소리는 하나 */

@@ -4,8 +4,8 @@
    · 가운데: 토론은 «잠금 화면» 결 시계(작은 머리글 + 큰 숫자 + 남은 시간 막대), 그 밖 장면은 머리글 + 큰 이름 + 한 줄
    · 무대는 1080 점 높이 · 폭 = 창 비율(4:3~21:9) × 1080, 통째로 줄여 맞춘다. 안전 여백 위아래 60 · 양옆 80
    같은 그림을 아이폰 AirPlay(ExternalPublicView.swift)가 SwiftUI 로 그린다 — 이 파일을 고치면 거기도 */
-import { TABLE } from './screen_table.js';   // 참가 웹 «지금 판»(me/me.js)도 여기 APC·CUR·josa·ico·cycle·geo 를 가져다 쓴다(2026-10-26 v6d — 같은 그림을 복제하지 않는다)
-import { narrTr } from './i18n_dom.js';   // 다른 말이면 순환 표시 글을 재기 전에 바꾼다(반증 검토 2026-10-25 — 영어 «Morning announcement» 가 칸 밖으로)
+import { TABLE } from './screen_table.js?v=f55687dd0c';   // 참가 웹 «지금 판»(me/me.js)도 여기 APC·CUR·josa·ico·cycle·geo 를 가져다 쓴다(2026-10-26 v6d — 같은 그림을 복제하지 않는다)
+import { narrTr } from './i18n_dom.js?v=f55687dd0c';   // 다른 말이면 순환 표시 글을 재기 전에 바꾼다(반증 검토 2026-10-25 — 영어 «Morning announcement» 가 칸 밖으로)
 
 const PH = ['밤', '아침', '토론', '지명', '투표', '처형'];
 const PHK = i => i === 1 ? '아침 발표' : PH[i];   // 1 = 아침(번호로, 2026-11-04)
@@ -80,9 +80,9 @@ function clockHtml(tm, k, night) { const C = APC[night ? 'night' : 'day'][2], W 
 export function tickV5(host, p, now = Date.now()) {
   const el = host && host.querySelector('#v5time'), tm = p && p.timer; if (!el || !tm) return;
   const left = timerLeft(tm, now), dur = tm.durationMs || 0, warn = left <= 60000, C = APC.day[2];
-  el.textContent = mmss(left); el.style.color = warn ? RED : '';
+  const now1 = mmss(left); if (el.textContent !== now1) el.textContent = now1; el.style.color = warn ? RED : '';   // 0.25초마다 불린다 — 글자가 바뀔 때만 고친다(2026-12-24)
   const bar = host.querySelector('#v5bar'); if (bar) { bar.setAttribute('width', dur ? Math.max(0, Math.min(1, left / dur)) * 300 : 0); bar.setAttribute('fill', warn ? RED : C); }
-  const lab = host.querySelector('#v5tlab'); if (lab) { const dn = dayHead(p); lab.innerHTML = tm.state === 'paused' ? ico('pause', 24, 'var(--sec)') + dn + '일시정지' : left <= 0 ? ico(2, 24, RED) + dn + '토론 시간 끝' : ico(2, 24, C) + dn + '토론'; }
+  const lab = host.querySelector('#v5tlab'); if (lab) { const dn = dayHead(p), h = tm.state === 'paused' ? ico('pause', 24, 'var(--sec)') + dn + '일시정지' : left <= 0 ? ico(2, 24, RED) + dn + '토론 시간 끝' : ico(2, 24, C) + dn + '토론'; if (lab._h !== h) lab.innerHTML = lab._h = h; }
   const g = dur ? 1 - left / dur : null, cy = host.querySelector('#v5cyc');   // 순환 표시의 토론 게이지도 같이(1초에 한 번이면 충분)
   if (cy && g != null && Math.abs((+cy.dataset.g || 0) - g) > .004) { cy.dataset.g = g; cy.innerHTML = cycle(p.cycle, 2, g, false); }
 }

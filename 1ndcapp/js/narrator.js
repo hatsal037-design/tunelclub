@@ -1,9 +1,9 @@
 const 드러냄 = globalThis.드러냄 || (globalThis.드러냄 = (곳, e) => { const L = globalThis.__드러냄 || (globalThis.__드러냄 = []); L.push(String(곳) + ': ' + String((e && e.message) || e)); if (L.length > 200) L.shift(); });   // P1 없는 것도 보이게(docs/원칙.md)
 // 낭독 — 코어가 명령 응답 effects 로 넘긴 «모두 들어도 되는 말»만(폰 앱 Narrator 와 같음). 웹은 기본 켜짐(2026-10-26, settings.js DEF.sound).
-import { settings } from './settings.js';
-import { bgmDuck } from './bgm.js';
-import { narrLang, narrTr } from './i18n_dom.js';
-import { soundOut } from './soundbus.js';
+import { settings } from './settings.js?v=f55687dd0c';
+import { bgmDuck } from './bgm.js?v=f55687dd0c';
+import { narrLang, narrTr } from './i18n_dom.js?v=f55687dd0c';
+import { soundOut } from './soundbus.js?v=f55687dd0c';
 const REC = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant', 'es', 'pt-BR', 'de', 'fr'];   // 녹음된 진행 목소리가 있는 말 — 다른 언어는 voice/<목소리>__<언어>__<문장>, 류현경만(2026-10-12). 그 밖(태국어 등)은 기기 음성
 const spoken = new Set();
 const MOODS = { night: [0.88, 0.85], day: [1, 1], exec: [0.92, 0.8], end: [0.95, 0.9] };

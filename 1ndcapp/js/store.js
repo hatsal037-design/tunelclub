@@ -1,9 +1,9 @@
 const 드러냄 = globalThis.드러냄 || (globalThis.드러냄 = (곳, e) => { const L = globalThis.__드러냄 || (globalThis.__드러냄 = []); L.push(String(곳) + ': ' + String((e && e.message) || e)); if (L.length > 200) L.shift(); });   // P1 없는 것도 보이게(docs/원칙.md)
 // 화면이 보는 코어 창구 — 폰 앱 CoreStore 와 같다. 읽기는 refresh(한 바퀴), 변경은 dispatch 하나로만.
-import * as core from './core.js';
-import { settings } from './settings.js';
-import { speakEffects } from './narrator.js';
-import { bgmSync, bgmEffects } from './bgm.js';
+import * as core from './core.js?v=f55687dd0c';
+import { settings } from './settings.js?v=f55687dd0c';
+import { speakEffects } from './narrator.js?v=f55687dd0c';
+import { bgmSync, bgmEffects } from './bgm.js?v=f55687dd0c';
 
 const listeners = new Set();
 export const store = {

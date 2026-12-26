@@ -1,7 +1,7 @@
 // 기준 부품 — 폰 앱 NativeUI(주 행동·보조·목록·시트·확인창)를 웹으로. 모양은 iOS 기본 목록(insetGrouped)을 따른다.
-import { html, render, useState, useEffect, useRef } from '../lib/preact-htm.js';
-import { Icon } from './icons.js';
-import { store } from './store.js';
+import { html, render, useState, useEffect, useRef } from '../lib/preact-htm.js?v=f55687dd0c';
+import { Icon } from './icons.js?v=f55687dd0c';
+import { store } from './store.js?v=f55687dd0c';
 
 /* 밤·낮 이름 — 폰 앱 NativeName 과 같은 말(2026-11-11 햇살님): 기록 표기 «새벽 · 밤 1», 진행 말투 «첫 번째 밤» */
 const ORD = ['첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
@@ -83,7 +83,7 @@ export function Search({ value, onInput, placeholder }) {
   return html`<div class="search"><${Icon} name="search" size=${17} /><input type="search" value=${value} placeholder=${placeholder} onInput=${e => onInput(e.currentTarget.value)} />${value && html`<button onClick=${() => onInput('')} aria-label="지우기"><${Icon} name="xmark" size=${14} stroke=${2.4} /></button>`}</div>`;
 }
 
-/** 직업 그림 — job_* 는 검은 모양이라 글자색으로 칠하고(마스크), 코인·스킨은 그대로, 없으면 이모지 */
+/** 직업 그림 — job_* 는 검은 모양이라 글자색으로 칠하고(마스크 — 2026-12-24 뒤로는 옛 판 앱이 보낸 자료에만), 코인·스킨은 그대로, 없으면 이모지 */
 export function RoleArt({ r, size = 40 }) {
   const a = typeof r === 'string' ? store.artOf(r) : r;
   const st = `width:${size}px;height:${size}px`;

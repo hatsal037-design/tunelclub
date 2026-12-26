@@ -1,5 +1,5 @@
 // SF Symbols 대신 쓰는 선 그림 — 폰 앱에 쓰인 이름 그대로(필요한 것만). 24 격자, 선 1.8
-import { html } from '../lib/preact-htm.js';
+import { html } from '../lib/preact-htm.js?v=f55687dd0c';
 const P = {
   display: 'M3 4h18v14H3zM12 18v4M8 22h8',
   house: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5',

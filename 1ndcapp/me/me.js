@@ -1,16 +1,17 @@
 /* 참가자 웹 tunel.kr/1ndcapp/me/ — 참가만 하는 가벼운 사람용(2026-10-06 단계 8). 앱 참가 공간(ios/1NDCAPP/Screens/Play)을 떼어 온 판.
    서버는 공통 참가자 모듈(core/participant.js)로만 부른다. 진행 코어(1.5MB)는 올리지 않는다 — 자료는 library/(빌드 때 뽑은 JSON).
    결은 시안 v2(iOS 기본 부품) — 웹 진행 화면과 같은 app.css·ui.js 부품. 광고 칸은 자리만(애드센스 연결 뒤 채움). */
-import { html, render, Component, useState, useEffect, useRef, useContext, createContext } from '../lib/preact-htm.js';
-import { mountCards, setBriefTr, saveFiles } from '../js/briefing.js';
-import { Icon } from '../js/icons.js';
-import { NavStack, useNav, Back, backPush, backDrop } from '../js/nav.js';
-import { Page, LargeTitle, Section, Row, RowLabel, Labeled, Primary, Segmented, Toggle, Search, RoleArt, ActionSheet, Alert, Empty, NavButton, Sheet, HoldButton, Cover } from '../js/ui.js';
-import { QrScanner } from '../js/qrscan.js';
-import { APC, APF, CUR, SIDEC, josa, ico, geo } from '../js/screen_v5.js';   // 지금 판 = 큰 화면 v5 를 세로로 접은 판(2026-10-26 v6d) — 순환 표시·기호·자리 배치는 큰 화면 것을 그대로
+import { html, render, Component, useState, useEffect, useMemo, useRef, useContext, createContext } from '../lib/preact-htm.js?v=f55687dd0c';
+import { mountCards, setBriefTr, saveFiles } from '../js/briefing.js?v=f55687dd0c';
+import { Icon } from '../js/icons.js?v=f55687dd0c';
+import { NavStack, useNav, Back, backPush, backDrop } from '../js/nav.js?v=f55687dd0c';
+import { Page, LargeTitle, Section, Row, RowLabel, Labeled, Primary, Segmented, Toggle, Search, RoleArt, ActionSheet, Alert, Empty, NavButton, Sheet, HoldButton, Cover } from '../js/ui.js?v=f55687dd0c';
+import { QrScanner } from '../js/qrscan.js?v=f55687dd0c';
+import { APC, APF, CUR, SIDEC, josa, ico, geo } from '../js/screen_v5.js?v=f55687dd0c';   // 지금 판 = 큰 화면 v5 를 세로로 접은 판(2026-10-26 v6d) — 순환 표시·기호·자리 배치는 큰 화면 것을 그대로
 
 const URL_ = 'https://yguvfogtzazoawtclqvf.supabase.co', KEY = 'sb_publishable_KeezD9hmEnxSTEWA_w8x-A_Tgk3roUf';
-const sb = window.supabase.createClient(URL_, KEY);
+/* 답 없는 연결은 15초에 끊는다 — 신호가 약한 곳에서 걸린 요청이 쌓여 화면이 옛 판에 멈춰 있지 않게(2026-12-24) */
+const sb = window.supabase.createClient(URL_, KEY, { global: { fetch: (u, o = {}) => fetch(u, o.signal || !AbortSignal.timeout ? o : { ...o, signal: AbortSignal.timeout(15000) }) } });
 const P = window.Participant.create({ net: async (fn, args) => { const { data, error } = await sb.schema('dangsan').rpc(fn, args || {}); if (error) throw error; return data; } });
 let ko = {}, dict = {}, DATA = null, dataTr = null;   /* DATA — 게임 자료 영어(한국어 원문 → 영어, i18n/data/en.json). 없으면 한국어 그대로 */
 const T = (k, v) => window.Participant.text(dict, k, v, ko);
@@ -44,7 +45,7 @@ const LoginRows = () => { useAuth(); return html`<${Section} footer=${auth.fail 
 
 function Avatar({ r = {}, size = 40 }) {
   const st = `width:${size}px;height:${size}px`;
-  if (r.photo) return html`<img class="avatar" src=${photoURL(r.photo)} style=${st} alt="" />`;
+  if (r.photo) return html`<img class="avatar" src=${photoURL(r.photo)} style=${st} alt="" loading="lazy" decoding="async" />`;
   if ((r.avatar || '').startsWith('icon:')) return html`<span class="avatar" style=${st}><${RoleArt} r=${{ icon: r.avatar.slice(5) }} size=${Math.round(size * 0.7)} /></span>`;
   return html`<span class="avatar sec" style=${st}><${Icon} name="personCircle" size=${size} /></span>`;
 }
@@ -64,19 +65,29 @@ function Loading({ v, children }) { return v === undefined ? html`<div class="bo
    자리판은 큰 화면과 같은 공개 값, 내 직업은 넘길 때 본 카드(본인만 읽음) */
 const LIVE_MS = 5000;
 const live = { joined: [], status: {}, people: {}, skew: 0, ready: false, subs: new Set(), on: false,
+  near: true,   // 지금 판·광장 탭을 보고 있나(App 이 적는다) — 피드·자료실을 보는 동안은 30초마다만 묻는다(2026-12-24)
+  miss: 0, last: 0, seen: '',   // miss — 잇달아 끊긴 횟수(그만큼 뜸하게 묻는다)
   emit() { this.subs.forEach(f => f()); },
+  tell() { const s = JSON.stringify([this.ready, this.joined, this.status, this.people, this.closed]); if (s !== this.seen) { this.seen = s; this.emit(); } },   // 값이 그대로면 다시 그리지 않는다
   async refresh(full) { const t = this.busy = Date.now(); this.seq = (this.seq || 0) + 1; try { await this.load(full, this.seq); } finally { if (this.busy === t) this.busy = 0; } },
   async load(full, my) {   // my — 이 읽기의 번호. 늦게 끝난 앞 읽기가 뒤 읽기(체크인 직후)의 결과를 빈 목록으로 덮지 않게, 끝날 때 번호가 바뀌어 있으면 버린다(2026-11-24)
     const stale = () => my && this.seq !== my;   // 망이 한 번 끊겨도(ok:false) 직전 광장·명단·현황을 그대로 둔다 — 비우면 폴링까지 멈췄다(반증 검토 2026-10-25)
     if (DEMO) { demoPlaza(this); this.ready = true; return this.emit(); }
     if (!auth.user) { this.joined = []; this.status = {}; this.ready = true; return this.emit(); }
-    if (full || !this.ready) { const jr = await P.joined(); if (stale()) return; if (!(jr && jr.ok === false)) this.joined = rows(jr); const pp = {}; for (const x of this.joined) { const r = await P.plazaPeople(x.plaza); pp[x.plaza] = r && r.ok === false ? (this.people[x.plaza] || []) : rows(r); } this.people = pp; }
-    const st = {}; for (const x of this.joined) { const r = await P.plazaStatus(x.plaza); if (r && r.ok) { st[x.plaza] = { ...(r.state || {}), mine: r.mine || null, epoch: r.epoch || null }; if (r.now) this.skew = r.now - Date.now(); } else if (r && r.code === 'net' && this.status[x.plaza]) st[x.plaza] = this.status[x.plaza]; else if (r && r.code === 'closed') this.closed = x.host || true; }   // 진행자가 광장을 닫음 — 고르실 것 closedNote
-    if (stale()) return; this.status = st; this.ready = true; this.emit(); },
+    let net = false; const cut = r => { if (r && r.ok === false && r.code === 'net') net = true; return r; };
+    if (full || !this.ready) { const jr = cut(await P.joined()); if (stale()) return; if (!(jr && jr.ok === false)) this.joined = rows(jr); }
+    /* 광장마다 명단과 현황을 한꺼번에 — 하나씩 기다리면 느린 망에서 첫 화면이 왕복 수만큼 늦었다(2026-12-24) */
+    const [P1, S1] = await Promise.all([full || !Object.keys(this.people).length ? Promise.all(this.joined.map(x => P.plazaPeople(x.plaza).then(cut))) : null, Promise.all(this.joined.map(x => P.plazaStatus(x.plaza).then(cut)))]); if (stale()) return;
+    if (P1) this.people = Object.fromEntries(this.joined.map((x, i) => [x.plaza, P1[i] && P1[i].ok === false ? (this.people[x.plaza] || []) : rows(P1[i])]));
+    this.miss = net ? this.miss + 1 : 0; this.last = Date.now();
+    const st = {}; for (const [i, x] of this.joined.entries()) { const r = S1[i]; if (r && r.ok) { st[x.plaza] = { ...(r.state || {}), mine: r.mine || null, epoch: r.epoch || null }; if (r.now) this.skew = r.now - Date.now(); } else if (r && r.code === 'net' && this.status[x.plaza]) st[x.plaza] = this.status[x.plaza]; else if (r && r.code === 'closed') this.closed = x.host || true; }   // 진행자가 광장을 닫음 — 고르실 것 closedNote
+    this.status = st; this.ready = true; this.tell(); },
   slow() { return this.busy && Date.now() - this.busy < 20000; },
+  due() { return !document.hidden && !DEMO && !this.slow() && Date.now() - this.last >= Math.min(60000, LIVE_MS * 2 ** this.miss) - 500; },   // 끊기면 10·20·40·60초로 뜸하게 — 돌아오면(online) 바로
   start() { if (this.on) return; this.on = true;   // 보고 있는 동안만 — 다른 탭·화면 꺼짐이면 쉰다
-    setInterval(() => { if (!document.hidden && this.joined.length && !DEMO && !this.slow()) this.refresh(); }, LIVE_MS);   // 앞 읽기가 안 끝났으면 건너뜀 — 느린 망에서 겹쳐 쌓이지 않게(20초 넘게 안 오면 걸린 것으로 보고 다시)
-    setInterval(() => { if (!document.hidden && (this.joined.length || auth.user) && !DEMO && !this.slow()) this.refresh(true); }, LIVE_MS * 6);   // 체크인 명단·나간 광장은 30초마다
+    setInterval(() => { if (this.near && this.joined.length && this.due()) this.refresh(); }, LIVE_MS);   // 앞 읽기가 안 끝났으면 건너뜀 — 느린 망에서 겹쳐 쌓이지 않게(20초 넘게 안 오면 걸린 것으로 보고 다시)
+    setInterval(() => { if ((this.joined.length || auth.user) && this.due()) this.refresh(true); }, LIVE_MS * 6);   // 체크인 명단·나간 광장은 30초마다
+    addEventListener('online', () => { this.miss = 0; if (!DEMO && auth.user) this.refresh(true); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && this.joined.length) this.refresh(); }); } };
 /* 자리표 메모(2026-11-14 햇살님 «참가자 웹에도 메모» — 앱 SeatNotes.swift 와 같은 일, 서버 0333). 판 중엔 내 것만, 판 끝나면 그 판 사람 모두(복기) */
 const notes = { plaza: null, epoch: null, m: {}, err: null, subs: new Set(), emit() { this.subs.forEach(f => f()); },
@@ -91,10 +102,12 @@ const notes = { plaza: null, epoch: null, m: {}, err: null, subs: new Set(), emi
     this.emit(); } };
 function useNotes() { const [, f] = useState(0); useEffect(() => { const g = () => f(x => x + 1); notes.subs.add(g); return () => notes.subs.delete(g); }, []); return notes; }
 const notePhase = p => { const m = /^([nd])(\d+)$/.exec(p || ''); return m ? T(m[1] === 'n' ? 'gnow.night' : 'gnow.day', { n: +m[2] }) : ''; };
-let MODE_ROLES = {}; const modeRoles = async id => MODE_ROLES[id] || (MODE_ROLES[id] = await fetch(`library/modes/${id}.json`).then(r => r.ok ? r.json() : null).then(m => (m && m.roles) || []).catch(() => []));
+let MODE_ROLES = {}; const modeRoles = async id => MODE_ROLES[id] || (MODE_ROLES[id] = await fetch(`library/modes/${id}.json?v=f55687dd0c`).then(r => r.ok ? r.json() : null).then(m => (m && m.roles) || []).catch(() => []));
 function useModeRoles(id) { const [r, setR] = useState(MODE_ROLES[id] || []); useEffect(() => { if (id) modeRoles(id).then(setR); }, [id]); return r; }
 function useLive() { const [, f] = useState(0); useEffect(() => { const g = () => f(x => x + 1); live.subs.add(g); live.start(); return () => live.subs.delete(g); }, []); return live; }
-function useTick() { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f(x => x + 1), 1000); return () => clearInterval(t); }, []); }
+/* 매초 다시 그리기 — 타이머가 실제로 줄고 있을 때만(전엔 광장 탭과 지금 판이 늘 초마다 통째로 다시 그려졌다, 2026-12-24) */
+function useTick(on) { const [, f] = useState(0); useEffect(() => { if (!on) return; const t = setInterval(() => f(x => x + 1), 1000); return () => clearInterval(t); }, [on]); }
+const ticking = st => !!(st && st.timer && st.timer.state === 'running');
 const phaseText = st => !st ? '' : st.night ? T('live.night', { n: st.night }) : st.day ? T('live.day', { n: st.day }) : st.scene === 'ended' ? T('live.ended') : T('live.prep');
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function timerLeft(tm, skew) { if (!tm) return null; if (tm.state === 'running' && tm.endsAt) return tm.endsAt - (Date.now() + skew); if (tm.state === 'paused' && tm.leftMs != null) return tm.leftMs; if (tm.state === 'elapsed' || tm.state === 'done') return 0; return null; }
@@ -113,7 +126,7 @@ const openGame = () => window.dispatchEvent(new Event('me-game'));
 /* 광장 «까지» 시각 — 서버 값(UTC)을 이 기기 시각으로. 전엔 글자를 잘라 그대로 보여 9시간 어긋났다 */
 const untilText = t => { const d = t ? new Date(t) : null; if (!d || isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
 function PlazaTab() {
-  const on = useAuth(), nav = useNav(), L = useLive(); useTick();
+  const on = useAuth(), nav = useNav(), L = useLive(); useTick(L.joined.some(x => ticking(L.status[x.plaza])));
   const [code, setCode] = useState(''), [msg, setMsg] = useState(null), [scan, setScan] = useState(false), [going, setGoing] = useState(false), [bye, setBye] = useState(null);
   const pending = !on && window.Participant.codeFrom(location.href);   // QR 로 들어왔는데 아직 로그인 전
   const checkin = async c => { if (going) return; setGoing(true); let r; try { r = await P.checkin(c); } catch (e) { r = { ok: false, code: 'net' }; } const bad = msgOf(r) || (r && r.error);
@@ -235,8 +248,8 @@ function GnowBoard({ st, mineN, onTap, memo = {}, roleKo = {} }) {
   </div>`;
 }
 function GameNow({ close }) {
-  const nav = useNav(), L = useLive(), N = useNotes(), [peek, setPeek] = useState(false), [tap, setTap] = useState(null), [noteN, setNoteN] = useState(null), [myOpen, setMyOpen] = useState(false); useTick();
-  const j = L.joined[0], st0 = j && L.status[j.plaza], pp = j ? (L.people[j.plaza] || []) : [];
+  const nav = useNav(), L = useLive(), N = useNotes(), [peek, setPeek] = useState(false), [tap, setTap] = useState(null), [noteN, setNoteN] = useState(null), [myOpen, setMyOpen] = useState(false);
+  const j = L.joined[0], st0 = j && L.status[j.plaza]; useTick(ticking(st0)); const pp = j ? (L.people[j.plaza] || []) : [];
   const roles = useModeRoles(st0 && st0.modeId), roleKo = Object.fromEntries(roles.map(r => [r.id, r.ko]));   // 훅은 일찍 돌아가기 전에(조건부 훅 금지)
   useEffect(() => { if (j && st0 && st0.scene && st0.scene !== 'prep') notes.load(j.plaza); }, [j && j.plaza, st0 && st0.epoch]);   // 판이 바뀌면 그 판 메모로
   if (!j) return html`<${Page} title=${T('game.now')} left=${html`<${NavButton} icon="xmark" label=${T('ui.close')} onClick=${close} />`}><${Section}><${Row}><span class="sec">${OPT.closedNote && live.closed ? T('gnow.closed') : T('empty.plaza')}</span><//><//><//>`;
@@ -357,10 +370,10 @@ function GnowFlow({ st, nameOf }) {
 
 /* 직업 자세히(2026-10-25 햇살님 «내 직업에 대한 자세한 설명 — 팁이나 특징») — 능력 글 + 특징·팁(library/tips.json, 오리지널부터).
    내 직업이면 사망 공개 줄과 «이번 판 직업»(오리지널은 원작 인원표가 공개라 판에 있는 직업만, 다른 계열은 모드 전체 자료실) */
-let TIPS = null; const tipsMap = async () => TIPS || (TIPS = await fetch('library/tips.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+let TIPS = null; const tipsMap = async () => TIPS || (TIPS = await fetch('library/tips.json?v=f55687dd0c').then(r => r.ok ? r.json() : {}).catch(() => ({})));
 /* 직업 소개 영상(2026-12-03 햇살님 «내 직업 정해졌을 때 영상으로 · 내 판 직업 설명도») — 맥에서 뽑은 세로 영상, 슈퍼베이스 저장소 공개 칸. 짝 표 library/videos.json(tools/자료_빌드.cjs)
    한국어만(목소리·글이 한국어) · 소리는 꺼진 채 시작(옆 사람이 들으면 직업이 드러난다) · 단추만, 저절로 안 띄운다 · 영상이 없는 직업은 단추도 없다 */
-let VIDS = null; const vidsMap = async () => VIDS || (VIDS = await fetch('library/videos.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+let VIDS = null; const vidsMap = async () => VIDS || (VIDS = await fetch('library/videos.json?v=f55687dd0c').then(r => r.ok ? r.json() : {}).catch(() => ({})));
 function useVids() { const [m, setM] = useState(VIDS || {}); useEffect(() => { vidsMap().then(setM); }, []); return m; }
 /* 오리지널 마피아(om_)는 om 영상, 클래식(botc-)은 클래식 영상 — 같은 이름이 두 계열에 있다(대부). 모드를 모르면 안내 묶음이 있는 판(오리지널)만 */
 const vidOf = (v, card, modeId, brief) => {
@@ -430,7 +443,7 @@ function BriefView({ b, modeId }) {
 
 /* ── 자료실 ── */
 let LIB = null;
-async function lib() { if (!LIB) { const v = await (await fetch('library/index.json')).json(); LIB = v; } return LIB; }
+async function lib() { if (!LIB) { const v = await (await fetch('library/index.json?v=f55687dd0c')).json(); LIB = v; } return LIB; }
 function LibraryTab() {
   const nav = useNav();
   const [L, setL] = useState(), [hub, setHub] = useState('당산나무'), [q, setQ] = useState('');
@@ -449,7 +462,7 @@ function LibraryTab() {
 function ModeView({ id }) {
   const nav = useNav(), on = useAuth();
   const [m, setM] = useState(), [q, setQ] = useState(''), [ad, setAd] = useState(false), [msg, setMsg] = useState(null);
-  useEffect(() => { fetch(`library/modes/${id}.json`).then(r => r.json()).then(setM); }, [id]);
+  useEffect(() => { fetch(`library/modes/${id}.json?v=f55687dd0c`).then(r => r.json()).then(setM); }, [id]);
   const roles = m ? m.roles.filter(r => !q || (r.ko + D(r.ko) + (r.ab || '') + D(r.ab || '')).toLowerCase().includes(q.toLowerCase())) : [];
   const save = async () => { if (!on) { setMsg(T('err.not_logged_in')); return; } setAd(true); };
   /* 아이폰 사파리는 공유 시트 «이미지 저장»으로 사진 앱에, 안 되면 내려받기(2026-10-26 — 예전엔 내려받기만이라 파일 앱으로 갔다) */
@@ -508,13 +521,15 @@ async function sheets(m) {
 const day = s => { const d = new Date(s || ''); return isNaN(d) ? (s || '').slice(0, 10) : d.toLocaleDateString(document.documentElement.lang || 'ko', { month: 'long', day: 'numeric', weekday: 'short' }); };
 /* 그림 찾기 — #코드 먼저, 다음 «모드 이름|직업 이름», 마지막 이름(이름은 모드를 넘어 겹친다, 2026-11-20) */
 const artOf = (art, role, id, mode) => (art && ((id && art['#' + id]) || (mode && art[mode + '|' + role]) || art[role])) || {};
-let ART = null; const artMap = async () => ART || (ART = await fetch('library/art.json').then(r => r.json()).catch(() => ({})));   // 직업 그림 이름표(자료_빌드.cjs)
+let ART = null; const artMap = async () => ART || (ART = await fetch('library/art.json?v=f55687dd0c').then(r => r.json()).catch(() => ({})));   // 직업 그림 이름표(자료_빌드.cjs)
 const plazaLine = p => T('plaza.host_place', { host: p.host || '', place: T('place.plaza') }) + (p.title ? ' · ' + p.title : '');
 /* 장 그리기 — 공용 엔진(core/postcard.js)이 준 그리기 목록을 비율대로 그리기만 한다(2026-10-07 «어느 시스템에 심어도 같은 결과»).
    좌표는 1000×1250 기준 → 1 = 0.1cqw. 배치·색·크기·효과를 여기서 정하지 않는다 — 바꾸려면 엔진을 고친다(앱 CardView.swift 와 같은 짝) */
 const PC = window.Postcard, TN = s => PC.titleName(s);   // TN — 칭호 이름을 보는 사람 언어로
-PC.setMetrics(await fetch('core/postcard_metrics.json').then(r => r.json()).catch(() => ({})));   // 글꼴 폭 표 — 엔진이 줄을 나눈다(D)
-fetch('library/role_names.json').then(r => r.json()).then(m => PC.setRoles(m)).catch(() => {});   // 직업 코드 → 지금 이름(0308)
+/* 글꼴 폭 표(200KB) — 엔진이 줄을 나눌 때 본다(D). 첫 화면을 붙잡지 않게 따로 받고, 장은 표가 온 뒤에 그린다(2026-12-24) */
+let metricsOn = false; const metrics = fetch('core/postcard_metrics.json?v=f55687dd0c').then(r => r.json()).catch(() => ({})).then(m => { PC.setMetrics(m); metricsOn = true; });
+function useMetrics() { const [on, set] = useState(metricsOn); useEffect(() => { if (!on) metrics.then(() => set(true)); }, []); return on; }
+fetch('library/role_names.json?v=f55687dd0c').then(r => r.json()).then(m => PC.setRoles(m)).catch(() => {});   // 직업 코드 → 지금 이름(0308)
 const ordOf = n => PC.ord(n);
 const FX = PC.FX;
 const rgba = c => c ? `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${c[3] == null ? 1 : c[3]})` : 'transparent';
@@ -569,11 +584,11 @@ function CardPage({ page, interactive = true }) {
 }
 const Swatch = ({ bg }) => html`<${CardPage} page=${PC.swatch(bg)} interactive=${false} />`;
 function Slides({ p, setPage }) {
-  const specs = PC.specs(p);
+  const ready = useMetrics(), specs = useMemo(() => PC.specs(p), [p]), pages = useMemo(() => ready ? specs.map((sp, i) => PC.page(p, sp, i, specs.length)) : [], [p, ready]);   // 장 배치 계산은 글이 바뀔 때만 — «더 보기»·장 넘김마다 모든 글을 다시 계산했다(2026-12-24)
   const story = specs.some(sp => sp.k === 'story') && specs.length >= 3;   // 숨은 장치 «끝까지 넘긴» — 판 넘겨 보기를 끝까지 갔다가 처음으로
   return html`<div class="slides" onScroll=${e => { const el = e.currentTarget, i = Math.round(el.scrollLeft / el.clientWidth); setPage && setPage(i);
       if (story) { if (i === specs.length - 1) el._end = 1; else if (i === 0 && el._end) { el._end = 0; P.egg('story_back').catch(() => {}); } } }}>
-    ${specs.map((sp, i) => html`<div class="pg" key=${i}><${CardPage} page=${PC.page(p, sp, i, specs.length)} /></div>`)}</div>`;
+    ${specs.map((sp, i) => html`<div class="pg" key=${i}>${pages[i] ? html`<${CardPage} page=${pages[i]} />` : html`<div class="card pc"></div>`}</div>`)}</div>`;
 }
 /* 설명 글 — #태그는 태그 모아 보기, @아이디는 프로필로 */
 function Cap({ text }) {
@@ -604,7 +619,7 @@ function ShareBtn({ p, size }) {
     <${Alert} open=${ok} title=${T('feed.link_copied')} onClose=${() => setOk(false)} />`;
 }
 function PostCard({ p: p0, removed }) {
-  const nav = useNav(), [p, busy, like] = useLike(p0), [page, setPage] = useState(0), [menu, setMenu] = useState(false), n = PC.specs(p).length;
+  const nav = useNav(), [p, busy, like] = useLike(p0), [page, setPage] = useState(0), [menu, setMenu] = useState(false), n = useMemo(() => PC.specs(p).length, [p]);
   return html`<article class="post">
     <div class="post-head"><${Who} p=${p} nav=${nav} /></div>
     <${Slides} p=${p} setPage=${setPage} />
@@ -731,8 +746,8 @@ function MyTitles() {
   return h ? html`<${Titles} handle=${h} mine=${true} />` : html`<${Page} title="" left=${html`<${Back} />`}><${Loading} v=${null} /><//>`;
 }
 function Profile({ handle }) {
-  const nav = useNav(); const [p, setP] = useState(), [menu, setMenu] = useState(false), [msg, setMsg] = useState(null), [posts, setPosts] = useState([]), [tl, setTl] = useState({}), [codex, setCodex] = useState([]);
-  const load = async () => { const v = await P.profile(handle); setP(v); if (v && v.open) { setPosts(rows(await P.posts(handle))); setTl(await P.titles(handle)); setCodex(rows(await P.codex(handle))); } else { setPosts([]); setTl({}); setCodex([]); } };   // 장·칭호·직업 도감(0294·0298)
+  const nav = useNav(); const [p, setP] = useState(), [menu, setMenu] = useState(false), [msg, setMsg] = useState(null), [posts, setPosts] = useState([]), [tl, setTl] = useState({}), [codex, setCodex] = useState([]), ready = useMetrics();
+  const load = async () => { const v = await P.profile(handle); setP(v); if (v && v.open) { const [a, b, c] = await Promise.all([P.posts(handle), P.titles(handle), P.codex(handle)]); setPosts(rows(a)); setTl(b); setCodex(rows(c)); } else { setPosts([]); setTl({}); setCodex([]); } };   // 장·칭호·직업 도감(0294·0298)
   const tname = ((tl.owned || []).find(o => o.id === tl.equipped) || {}).name && TN(((tl.owned || []).find(o => o.id === tl.equipped) || {}).name);
   useEffect(() => { load(); }, [handle]);
   const act = async f => { await f(); load(); };
@@ -749,7 +764,7 @@ function Profile({ handle }) {
         ${codex.length > 0 && html`<${Codex} rows=${codex} />`}
         ${posts.some(x => x.kind === 'note') && html`<${Section} header=${T('note.list')}><div class="feed">${posts.filter(x => x.kind === 'note').map(x => html`<${NoteCard} key=${x.post} p=${x} removed=${load} />`)}</div><//>`}
         ${posts.some(x => x.kind !== 'note') && html`<${Section} header=${T('posts.title')}><div class="pgrid">${posts.filter(x => x.kind !== 'note').map(x => html`<button key=${x.post} onClick=${() => nav.push(html`<${Page} title="" left=${html`<${Back} />`}><div class="feed"><${PostCard} p=${x} removed=${load} /></div><//>`)}>
-          <${CardPage} page=${PC.page(x, PC.specs(x)[0] || {}, 0, 1)} interactive=${false} /></button>`)}</div><//>`}`
+          ${ready ? html`<${CardPage} page=${PC.page(x, PC.specs(x)[0] || {}, 0, 1)} interactive=${false} />` : html`<div class="card pc"></div>`}</button>`)}</div><//>`}`
         : html`<${Section}><div style="text-align:center;padding:20px"><${Icon} name="eyeSlash" size=${26} /><div style="font-weight:600;margin-top:6px">${T('profile.private')}</div></div><//>`}`)}<//>
     <${ActionSheet} open=${menu} title=${'@' + handle} onClose=${() => setMenu(false)} actions=${[
       ...(p && p.follows_me ? [{ label: T('follow.remove'), onClick: () => act(() => P.removeFollower(handle)) }] : []),
@@ -869,19 +884,19 @@ function Settings({ me, done, close }) {
 }
 
 /* ── 틀 ── */
+let langNo = 0;
 async function setLang(account) {
-  const l = window.Participant.lang(account, navigator.language);
-  dict = l === 'ko' ? ko : await (await fetch(`i18n/${l}.json`)).json().catch(() => ko);
+  const l = window.Participant.lang(account, navigator.language), my = ++langNo, get = (u, none) => fetch(u).then(r => r.ok ? r.json() : none).catch(() => none);
   P.eggLang(l).catch(() => {});   // 숨은 장치 «바벨탑» — 언어를 10개 다 바꿔 보면
-  DATA = l === 'ko' ? null : await fetch(`i18n/data/${l}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
-  /* 이번 판 안내(섀도 루트) — 진행 화면과 같은 사전(코어 글 틀 + 게임 자료)으로 (2026-10-24) */
-  if (l === 'ko') { dataTr = null; setBriefTr(null); }
-  else { const C = await fetch(`i18n/data/코어_${l}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-    if (!window.CoreText) await new Promise(r => { const s = document.createElement('script'); s.src = 'core/coretext.js'; s.onload = r; s.onerror = r; document.head.appendChild(s); });
-    dataTr = window.CoreText ? window.CoreText.make(C, DATA || {}) : (t => C[t] || (DATA && DATA[t]) || t); setBriefTr(dataTr); }
+  /* 화면 글 · 자료(한국어 원문 → 그 말) · 코어 글 틀 · 칭호 · 틀 풀이를 한꺼번에 받는다 — 하나씩 기다려 외국어 첫 화면이 왕복 다섯 번만큼 늦었다(2026-12-24) */
+  const [ui, data, C, titles] = l === 'ko' ? [ko, null, null, {}] : await Promise.all([get(`i18n/${l}.json?v=f55687dd0c`, ko), get(`i18n/data/${l}.json?v=f55687dd0c`, null), get(`i18n/data/코어_${l}.json?v=f55687dd0c`, {}), get(`i18n/titles/${l}.json?v=f55687dd0c`, {}),
+    window.CoreText || new Promise(r => { const e = document.createElement('script'); e.src = 'core/coretext.js?v=f55687dd0c'; e.onload = e.onerror = r; document.head.appendChild(e); })]);
+  if (my !== langNo) return;   // 받는 사이 또 바꿨으면 나중 것이 이긴다
+  dict = ui; DATA = data;
+  dataTr = l === 'ko' ? null : window.CoreText ? window.CoreText.make(C, DATA || {}) : (t => C[t] || (DATA && DATA[t]) || t); setBriefTr(dataTr);   // 이번 판 안내(섀도 루트)도 진행 화면과 같은 사전으로 (2026-10-24)
   document.documentElement.lang = l;
   window.Postcard.setText(dict, ko, DATA || {}, l);   // 장 그리기 엔진도 같은 말로
-  window.Postcard.setTitles(l === 'ko' ? {} : await fetch(`i18n/titles/${l}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));   // 칭호 이름(2026-10-07)
+  window.Postcard.setTitles(titles);   // 칭호 이름(2026-10-07)
 }
 /* 활동 둘(2026-10-10 햇살님 «참가/피드/응») — 위쪽 «설정 · 참가⌄/피드⌄ · 계정», 아래는 활동 안 기능만(참가: 광장·자료실 / 피드: 피드·사람).
    첫 진입: ?j= 면 참가 › 광장, ?u= 면 피드 › 사람, 그 밖엔 마지막 활동(처음이면 참가). 활동마다 마지막 탭을 기억한다. 계정·설정은 닫으면 보던 탭으로. */
@@ -938,7 +953,8 @@ function App() {
   /* 브라우저 뒤로 = 덮은 화면(지금 판·계정·설정) 닫기 */
   useEffect(() => { if (!over) return; let popped = false; const f = () => { popped = true; if (over === 'game') closeGame(); else setOver(null); }; backPush(f); return () => { if (!popped) backDrop(f); }; }, [over]);
   const sh = { space, open: setOver, pick: setPicking };
-  const cur = tabs[space];
+  const cur = tabs[space], near = over === 'game' || (!over && space === 'play' && cur === 'plaza');
+  useEffect(() => { live.near = near; if (near && live.joined.length && Date.now() - live.last > LIVE_MS) live.refresh(); }, [near]);   // 광장·지금 판을 보고 있을 때만 5초마다, 돌아오면 바로 한 번
   const all = [...SPACES.play.map(t => ['play', ...t]), ...SPACES.feed.map(t => ['feed', ...t])];
   return html`<${ShellCtx.Provider} value=${sh}><div class="shell">
     ${all.map(([sp, id, , , C]) => html`<div class="tabpage" key=${sp + '.' + id} style=${!over && space === sp && cur === id ? '' : 'display:none'}><${NavStack} root=${html`<${C} />`} /></div>`)}
@@ -965,8 +981,7 @@ function draw() { render(html`<${App} key=${document.documentElement.lang} />`, 
 /* 첫 화면을 받다 끊기면 제목만 뜬 채 멈췄다 — 한 줄과 «다시» 단추를 그린다(화면 글을 아직 못 받았을 수 있어 글은 여기 박아 둔다) */
 (async function boot() {
   try {
-    ko = await (await fetch('i18n/ko.json')).json();
-    await auth.init();
+    [ko] = await Promise.all([fetch('i18n/ko.json?v=f55687dd0c').then(r => r.json()), auth.init()]);
     await setLang(null);
     draw();
   } catch (e) {

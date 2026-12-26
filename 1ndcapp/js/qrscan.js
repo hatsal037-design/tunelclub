@@ -1,6 +1,6 @@
 const 드러냄 = globalThis.드러냄 || (globalThis.드러냄 = (곳, e) => { const L = globalThis.__드러냄 || (globalThis.__드러냄 = []); L.push(String(곳) + ': ' + String((e && e.message) || e)); if (L.length > 200) L.shift(); });   // P1 없는 것도 보이게(docs/원칙.md)
 // QR 읽기 — 진행 웹(화면 연결·광장 참가)과 참가 웹이 같이 쓴다(2026-10-25 참가 웹 «코드를 QR로 읽기»). 진행 모듈(store·account)을 끌어오지 않게 따로 둔다
-import { html, useState, useEffect, useRef } from '../lib/preact-htm.js';
+import { html, useState, useEffect, useRef } from '../lib/preact-htm.js?v=f55687dd0c';
 
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 /* QR 글자에서 연결 코드만 — 큰 화면 QR 은 «…/1ndcapp/?screen=코드». 다른 QR 은 무시한다 */
@@ -16,7 +16,7 @@ export function QrScanner({ onCode, onClose, parse = codeFromQr, title, noCam = 
       if (dead) { stream.getTracks().forEach(t => t.stop()); return; }
       const v = video.current; v.srcObject = stream; try { await v.play(); } catch (e) { 드러냄('qrscan.QrScanner', e); }
       if ('BarcodeDetector' in window) { try { det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { 드러냄('qrscan.QrScanner', e); } }
-      if (!det && !window.jsQR) { try { await loadScript('lib/jsQR.js'); } catch (e) { 드러냄('qrscan.QrScanner', e); } }
+      if (!det && !window.jsQR) { try { await loadScript('lib/jsQR.js?v=f55687dd0c'); } catch (e) { 드러냄('qrscan.QrScanner', e); } }
       const scan = async () => { if (dead) return; let text = '';
         if (v.readyState >= 2 && v.videoWidth) {
           try { if (det) { const r = await det.detect(v); text = r[0] ? r[0].rawValue : ''; }

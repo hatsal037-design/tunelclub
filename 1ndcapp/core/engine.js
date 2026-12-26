@@ -94,7 +94,7 @@ var GameEngine = (function () {
   function answerKind(x) { return ledgerAnswerKind(x); }
   function received(i) { return ledgerOf(i); }
   function view(who) {
-    if (who === 'host') return { 진행자: true, 판: JSON.parse(JSON.stringify(state)), 기록: events() };
+    if (who === 'host') return { 진행자: true, 판: JSON.parse(JSON.stringify(state)), 기록: (state.log && state.log.events) || events() };   // 진행자는 되돌린 줄까지 그대로
     if (!validSeat(who)) return null;
     var i = who, s = seats()[i]; if (!s) return null;
     var out = {

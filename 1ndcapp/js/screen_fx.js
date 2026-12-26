@@ -3,7 +3,7 @@
    사인별: 밤 = 피 · 처형 = 불 · 낮(특수 규칙) = 숨(넋) · 여러 명 = 죽은 자리만 들어 올려 엇갈려 피 · 처형했는데 안 죽음 = 막음 · 돌아온 사람 = 되살아남 · 판 끝 = 이긴 편 글자(어둡게 안 함)
    쏘기 — 진행자 폰이 보낸 fx {k:'slay', by, target, hit}(screen_slay.js 가 넘김): 쏜 사람 → 맞는 사람, 맞으면 숨·명중, 빗나가면 비껴감·빗나감.
    판은 drawV5 가 그린 것을 그대로 쓰고(#bw 에 카메라 변형만 얹음), 연출 원·글자는 위 캔버스에 그린다. 소리는 큰 화면 소리를 켰을 때만(웹 오디오로 합성) */
-import { narrTr, appTr } from './i18n_dom.js';
+import { narrTr, appTr } from './i18n_dom.js?v=f55687dd0c';
 const T = w => { const a = appTr(w); return a !== w ? a : narrTr(w); };   // 결과 글자는 아이폰 카탈로그 말 먼저, 없으면 진행·코어 말
 
 const FONT = '-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';

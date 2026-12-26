@@ -16,6 +16,7 @@ var GameReplay = (function () {
   /* 장면 톤(톤: good 마을에 좋은 일 · bad 나쁜 일) — 화면은 종류 글 대신 이 코드로 색을 정한다(2026-11-04 구조 개선 5) */
   var EV_KO = { '밤 시작': 'night_start', '밤 지목': 'night_pick', '낮 시작': 'day_start', '사망': 'death', '부활': 'revive', '처형': 'execute', '지명': 'nominate', '투표': 'vote', '1회 능력 사용': 'once_used', '계승': 'succession', '토큰': 'token', '판 종료': 'finish', '판 시작': 'start', '역할 변경': 'role_change', '판세 개입': 'director', '앱 선택': 'app_pick', '정보 전달': 'info_shown', '되돌림': 'undo', '블러프 바꿈': 'bluff_reroll', '자동 마감': 'auto_close', '슬레이어 쏘기': 'slay_shot', '능력 사건': 'ability_event' };
   function evType(e) { if (typeof globalThis.evType === 'function') return globalThis.evType(e); var c = e && e.code; if (c && c !== 'other') return c; return (e && EV_KO[e.type]) || 'other'; }
+  function eventsOf(L) { if (typeof globalThis.eventsOf === 'function') return globalThis.eventsOf(L); return ((L && L.events) || []).filter(function (e) { return e && !e.cancel; }); }   // 실제로 일어난 사건만(core/15_판도우미.ts) — 되돌린 처형은 장면·승부 순간에 안 든다(2026-12-24)
   /* 정보 직업 — 코어가 함께 올라와 있으면 그 판단(옛 기록엔 «정보 전달»이 없어 이걸로 «주요 인물»을 잡는다) */
   function infoRole(id, mode) { try {   // 그 판의 모드 직업표에서 — 지난 판은 지금 모드와 다를 수 있다
     if (typeof isInfoRole !== 'function') return false; var M = typeof allMods === 'function' ? allMods()[mode] : null;
@@ -28,7 +29,7 @@ var GameReplay = (function () {
   function chairThen(moves, n, phase, k) { return (moves || []).filter(function (m) { return n < m.n || (n === m.n && phase !== 'day'); }).sort(function (x, y) { return y.n - x.n; }).reduce(function (c, m) { return c === m.a ? m.b : (c === m.b ? m.a : c); }, k); }
   function build(L, o) {
     o = o || {};
-    var P = {}, ev = (L && L.events) || [], N = 0;
+    var P = {}, ev = eventsOf(L), N = 0;
     ((L && L.players) || []).forEach(function (p) { P[p.seat] = { 자리: p.seat, 이름: p.name || seatNm(p.seat), 직업: p.role, roleId: p.roleId, 편: p.team }; N = Math.max(N, p.seat); });
     var team = {}; Object.keys(P).forEach(function (k) { team[k] = P[k].편; });   // 계승으로 바뀌는 지금 편(밤을 지나며 갱신)
     var evil = function (s) { return !!EVIL[team[s]]; }, name = function (s) { return P[s] ? P[s].이름 : seatNm(s); };
@@ -69,7 +70,7 @@ var GameReplay = (function () {
       infos.forEach(function (x) { gotInfo[x.자리] = true; if (!x.거짓 && x.짚은악.length) pointedEvil[x.자리] = true; });
       succ.forEach(function (e) { var h = heir(e); if (h) team[h] = 'demon'; });   // 계승 — 이 뒤로는 새 흉수
       /* 낮 */
-      var noms = ev.filter(function (e) { return day(e) && evType(e) === 'nominate'; }).map(function (e) { return { 지명자: e.bySeat || null, 대상: e.seat, 악: evil(e.seat), 지명자악: e.bySeat ? evil(e.bySeat) : null }; });
+      var noms = ev.filter(function (e) { return day(e) && evType(e) === 'nominate' && !e.취소; }).map(function (e) { return { 지명자: e.bySeat || null, 대상: e.seat, 악: evil(e.seat), 지명자악: e.bySeat ? evil(e.bySeat) : null }; });
       var votes = ev.filter(function (e) { return day(e) && evType(e) === 'vote'; }).map(function (e) {
         var t = e.대상seat || Object.keys(P).map(Number).filter(function (s) { return P[s].이름 === e.대상; })[0] || null;   /* 자리 번호 먼저, 옛 기록만 이름으로(2026-11-07) */
         return { 대상: t, 표: (e.투표자seats || []).length, 투표자: e.투표자seats || [], 악: t ? evil(t) : null };
@@ -190,14 +191,14 @@ var GameReplay = (function () {
   function narrowOf(L) {
     var P = {}, nights = Math.max(1, (L && L.nights) || 1), team = {};
     ((L && L.players) || []).forEach(function (p) { P[p.seat] = { 이름: p.name || seatNm(p.seat), 편: p.team }; team[p.seat] = p.team; });
-    ((L && L.events) || []).forEach(function (e) { if (e.n > nights) nights = e.n; if (evType(e) === 'succession' && e.seat) team[e.seat] = 'demon'; });
+    eventsOf(L).forEach(function (e) { if (e.n > nights) nights = e.n; if (evType(e) === 'succession' && e.seat) team[e.seat] = 'demon'; });
     var M = null; try { M = typeof allMods === 'function' ? allMods()[L.mode] : null; } catch (e) { 드러냄('replay.narrowOf', e); }   // 그 판의 모드 직업표로 푼다
     if (M && M.chars && typeof GameReasoner !== 'undefined' && GameReasoner.withChars) return GameReasoner.withChars(M.chars, function () { return narrow(L, P, team, nights); });
     return narrow(L, P, team, nights);
   }
   function narrow(L, P, team, nights) {
     if (typeof GameReasoner === 'undefined' || typeof GameEngine === 'undefined' || !GameEngine.answerKind) return null;
-    var ev = (L && L.events) || [], N = Object.keys(P).length, res = [];
+    var ev = eventsOf(L), N = Object.keys(P).length, res = [];
     var dayStarted = {}; ev.forEach(function (e) { if (evType(e) === 'day_start') dayStarted[e.n] = true; });
     var demon0 = Object.keys(P).map(Number).filter(function (s) { return P[s].편 === 'demon'; });
     for (var n = 1; n <= nights; n++) {

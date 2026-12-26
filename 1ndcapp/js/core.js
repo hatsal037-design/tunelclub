@@ -28,9 +28,9 @@ function start(saved) {
 }
 
 export async function boot() {
-  const files = ['core/dom_stub.js', 'core/core_ver.js', 'core/app.js', 'core/native_core.js'];   // core_ver — 규칙 코드 판본(2026-10-05)
+  const files = ['core/dom_stub.js?v=f55687dd0c', 'core/core_ver.js?v=f55687dd0c', 'core/app.js?v=f55687dd0c', 'core/native_core.js?v=f55687dd0c'];   // core_ver — 규칙 코드 판본(2026-10-05)
   SRC = (await Promise.all(files.map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.text(); })))).join('\n;\n');
-  DATA = await fetch('core/coredata.json').then(r => { if (!r.ok) throw new Error('core/coredata.json'); return r.text(); });
+  DATA = await fetch('core/coredata.json?v=f55687dd0c').then(r => { if (!r.ok) throw new Error('core/coredata.json?v=f55687dd0c'); return r.text(); });
   // 공통 엔진(2026-10-01) — 코어 위 모듈, 화면 연결 전. 없거나 깨져도 코어는 선다(try 안에서 var GameEngine 은 이 함수 범위로)
   for (const m of ['engine', 'reasoner', 'replay']) { try { const en = await fetch('core/' + m + '.js'); if (en.ok) SRC += '\n;try{\n' + (await en.text()) + '\n}catch(e){ print && print("' + m + ': " + e); }\n'; } catch (e) { 드러냄('core.boot', e); } }   // reasoner — 풀이기(P4 v2)
   let saved = null;

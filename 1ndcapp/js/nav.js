@@ -1,6 +1,6 @@
 // 화면 쌓기 — NavigationStack 과 같은 몫. push 한 화면은 «‹ 뒤로»로 돌아온다
-import { html, createContext, useContext, useState, useRef } from '../lib/preact-htm.js';
-import { Icon } from './icons.js';
+import { html, createContext, useContext, useState, useRef } from '../lib/preact-htm.js?v=f55687dd0c';
+import { Icon } from './icons.js?v=f55687dd0c';
 const Ctx = createContext(null);
 /* 브라우저 뒤로 가기(안드로이드 단추·옆으로 밀기)를 화면 안 «뒤로»에 잇는다(2026-11-24 다듬기).
    전엔 쌓은 화면이 브라우저 기록에 없어, 뒤로를 누르면 카카오 로그인 쪽으로 나가거나 인앱 브라우저가 닫혔다.

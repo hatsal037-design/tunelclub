@@ -3,7 +3,7 @@ const 드러냄 = globalThis.드러냄 || (globalThis.드러냄 = (곳, e) => { 
    큰 화면 룰 설명(A) · 큰 화면 넘기기 옆 «이번 판»(panel) · 공유 장 4:5(K 다섯 종) · 참가 웹이 같이 쓴다.
    디자인 원본: 시안/이번판안내_20261024/시안_v5_틀.html(햇살님 «이야 아주 맘에 들어») — CSS·wire()·장 나누기·넘치면 본문만 zoom 을 그대로 옮겼다.
    앱 CSS 와 섞이지 않게 그림은 섀도 루트 안에 그린다(글꼴 선언만 문서 머리에). */
-import { ICON_PATHS } from './icons.js';
+import { ICON_PATHS } from './icons.js?v=f55687dd0c';
 
 const BASE = new URL('../', import.meta.url).href;
 const SRC = { tex: BASE + 'tex/tex-suede.png', serif: BASE + 'fonts/gowun-700.woff2', sans: BASE + 'fonts/pre-400.woff2', sansM: BASE + 'fonts/pre-500.woff2', sansB: BASE + 'fonts/pre-700.woff2' };
